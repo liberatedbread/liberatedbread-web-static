@@ -7,7 +7,7 @@ permalink: /disclaimer/
 
 We're not lawyers and we're not trying to sound like them. Here's the deal in plain English:
 
-> **Heads up:** These guides are for hardware you own. Use common sense. Don't do anything illegal. Pigs Can Fly Labs LLC isn't responsible for bricked devices, voided warranties, or angry IoT cloud providers. If you're not sure about something, ask someone who knows.
+> **Heads up:** These guides are for hardware you own. Use common sense. Don't do anything illegal. Pigs Can Fly Labs LLC isn't responsible for bricked devices, voided warranties, or angry IoT cloud providers. If you're not sure about something, ask someone who knows. Use caution with all of it, and don't rely on it for anything safety-critical — if a wrong reading or a missed command could hurt someone, this isn't the tool.
 
 ## What This Means
 
@@ -25,6 +25,13 @@ Use caution with every guide and every app feature, and do not rely on them for 
 The app and these guides are not medical devices and are not a life-safety service. Never use them to decide medication doses, or as a substitute for blood-pressure, oxygen, gas, fire, flood, or other alarms. The device's own display, alarm, instructions, and safety interlocks govern.
 
 This also applies to doors, locks, heaters, treadmills, robots, and anything else that moves or can cause injury or damage. Keep a person present when testing, follow the manufacturer's instructions, and do not bypass safety features.
+
+The glucose meter in the catalogue is the example we keep coming back to:
+
+- **Using the readings it syncs to decide an insulin dose?** No. Don't trust this. Use the meter's own display and whatever your care team told you.
+- **Using them to see which breakfast spikes you less?** Dealer's choice — with the usual caution that a number might be off. If it is, you eat a different sandwich.
+
+The device specs flag medical and other safety-relevant hardware with a `safety_advisory`, and the apps built on them show it before the controls. That warning is a reminder of this section, not a promise that everything around it is safe.
 
 ## Affiliate Links
 
