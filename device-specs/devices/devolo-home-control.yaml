@@ -1,0 +1,533 @@
+# devolo Home Control — Device Specification
+# Copyright 2026 Pigs Can Fly Labs LLC
+# SPDX-License-Identifier: Apache-2.0
+#
+# Estate spec: ~14 rebadged Z-Wave Plus EU devices plus the MT2600 gateway.
+# The devices are standard Z-Wave slaves and are freed by ANY Z-Wave
+# controller; the gateway can also keep local management with cached
+# credentials. This spec has no GATT/HTTP command surface of its own — the
+# actionable content is the variant table (OEM identities + per-device
+# exclusion/reset procedures), the cloud block (what died and what still runs)
+# and the local_access block (cached gateway access or a replacement hub).
+
+device:
+  name: "devolo Home Control"
+  manufacturer: "devolo AG"
+  manufacturer_status: "shutdown"
+  testing:
+    status: untested
+  protocol: "zwave"
+  category: "hub"
+  notes: >
+    German-market Z-Wave smart-home system (launched 2015, sold across
+    DE/AT/CH/Benelux/UK). devolo announced on 2025-08-21 that the Home
+    Control servers would shut down on 2025-12-31, and they did. What
+    survives without new cloud credentials includes local autopilot: schedules
+    and if/then rules already programmed into the MT2600 gateway keep
+    executing. Fresh app onboarding and the web portal are dead, but the app
+    was not purely cloud-routed: on the LAN it reached the gateway directly
+    (mDNS discovery plus a local HTTP API, see the cloud block). That local
+    path uses cloud-issued credentials; an already-cached account UUID and
+    per-gateway passkey can keep local management working without contacting
+    the cloud, while fresh credential acquisition depends on the account
+    backend. Every device in the estate is a standard Z-Wave Plus (EU,
+    868.4 MHz) slave under manufacturer ID 0x0175, rebadged from
+    Danfoss / Philio / Z-Wave.me-POPP / Qubino OEM hardware, so the
+    entire estate except the hub can be migrated to any third-party
+    Z-Wave controller by exclude-then-re-include. No firmware work is
+    needed or possible on the devices.
+  identification:
+    # Z-Wave slaves are identified on the wire by manufacturer/product ID,
+    # not by radio advertisement; this is the estate-wide identity key.
+    zwave_manufacturer_id: "0x0175"
+
+  # The ~14 device SKUs. `oem` is the upstream manufacturer the SKU is a
+  # rebadge of; `zwave_db` is the openHAB/OpenSmartHouse database entry the
+  # identification comes from. include/exclude/reset procedures are quoted
+  # from the device manuals as archived in that database; verification is
+  # `reported` throughout — transcribed from public sources, not replayed
+  # against hardware here.
+  variants:
+    - model: "MT02600"
+      name: "Home Control Zentrale (gateway)"
+      role: "hub"
+      oem: "devolo own design (Z-Wave to IP gateway with integrated powerline adapter)"
+      notes: >
+        Closed gateway; after the cloud shutdown it executes stored
+        schedules/rules locally. A client with the account UUID and local
+        passkey already cached can keep managing it over local JSON-RPC;
+        fresh credential acquisition needs mydevolo, and other reuse is via
+        the ROCKETHOME subscription migration. Not a Z-Wave slave, so it does
+        not appear in the openHAB device database.
+      verification: "reported"
+    - model: "MT02646"
+      name: "Home Control Smart Metering Plug (1st gen)"
+      oem: "Philio PAN11"
+      zwave_db: "doc/devolo/mt02646_0_0 (also filed as devolo_pan11_00_000)"
+      include: "Press the front button 3x rapidly within 2 seconds."
+      exclude: "Press the front button 3x rapidly within 2 seconds."
+      verification: "reported"
+    - model: "MT02792"
+      name: "Home Control Smart Metering Plug (2nd gen)"
+      oem: "Philio (PAN11 family)"
+      zwave_db: "doc/devolo/mt2792_0_0"
+      include: "Auto-inclusion for ~2 min after power-up, or press the ON/OFF button 3x within 1.2 s."
+      exclude: "Press the ON/OFF button 3x within 1.2 s (white LED blinks 0.5 s on/off; device re-enters auto-inclusion afterwards)."
+      factory_reset: "Hold the ON/OFF button for at least 10 s."
+      verification: "reported"
+    - model: "MT02647"
+      name: "Home Control Motion Sensor"
+      oem: "Philio PST02-1B (PST02 multi-sensor family; motion + temperature + illumination)"
+      zwave_db: "doc/devolo/mt02647_0_0 (also filed as devolo_pst021b_00_000)"
+      include: "Press the tamper key 3x within 1.5 s."
+      exclude: "Press the tamper key 3x within 1.5 s."
+      factory_reset: "Press the tamper key 4x within 1.5 s and keep it held on the 4th press; the LED lights, turns off after ~3 s; release within 2 s. LED on for 1 s = success, one flash = failure. Excludes and restores factory defaults; use only when the old controller is gone."
+      notes: "Parameter 7 bit 4 (value 20) switches open/close reporting to Sensor Binary Report — needed by some third-party controllers."
+      verification: "reported"
+    - model: "MT02648"
+      name: "Home Control Door/Window Contact"
+      oem: "Philio PST02 family (contact variant; temperature + illumination built in)"
+      zwave_db: "doc/devolo/mt02648_0_0"
+      include: "Press the tamper key 3x within 1.5 s."
+      exclude: "Press the tamper key 3x within 1.5 s."
+      factory_reset: "Same 4-press tamper-key hold procedure as MT02647."
+      verification: "reported"
+    - model: "09813"
+      name: "Home Control Smoke Detector"
+      oem: "unverified — Philio-style command classes, but no OEM match established in the database"
+      zwave_db: "doc/devolo/09813_0_0"
+      include: "Press the program switch for at least 1 s."
+      exclude: "Press the program switch for at least 1 s."
+      notes: >
+        The documented fiddly one. Community reports: exclusion often needs
+        the battery out-and-back-in dance — remove the device in the old
+        system, pull the battery, reinsert, seat the detector in its mount,
+        then press the (transparent) program button; success is a yellow LED
+        plus a beep a few seconds later. Expect retries; inclusion windows
+        are short because the device sleeps.
+      verification: "reported"
+    - model: "MT02755"
+      name: "Home Control Humidity Sensor (temperature + humidity)"
+      oem: "unverified — tamper-key/NWI procedure is Philio-style, no OEM match established"
+      zwave_db: "doc/devolo/mt2755_0_0"
+      include: "Tamper key on the back; first power-on (insulation strip) starts Network Wide Inclusion automatically."
+      exclude: "Tamper key, same pattern as the PST02 family (3x within 1.5 s)."
+      verification: "reported"
+    - model: "MT02756"
+      name: "Home Control Water/Flood Sensor"
+      oem: "unverified — Philio-style tamper-key procedure, no OEM match established"
+      zwave_db: "doc/devolo/mt2756_0_0"
+      include: "Press the tamper key 3x within 1.5 s."
+      exclude: "Press the tamper key 3x within 1.5 s."
+      notes: "Homey users have been asking for a driver; on Z-Wave JS it pairs generically as a water alarm sensor."
+      verification: "reported"
+    - model: "MT02652"
+      name: "Home Control Wall Switch (2 rockers / 4 buttons, battery scene controller)"
+      oem: "Z-Wave.me wall-controller family (also sold by POPP)"
+      zwave_db: "doc/devolo/mt2652_0_0"
+      include: "Press any one of the four buttons for 1 s."
+      exclude: "Press any one of the four buttons for 1 s."
+      verification: "reported"
+    - model: "MT02653"
+      name: "Home Control Key Fob (4 buttons)"
+      oem: "Z-Wave.me KFOB (the database manual text is the KFOB's, verbatim)"
+      zwave_db: "doc/devolo/mt2653_0_0"
+      include: "Factory-fresh: hold button 1 for 1 s to include as (secure) secondary controller. Once managed: enter management mode, button 3 then button 1 (secure) or button 2 (unsecure)."
+      exclude: "Management mode: button 3, then short press of button 3. Exclusion returns the fob to factory default."
+      factory_reset: "Management mode: button 3, then hold button 4 for ~5 s."
+      notes: "A secondary controller, not an actuator — it controls other Z-Wave devices via associations. Migrating it means re-doing its associations on the new network."
+      verification: "reported"
+    - model: "MT02759"
+      name: "Home Control Flush-Mount Switch (in-wall relay with metering)"
+      oem: "Qubino-derived (manual text, I1/S-button procedure and 24 V SELV wording match Qubino flush modules; POPP also sold these rebadged)"
+      zwave_db: "doc/devolo/mt2759_0_0"
+      include: "Auto-inclusion for ~2 min after power-up, or toggle switch on I1 3x within 5 s, or hold service button S > 2 s (24 V SELV supply only)."
+      exclude: "Toggle I1 3x within 5 s (parameters kept), or hold S 2–6 s (24 V SELV only)."
+      factory_reset: "Toggle I1 5x within 5 s in the first 60 s after power-up, or hold S > 6 s (24 V SELV only). Deletes node ID and restores defaults."
+      notes: "Mains wiring — exclusion/reset happens at the switch input, no need to open the box if the wall switch stays wired."
+      verification: "reported"
+    - model: "MT02761"
+      name: "Home Control Shutter Control (in-wall roller-shutter module)"
+      oem: "Qubino-derived (Flush Shutter family)"
+      zwave_db: "doc/devolo/mt2761_0_0"
+      include: "Toggle switch on I1 3x within 3 s, or hold S for 2–6 s (24 V SELV only)."
+      exclude: "Same procedure in exclusion mode."
+      notes: "Shutter position calibration must be re-run on the new controller."
+      verification: "reported"
+    - model: "Flush Dimmer"
+      name: "Home Control Flush-Mount Dimmer"
+      oem: "Qubino-derived (Flush Dimmer family)"
+      zwave_db: "doc/devolo/flushdimmer_0_0"
+      include: "Auto-inclusion ~2 min after power-up, or press I1 3x within 3 s; hold S > 2 s only on 24 V SELV."
+      exclude: "Same pattern as the flush switch."
+      notes: "WARNING from the manual: the service button S must NOT be used while the module is on 110–230 V mains."
+      verification: "reported"
+    - model: "MT02650"
+      name: "Home Control Radiator Thermostat (devolo art. 09356)"
+      oem: "Danfoss — the database files it under manufacturer Danfoss; LC-13 family (sold by devolo and POPP as OEM variants)"
+      zwave_db: "doc/danfoss/mt02650_0_0 (thing type danfoss_mt02650_00_000)"
+      include: "Short press of the middle button."
+      exclude: "Short press of the middle button while the controller is in exclusion mode."
+      factory_reset: >
+        Reported procedure (Danfoss LC-13 family): remove both batteries,
+        press and hold the middle button while reinserting them, keep held
+        until the display confirms. The battery pull is the reliable way to
+        wake a unit that ignores exclusion because it still believes the dead
+        devolo network is its home.
+      notes: >
+        Sleeps hard: after issuing include/exclude, keep the device awake
+        with button presses or the controller interview times out. Temperature
+        offset is set via the Climate Control Schedule command class — some
+        controllers do not expose it (open HA community issue), so verify
+        your target controller can set the offset before migrating a room
+        that needs it.
+      verification: "reported"
+
+  setup:
+    required: true
+    confidence: "medium"
+    notes: >
+      Two distinct stories. Original onboarding: devices paired to the
+      MT2600 via the app/portal wizards (hub_pairing) — dead with the cloud.
+      Rescue onboarding: exclude each device (works without the old
+      controller — exclusion is initiated on the device and any
+      controller's exclusion mode accepts it), then include it on the new
+      controller. All per-device procedures are transcribed from the device
+      manuals archived in the openHAB/OpenSmartHouse Z-Wave database —
+      confidence medium, nothing here was replayed against hardware.
+    methods:
+      - type: "hub_pairing"
+        name: "Migrate the device to a third-party Z-Wave controller"
+        role: "primary"
+        verified: false
+        description: "Migration flow: exclude from the devolo network, then include on the new Z-Wave controller. Exclusion does not need the old controller or the cloud — put the NEW controller in exclusion mode and perform the device-side exclusion procedure from the variant table."
+        steps:
+          - action: "Put the new controller into exclusion mode and trigger the device-side exclusion procedure (see variants; e.g. tamper key 3x within 1.5 s on Philio-based sensors)."
+            actor: "user"
+            expect: "Controller confirms a node was removed; on some devices an LED pattern confirms."
+          - action: "Put the new controller into inclusion mode and trigger the device-side inclusion procedure."
+            actor: "user"
+            expect: "Device interviews and appears with its channels/entities."
+          - action: "For battery devices, keep the device awake during the interview (button presses / tamper key) — they sleep within seconds and the interview otherwise stalls."
+            actor: "user"
+        troubleshooting:
+          - symptom: "Device does nothing on include."
+            causes:
+              - "Still included in the old network — run exclusion first; any controller's exclusion mode clears it."
+              - "Smoke detector 09813: do the battery out-and-back-in cycle and seat it in its mount before pressing the program button; watch for yellow LED + beep."
+              - "Thermostat MT02650: pull both batteries and reinsert while holding the middle button, then retry (reported LC-13 family recovery)."
+          - symptom: "Interview times out or device shows as unknown."
+            causes:
+              - "Battery device went back to sleep — wake it manually and let the interview finish."
+              - "Homey: devolo manufacturer ID 0x0175 is unmatched by Philio drivers — pairs as unknown device; use generic Z-Wave or wait for driver support."
+      - type: "hub_pairing"
+        name: "Original app/portal inclusion into the MT2600"
+        role: "historical"
+        verified: false
+        description: "Original flow: vendor app wizard includes the device into the MT2600 gateway's network. Defunct with the cloud shutdown — documented for completeness only."
+        steps:
+          - action: "In the vendor app, start the add-device wizard for the device type and follow the per-device button procedure."
+            actor: "user"
+            expect: "Device appears in the app."
+    factory_reset:
+      confidence: "medium"
+      effect: "Per-device: clears the Z-Wave network membership (home ID / node ID) and restores configuration defaults. There is no estate-wide reset; each device is reset individually. See the variant table for per-model procedures."
+      procedures:
+        - name: "Generic Z-Wave exclusion (preferred)"
+          steps:
+            - action: "Put any controller in exclusion mode and run the device-side exclusion procedure from the variant table."
+              actor: "user"
+              notes: "Exclusion already resets network membership on every variant; a factory reset is only needed when exclusion fails."
+    rejoin:
+      in_place_supported: false
+      requires_factory_reset: false
+      notes: "Moving between Z-Wave networks is exclude-then-include; no cloud account or vendor backend is involved on the new network."
+    credentials:
+      wifi_passphrase_protection: "not_applicable"
+      stored_on_device:
+        - "Z-Wave home ID and node ID, assigned by the controller at inclusion"
+        - "S0/S2 network key material, on variants that include securely"
+      issued_to_client:
+        - "Node ID, assigned on successful inclusion"
+      notes: >
+        No WiFi passphrase crosses any link this spec documents: the devices
+        are Z-Wave and are onboarded by controller inclusion (`hub_pairing`),
+        not by handing network credentials to the device. Whatever WiFi the
+        Home Control Central Unit itself uses is the hub's own provisioning
+        and is out of scope here.
+
+  pairing:
+    required: true
+    confidence: "medium"
+    # Z-Wave inclusion: the device is admitted to a controller's network and
+    # handed its network key, rather than pairing with a peer.
+    security_mode: "network_join"
+    bonding: "required"
+    exclusivity:
+      single_bond: true
+      recovery: >
+        A Z-Wave device belongs to exactly one network at a time. Exclude it
+        from the old controller — or, since the vendor gateway is defunct, put
+        the NEW controller into exclusion mode, which works without the old
+        one — before including it anywhere else.
+    unpair:
+      supported: true
+      requires_factory_reset: false
+      clears: "Network membership and the network key. Device configuration is controller-side and does not survive the move."
+      notes: >
+        Exclusion is the Z-Wave answer to unpairing and it does not need the
+        original controller, which is the fact that makes this hardware
+        recoverable at all after the vendor cloud shutdown. Any Z-Wave
+        controller in exclusion mode will do.
+    enter_pairing_mode:
+      required: true
+      notes: >
+        The device-side inclusion trigger differs per model — see the variant
+        table, e.g. the tamper key pressed three times within 1.5 seconds on
+        Philio-based units. Battery devices sleep within seconds, so keep the
+        device awake with button presses through the whole interview or it
+        will complete with an empty capability list.
+    notes: >
+      There is nothing devolo-specific about the pairing: this is ordinary
+      Z-Wave inclusion, and the whole point of documenting it here is that
+      exclusion works without the dead vendor gateway. Rebinding to any
+      third-party controller is exclude, then include.
+# Vendor-specific protocol detail this schema does not model. Namespaced so the
+# top level can stay closed; nothing here is a declared contract.
+protocol_details:
+  zwave:
+    manufacturer_id: "0x0175"
+    manufacturer_id_decimal: 373
+    manufacturer_name: "devolo Home Control"
+    region: "EU (868.4 MHz)"
+    certification: "Z-Wave Plus"
+    references:
+      - "OpenZWave manufacturer_specific.xml: id=\"0175\" name=\"devolo Home Control\""
+      - "openHAB Z-Wave device database (opensmarthouse.org), doc/devolo/ device set"
+      - "Homey community: devolo-badged Philio devices report manufacturer ID 373 (0x0175)"
+  local_gateway:
+    verification: "reported"
+    hardware_verified: false
+    description: >
+      Bounded MT2600 local-session profile recovered statically from the
+      Android client and corroborated by an independent open-source client.
+      An exported account UUID/per-gateway localPasskey pair can establish a
+      local session without mydevolo. Fresh credential acquisition remains
+      cloud-dependent. No live gateway was contacted for this spec.
+    cloud_dependency:
+      cached_credential_local_management: false
+      fresh_credential_acquisition: true
+      local_mint_or_rotation: "No recovered path in the shipped client; dynamic gateway metadata, portal resources and firmware were not audited"
+      durability: "Treat the pair as a reusable bearer credential until revoked, reset or rotated; perpetual validity is not established"
+    credentials:
+      source: "the app's per-gateway cache (a JSON map) in its default preferences file; the outer key is the gateway_id, each entry holds the account id (uuid) and passkey fields"
+      encoding: "HTTP Basic base64(UTF-8(account_uuid + ':' + local_passkey))"
+      minimal_independent_client_export:
+        required: ["gateway_id", "account_uuid", "local_passkey"]
+        recommended: ["exported_at", "name", "role", "firmwareVersion"]
+        field_mapping:
+          gateway_id: "outer key of the app's per-gateway cache; selects the intended gateway and its credential pair"
+          account_uuid: "inner uuid; HTTP Basic username"
+          local_passkey: "inner passkey; HTTP Basic password, opaque with no fixed length or character set asserted"
+      stock_app_restore:
+        preserve: "the app's complete default preferences file, encrypted as a credential export"
+        required_context:
+          - "the complete per-gateway cache, including each entry's nested gateway-record and gateway-address strings"
+          - "the app's selected-gateway id matching the intended outer cache key"
+          - "the stored user id, username, the app's encrypted password blob and the remember-login flag set to true"
+          - "the stored cloud base URL and the original gateway/account metadata"
+        pair_only_result: "Insufficient for faithful stock restoration and can make its cached local login fail while reconstructing the gateway list"
+        backup_eligibility: "allowBackup=true makes preferences eligible; actual adb/OEM backup and restore are unverified"
+      cache_loss_and_handling:
+        - "Export before logout, disabling remember-login or account cleanup; these can erase the cache"
+        - "A successful empty/invalid cloud gateway-list refresh can replace or erase the map; export after a known-good refresh"
+        - "Each entry's nested gateway record duplicates localPasskey, and the full preferences also contain account/session/personal data; never publish them"
+        - "Portal links and cookies are session material, not durable substitutes for the Basic pair; do not log them"
+    discovery:
+      app_evidence:
+        service_type: "_http._tcp.local."
+        app_query_literal: "_http._tcp."
+        service_name_prefix: "Home Control"
+        advertised_port_used: false
+        effective_port: 80
+      independent_client_evidence:
+        service_type: "_dvl-deviceapi._tcp.local."
+        relationship: "Secondary evidence from a different client generation; firmware routing and gateway-ID association are unresolved, not a silent substitute for the app matcher"
+      selection:
+        pin_required: true
+        rule: "Select an owner-known address associated with the exported gateway_id before authenticating; never accept the first discovery or portal response"
+        response_identity: "The recovered app tries the pair against discovered hosts and accepts the first usable link without checking gateway ID; an independent client must not copy that ambiguity"
+    session:
+      scheme: "http"
+      port: 80
+      portal_method: "GET"
+      portal_path: "/dhlp/portal/full"
+      portal_auth: "HTTP Basic using the exported account_uuid/local_passkey"
+      portal_success: "Require a 2xx response and a JSON link field; this is deliberately stricter than the stock app, which parses link without first checking HTTP status"
+      link_method: "GET"
+      link_sensitivity: "Treat link and subsequent cookies as session secrets"
+      link_authority: "Require the link and every redirect to stay on the pinned gateway; reject an authority change"
+      retain_cookies: true
+      follow_redirects_with_cookie_jar: true
+      link_success: "Require 2xx after redirects"
+      base_from_final_link: "scheme://host:port/"
+      rpc_method: "POST"
+      rpc_path: "remote/json-rpc"
+      rpc_encoding: "JSON-RPC 2.0 over the cookie-retaining session"
+      events_path: "/remote/events/"
+      read_only_probe: "FIM/getItemsMetadata"
+      session_refresh: "On session expiry, repeat the portal/link/cookie sequence with the exported pair instead of treating old cookies as durable"
+      portal_timeouts_s:
+        connect: 5
+        read: 5
+        write: 5
+      transport_security: "Initial channel is plaintext HTTP on the trusted owner LAN; protect credentials, links, cookies and logs"
+      steps:
+        - "GET http://<pinned-gateway>:80/dhlp/portal/full with the Basic pair"
+        - "Require 2xx and parse the session-bootstrapping link; its exact format is unverified"
+        - "GET that link with a persistent cookie jar, retaining cookies through same-gateway redirects and requiring final 2xx"
+        - "Use scheme://host:port/ from the final link as the mPRM base; POST remote/json-rpc and attach /remote/events/ on that session"
+        - "Repeat from the portal on session expiry; never replay a cookie as a long-term owner export"
+    stock_app_recovery:
+      http_error_fallback: "An HTTP error from the initial cloud UUID request (including 401/403/500/503) returns login failure without attempting local recovery; non-HTTP DNS/TCP/TLS/parse failures can reach the cached-credential LAN path"
+      cold_login_budget_ms: 1500
+      cold_login_budget: "About 1.5 seconds covers cold discovery, service resolution and the portal round trip on the first login attempt; timeout maps to no-connection and the later untimed attempt is discarded, so valid restored state can fail intermittently"
+      independent_client: "Avoid the stock cloud-login dependency and first-response behavior by starting directly with the pinned local session"
+    allowed_operations:
+      - "local session establishment"
+      - "read-only FIM/getItemsMetadata verification"
+      - "existing mPRM JSON-RPC management transport and read-only event subscription"
+    excluded_operations:
+      - "gateway or device pairing/inclusion"
+      - "gateway or device reset"
+      - "gateway unregistration"
+      - "credential creation, installation, rotation or update"
+    note: >
+      This block declares a bounded session, not a generic HTTP command
+      surface. No pairing, reset, unregister or credential-write operation is
+      specified. Gateway-served portal code, dynamic mPRM metadata and firmware
+      could contain other operations but were not recovered and must not be
+      guessed.
+
+cloud:
+  required: false
+  vendor_service: "devolo Home Control cloud (mydevolo; required only for fresh credential acquisition and cloud features, not cached-credential local management)"
+  hosts:
+    - "https://homecontrol.mydevolo.com (mprm REST/WebSocket; hardcoded default in the app)"
+    - "https://www.mydevolo.com/v1/ (dcloud account backend; hardcoded in the app's build configuration)"
+    - "test/dev hosts under devolo.net also hardcoded in the app (dcloud-dev / dcloud-test / dc-beta / hc-test-v8 / mprm-test), not production"
+  auth:
+    type: "session_cookie"
+    notes: >
+      Cloud mydevolo login uses cookies; the local gateway instead starts
+      with HTTP Basic account_uuid/local_passkey at port 80
+      /dhlp/portal/full, then retains cookies from the returned link for
+      remote/json-rpc and /remote/events/. Cached-credential local management
+      needs no cloud, while fresh acquisition of the pair depends on
+      mydevolo. Pin the intended gateway rather than accepting the first
+      response. See protocol_details.local_gateway for export, recovery,
+      discovery and failure boundaries. Shape only — no real credentials
+      recorded. App facts are statically recovered, not hardware-replayed.
+    verification: "reported"
+  failure_mode: >
+    Shutdown executed 2025-12-31. Fresh app onboarding and the web portal are
+    gone, as are remote access, voice control and firmware-update services.
+    Stored schedules and if/then rules continue locally on the MT2600 gateway
+    ("autopilot"). A client that already cached the account UUID and gateway
+    passkey can continue using the local JSON-RPC management API without
+    contacting the cloud; acquiring those credentials afresh depends on the
+    surviving mydevolo account backend.
+  notes: >
+    Timeline: press release 2025-08-21, servers off 2025-12-31, app
+    delisted from the app stores around the shutdown. The mydevolo account
+    backend is still running (no announced shutdown date, "no guarantee"
+    per Home Assistant) and supplies fresh credentials for the HA
+    devolo_home_control integration — local API on the gateway,
+    cloud-issued credentials; already-cached credentials can continue without
+    it. Official successor: ROCKETHOME migrates the
+    hub into its own subscription cloud, 99 EUR/year plus ~30 EUR
+    one-time activation; rules and scenes are not migrated and the
+    supported-device whitelist has gaps. Home Assistant instead recommends
+    manual migration to Z-Wave JS.
+
+local_access:
+  status: "bridge_hardware"
+  summary: >
+    Every slave device is standard Z-Wave Plus EU; replacing the MT2600
+    hub with any third-party Z-Wave controller restores full local
+    control. Exclude each device from the dead network (works without the
+    old controller — exclusion is controller-agnostic), then include on
+    the new one. Keeping the hub also works with an exported account UUID
+    and per-gateway localPasskey: the pinned port-80 portal/link/cookie
+    session in protocol_details.local_gateway is local and does not require
+    mydevolo. Fresh acquisition of that pair remains cloud-dependent, and
+    no local mint or rotation path was recovered in the shipped client.
+  covers:
+    - "All ~14 slave devices: full control, configuration parameters, associations and automations on the new controller"
+    - "Local, cloud-free operation via Z-Wave JS / openHAB / homee / Hubitat / Homey"
+    - "MT2600 gateway management over the local JSON-RPC API with an exported account UUID and gateway passkey"
+    - "Local session establishment at /dhlp/portal/full on port 80, returned-link cookie GET, remote/json-rpc and /remote/events/"
+  not_covered:
+    - "Fresh MT2600 credential acquisition without mydevolo, or local mint/rotation; no such path was recovered in the shipped client, while gateway firmware/dynamic metadata remain unaudited"
+    - "Pairing, reset, unregister or credential-write operations through the documented local session"
+    - "Existing rules/scenes on the gateway: not migratable anywhere except (partially) ROCKETHOME; automations are rebuilt from scratch"
+  hardware:
+    - name: "Home Assistant Green + Z-Wave USB stick (e.g. Home Assistant Connect ZWA-2)"
+      vendor: "Home Assistant / Nabu Casa"
+      url: "https://www.home-assistant.io/integrations/zwave_js/"
+      role: "bridge"
+      notes: "The migration target Home Assistant itself recommends. Reported total cost ~120-180 EUR."
+      verification: "reported"
+    - name: "Homey Pro"
+      vendor: "Athom"
+      role: "bridge"
+      notes: "~399 EUR. Caveat: devolo-badged Philio devices report manufacturer ID 0x0175, which current Philio Homey drivers do not match — they pair as 'Unknown Z-Wave Device' (community report, 2026-01). Siren and flood sensor drivers are open community requests. Generic Z-Wave inclusion still works for basic function."
+      verification: "reported"
+    - name: "Any other Z-Wave Plus EU controller (openHAB, homee, Hubitat, Z-Wave.me)"
+      role: "bridge"
+      notes: "The devices carry no devolo-specific firmware behaviour; any EU-frequency controller can include them."
+      verification: "reported"
+  notes: >
+    Hardware entries are documentation of what exists, not endorsements;
+    prices are 2025/2026 community-reported figures and drift.
+
+helpful_urls:
+  - title: "devolo press release: Abschaltung der Home Control-Server (2025-08-21)"
+    url: "https://www.devolo.de/de/ueber-devolo/presse/2025/abschaltung-der-home-control-server"
+  - title: "Home Assistant alert: devolo Home Control server shutdown"
+    url: "https://alerts.home-assistant.io/alerts/devolo_home_control/"
+  - title: "Home Assistant devolo Home Control integration (local API, mydevolo credentials)"
+    url: "https://www.home-assistant.io/integrations/devolo_home_control/"
+  - title: "devolo_home_control_api — Python library documenting the gateway local API (mprm REST/WebSocket)"
+    url: "https://github.com/2Fake/devolo_home_control_api"
+  - title: "openHAB Z-Wave device database — devolo device set (inclusion/exclusion/reset procedures)"
+    url: "https://github.com/openhab/org.openhab.binding.zwave/tree/main/doc/devolo"
+  - title: "OpenZWave manufacturer_specific.xml — manufacturer ID 0x0175 = devolo Home Control"
+    url: "https://github.com/OpenZWave/open-zwave/blob/master/config/manufacturer_specific.xml"
+  - title: "ROCKETHOME devolo migration landing page (99 EUR/yr + 30 EUR activation)"
+    url: "https://rockethome.de/devolo-landingpage"
+  - title: "Homey community: devolo-badged Philio devices pair as Unknown Z-Wave Device (manufacturer ID 373)"
+    url: "https://community.homey.app/t/philio-app-devolo-badged-philio-devices-pair-as-unknown-z-wave-device/148412"
+  - title: "HA community: including devolo smoke detectors (the exclusion dance)"
+    url: "https://community.home-assistant.io/t/how-to-include-devolo-smoke-detectors/668418"
+  - title: "HA community: Danfoss LC13 (aka POPP/devolo) temperature offset"
+    url: "https://community.home-assistant.io/t/danfoss-lc13-aka-popp-devolo-temperature-calibration-set-permanent-offset/971303"
+
+  - title: "devolo Home Control: first steps"
+    url: "https://www.manualslib.com/manual/1641659/Devolo-Home-Control.html"
+    kind: "manual"
+    description: >
+      Surviving copy of the setup documentation; devolo's Home Control cloud has shut down.
+# Companion-app status (NOT purely cloud-routed, see cloud block):
+#   Delisted from the store fronts with the shutdown, but still fetchable
+#   by package id as of 2026-08-04. Static inspection: a Retrofit REST +
+#   RxWebSocket
+#   client against homecontrol.mydevolo.com / www.mydevolo.com/v1/ with
+#   session-cookie auth (persistent CookieJar), event channel
+#   /remote/events/. On the LAN the app bypasses the cloud: mDNS
+#   _http._tcp. discovery (service name prefix "Home Control"), then GET
+#   http://<gateway>/dhlp/portal/full with HTTP Basic auth — mydevolo
+#   account UUID + per-gateway localPasskey from the gateway's cloud
+#   record. The OEM device identities (MT02755 etc.) do not appear
+#   anywhere in the app; they stay unverified. APK retained in
+#   workspace/apks/ (gitignored), not committed per clean-room rules.

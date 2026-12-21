@@ -7,12 +7,26 @@ device:
   name: "Example Smart Bulb"
   manufacturer: "Acme Corp"
   manufacturer_status: "abandoned"  # abandoned | shutdown | unsupported
+  testing:
+    status: untested  # untested | verified; has THIS PROJECT driven hardware from this spec?
+    # Optional detail: capture-verified (with untested); minimally-verified |
+    # mostly-verified (with verified). Anything above bare untested needs
+    # `notes` naming the evidence.
   protocol: "ble"
+  category: "light"
   notes: "This is an example spec for documentation purposes."
   identification:
     local_name_prefix: "ACME_"
-    service_uuids:
-      - "0000fff0-0000-1000-8000-00805f9b34fb"
+
+helpful_urls:
+  - title: "Example teardown notes"
+    url: "https://example.com/example-smart-bulb-teardown"
+    description: "Shows the board revision and radio module markings used to identify this family."
+
+helpful_videos:
+  - title: "Example setup walkthrough"
+    url: "https://video.example.com/watch/example-smart-bulb-setup"
+    description: "Demonstrates the pairing flow and the BLE capture points."
 
 services:
   - uuid: "0000fff0-0000-1000-8000-00805f9b34fb"
@@ -36,6 +50,12 @@ services:
                 type: "uint8"
                 min: 0
                 max: 100
+                # Number semantics: what the raw value MEANS. Here raw == %
+                # directly; a scaled value would add scale/value_offset, and a
+                # temperature would state unit "C" or "F" (or
+                # unit_source: device_setting when the device decides).
+                unit: "%"
+                description: "Brightness as a percentage; raw value is the percentage itself."
           set_color:
             description: "Set RGB color"
             template: [0x03, "{red}", "{green}", "{blue}"]

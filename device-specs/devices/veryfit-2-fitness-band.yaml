@@ -1,0 +1,596 @@
+# Veryfit 2.0 Fitness Band (ID107 / ID111 class) — Device Spec
+# Copyright 2026 Pigs Can Fly Labs LLC
+# SPDX-License-Identifier: Apache-2.0
+#
+# Promoted 2026-08-20 from the mis-attribution appendix of
+# m6-fitness-band.yaml: the 0xAF0 protocol analysis preserved there turned
+# out to be a byte-accurate spec of the Veryfit 2.0 app (and of the
+# ID107/ID111-class bands it actually targets), NOT of the Telink-based M6 —
+# see device-specs/devices/m6-fitness-band.yaml for that history.
+#
+# Protocol RE: clean-room static analysis of the "Veryfit 2.0" companion app
+#   (2026-07). Every UUID, command ID and sub-key below was verified against
+#   its code; no app artifacts are committed.
+#
+# Independent corroboration:
+#   - g7smy.co.uk (2017) connected a BlueZ/bluetoothctl client to a real
+#     "ID107 HR" band and captured its GATT table on the wire: primary
+#     service 00000af0 with characteristics 00000af6/00000af7/00000af1/
+#     00000af2 and CCCDs on af7/af2 — matching the app's UUID table exactly.
+#     A read of af7 returned a 20-byte frame starting 02 A0 (get-info,
+#     real-time key), matching the frame layout below.
+#   - Public band documentation pairs the Veryfit
+#     2.0 app with ID107/ID111-class bands on Nordic nRF51822 hardware.
+
+device:
+  name: "Veryfit 2.0 Fitness Band (ID107 / ID111 class)"
+  manufacturer: "Unknown ODM (ID107-class bands sold under Makibes and many other brands; companion app Veryfit 2.0)"
+  manufacturer_status: "abandoned"
+  openness:
+    status: "undocumented"
+    reverse_engineered: true
+  testing:
+    status: untested
+    notes: >
+      No one on this project has driven an ID107-class band from this spec.
+      All protocol facts are static analysis of the Veryfit 2.0 V2.0.37 APK
+      (hash in header), cross-checked against a third-party on-wire GATT
+      capture of a real ID107 HR band (g7smy.co.uk, 2017) which confirms the
+      service/characteristic layout and one real-time-data frame — that
+      supports per-fact `reported`, not this flag.
+  protocol: "ble"
+  category: "fitness"
+  type: "fitness-band"
+  variants:
+    - model: "ID107"
+    - model: "ID107 HR"
+    - model: "ID111"
+  notes: >
+    The ID107/ID111-class fitness bands (~2016 generation, Nordic nRF51822
+    SoC, Si1142 optical heart-rate sensor, Kionix kx022 accelerometer — per
+    public hardware notes) are driven by the Veryfit 2.0 Android app
+    (Veryfit 2.0). The bands advertise as e.g. "ID107 HR" with
+    manufacturer data under company ID 0x001C embedding the device's own
+    public MAC address, and expose a single vendor GATT service 00000af0
+    (confirmed on the wire by g7smy.co.uk's BlueZ session with a real band).
+
+    All commands and responses are 20-byte fixed frames, zero-padded: byte 0
+    = command ID, byte 1 = key, bytes 2..19 = key-specific payload (max 18
+    bytes; the app's base command builder zero-fills the frame and copies
+    the payload starting at byte 2). Normal commands are written to 00000af6 and
+    answered on 00000af7; health-data sync (command ID 0x08) runs over the
+    parallel channel 00000af1 (write) / 00000af2 (notify).
+
+    Command IDs (from the app's base command table): firmware update 0x01,
+    get-info 0x02, settings 0x03, bind/unbind 0x04, phone→band notify 0x05,
+    app control 0x06, BLE control 0x07, health data 0x08, dump-stack 0x20,
+    log 0x21, restart 0xF0, factory 0xAA. Get-info keys: basic 0x01,
+    function 0x02, time 0x03, MAC 0x04, battery 0x05, real-time 0xA0.
+    Settings keys: time 0x01, alarm 0x02, multi-target 0x03, user info 0x10,
+    units 0x11, sedentary 0x20, anti-lost 0x21, hand 0x22, OS 0x23,
+    HR range 0x24, HR mode 0x25, find-phone 0x26, one-key restore 0x27,
+    wrist gesture 0x28, DND 0x29, music 0x2A, H/V mode 0x2B, telegram 0x30,
+    message 0x31. Notify keys: incoming call 0x01, call status 0x02,
+    message 0x03, missed message 0x04. App-control keys: mic 0x01,
+    camera 0x02, single-sport 0x03, find-band 0x04.
+
+    The V2.0.37 app's parsers establish the real-time (02 A0) and battery
+    (02 05) response layouts and its builder establishes the set-time
+    (03 01) request; see payload_formats and the command below. These remain
+    `reported`, not hardware-confirmed. Calorie and active-time units/scales,
+    battery voltage/status/use-time meanings, health-record layouts and
+    notification text encoding remain unknown. The newer Ksix Compass HCI
+    capture is a different dialect and was not used for this ID107 family.
+
+    Health-data sync (cmd 0x08 on the af1/af2 channel) keys: sync request
+    0x01, sync success 0x02, per-type data: sports-today 0x03,
+    sleep-today 0x04, sports-history 0x05, sleep-history 0x06,
+    heart-rate-today 0x07, heart-rate-history 0x08, send-finished 0xEE,
+    error 0xFF. Sync frames carry a mode byte (safe 0x01 / other 0x00), a
+    flag byte (foreground 0x01 / background 0x02) and a status
+    (start 0x01 / resend 0x03 / end 0x02).
+
+    OTA is the Nordic legacy buttonless DFU (service 00001530-…): the app
+    bundles no.nordicsemi.android.dfu and declares its DfuService. The DFU
+    characteristics are only present while the band is in its bootloader —
+    the on-wire capture of a running ID107 HR shows only GAP/GATT plus the
+    0xAF0 service.
+
+    SECURITY: no pairing, bonding or authentication exists anywhere in the
+    app protocol; any client in range can read the band's health history and
+    user data.
+
+    No Gadgetbridge support exists for the Veryfit/ID107 protocol family
+    (Gadgetbridge's cheap-band support covers the unrelated FitPro family
+    instead), and no other open-source implementation of this protocol was
+    found — the vendor app is the only known client.
+
+    IMPORTANT — this is NOT the protocol of the "M6 Smart Fitness Band"
+    (Telink TLSR8232 / LT716 platform, FitPro app, Nordic UART Service +
+    0xCD frames): the stock M6 firmware contains no 0xAF0 UUID anywhere.
+    This analysis was briefly mis-attributed to the M6; see
+    device-specs/devices/m6-fitness-band.yaml.
+  identification:
+    local_name_prefix: "ID107"
+    service_uuids:
+      - "00000af0-0000-1000-8000-00805f9b34fb"
+    manufacturer_data:
+      company_id: 28
+      company_id_hex: "0x001C"
+      description: >
+        Observed on a real ID107 HR (g7smy.co.uk BlueZ session): company ID
+        0x001C with a payload containing the band's own public MAC address
+        (e.g. C5:E8:FB:AA:BB:CC) followed by a trailing byte. A matching
+        0xAF0 advertisement is the far stronger signal; treat this as
+        corroboration only.
+
+  setup:
+    required: false
+    confidence: medium
+    notes: >
+      The band needs no provisioning and no pairing — the app protocol has no
+      authentication anywhere (no bonding code paths in the app's BLE layer).
+      The app scans for the 0xAF0 service, connects, enables notifications on
+      00000af7 (and 00000af2 for health sync) via the standard CCCD
+      (00002902), then sends a bind command (cmd 0x04 key 0x01) whose payload
+      carries a platform marker 0x02, the phone's Android API level, and the
+      magic bytes 55 AA. Confidence medium: app-verified flow, partially
+      observed on the wire by a third party, never replayed by this project.
+    methods:
+      - type: ble_direct
+        description: >
+          Scan for service 00000af0 (local name typically "ID107 HR"-style),
+          connect over GATT, enable notifications on 00000af7, send the bind
+          frame, then drive the band with 20-byte command/key frames written
+          to 00000af6 (health sync: 00000af1, answers on 00000af2).
+        verified: false
+        ble:
+          pairing_required: false
+        steps:
+          - action: "Scan for advertisements carrying service UUID 00000af0-0000-1000-8000-00805f9b34fb (name prefix ID107) and connect."
+            actor: client
+            expect: "GATT table with service 00000af0 and characteristics af6 (write), af7 (notify), af1 (write), af2 (notify)."
+          - action: "Enable notifications on 00000af7 via CCCD 00002902; also enable 00000af2 if health sync is wanted."
+            actor: client
+          - action: "Send bind: 04 01 02 <sdk_int> 55 AA, zero-padded to 20 bytes, written to 00000af6."
+            actor: client
+            expect: "Bind ack on 00000af7: same cmd/key, byte 2 = 0x00 on success."
+          - action: "Write further 20-byte command/key frames to 00000af6 (e.g. real-time data = 02 A0; find-band = 06 04)."
+            actor: client
+            expect: "Responses arrive as notifications on 00000af7."
+    factory_reset:
+      # A reset command demonstrably exists (settings cmd 0x03 key 0x27, plus
+      # an undocumented 0xAA), but no usable procedure was established: the
+      # payload bytes beyond the key are unknown and there is no known button
+      # sequence. `applicable: unknown` with the command recorded as an
+      # unverified candidate — dropping it would throw away the one real lead.
+      applicable: "unknown"
+      confidence: low
+      effect: >
+        The app exposes a "one-key restore" settings command (cmd 0x03, key
+        0x27), i.e. an over-the-air factory reset exists — but its payload
+        bytes beyond the key are not established, and what exactly it clears
+        (user profile, stored health data, bind state) is unknown. A separate
+        command ID 0xAA (factory) exists in the app and is likewise
+        undocumented at the byte level. No hardware button procedure is
+        known.
+      procedures:
+        - name: "Restore factory defaults from the vendor app"
+          glyph: "generic/on-screen-menu.svg"
+          verified: false
+          basis: >
+            The ID107 Plus HR user guides shipped with the band, which give
+            this as the answer to 'how to restore factory defaults'. The app
+            wording differs between guide revisions — 'reboot device' in one,
+            'Restart Device' in the other — for what is presented as the same
+            menu item.
+          power_state: "on"
+          steps:
+            - action: "Make sure the band is connected to the phone."
+              actor: "user"
+            - action: "In the vendor app, open Device, then More, and choose the device restart/reboot item."
+              actor: "user"
+              notes: >
+                This is almost certainly the same over-the-air command as the
+                candidate below, reached through the vendor's UI instead of by
+                writing the frame — which makes it the practical route for
+                anyone holding the band, and the way to observe the frame for
+                anyone trying to document it.
+        - name: "One-key restore over BLE (candidate)"
+          verified: false
+          basis: >
+            Read from the vendor app's settings command table, not run against
+            hardware: the app exposes a "one-key restore" as settings command
+            0x03 with key 0x27, and a separate command id 0xAA labelled
+            factory. Neither frame's payload bytes beyond the key were
+            established, so a client must expect to work the encoding out.
+          steps:
+            - action: >
+                Open the band's settings characteristic and send the settings
+                command 0x03 with key 0x27.
+              actor: "client"
+              expect: >
+                Unestablished. What it clears — user profile, stored health
+                data, bind state — was never observed.
+    rejoin:
+      in_place_supported: true
+      requires_factory_reset: false
+      notes: >
+        The band joins no network and bonds with no client. Any client may
+        connect once the previous one disconnects (the band accepts one
+        connection at a time); "rebinding" is just the new client sending the
+        bind frame — the app also offers an explicit unbind (cmd 0x04,
+        key 0x02, payload 55 AA 55 AA).
+    credentials:
+      wifi_passphrase_protection: not_applicable
+      stored_on_device: []
+      issued_to_client: []
+      notes: >
+        BLE-only; no credentials of any kind cross the link and there is no
+        authentication, so the band's stored health data is readable by
+        anyone in radio range.
+
+  pairing:
+    required: false
+    confidence: "medium"
+    security_mode: "none"
+    bonding: "none"
+    notes: >
+      No pairing, bonding or authentication exists anywhere in the app
+      protocol — there are no bonding code paths in the vendor app's BLE layer
+      at all. The band joins no network and bonds with no client, so there is
+      nothing to clear when it moves to a new phone.
+    enter_pairing_mode:
+      required: false
+payload_formats:
+  RealTimeResponse:
+    description: >
+      Twenty-byte get-info real-time response (02 A0). The app's parser strips
+      the two-byte command/key prefix and reads this exact 18-byte payload.
+      Calorie and active-time values remain raw counters with unproven units.
+    fields:
+      - {name: "command", offset: 0, length: 1, type: "uint8", values: {2: "get info"}}
+      - {name: "key", offset: 1, length: 1, type: "uint8", values: {160: "real time"}}
+      - {name: "steps", offset: 2, length: 4, type: "uint32", endianness: "little", unit: "steps"}
+      - {name: "calorie_counter", offset: 6, length: 4, type: "uint32", endianness: "little", description: "Raw counter; calorie unit and scale are unproven."}
+      - {name: "distance", offset: 10, length: 4, type: "uint32", endianness: "little", unit: "m", description: "Metres; the app multiplies by 0.001 for km display."}
+      - {name: "active_time_counter", offset: 14, length: 4, type: "uint32", endianness: "little", description: "Raw counter; time unit and scale are unproven."}
+      - {name: "heart_rate", offset: 18, length: 1, type: "uint8", unit: "bpm"}
+      - {name: "padding", offset: 19, length: 1, type: "uint8"}
+    parse_rules:
+      - "Require 20 bytes and prefix 02 A0. All u32 fields are little-endian."
+      - "Public frame 02 a0 23 00 00 00 01 00 00 00 19 00 00 00 92 00 00 00 00 00 decodes to steps=35, calorie_counter=1, distance=25 m, active_time_counter=146, heart_rate=0."
+      - "Do not assign kcal, seconds or minutes to the raw calorie/active-time counters without new evidence."
+    example: "02 a0 23 00 00 00 01 00 00 00 19 00 00 00 92 00 00 00 00 00"
+
+  BatteryResponse:
+    description: >
+      Twenty-byte get-info battery response (02 05). Byte 6 is the percentage
+      shown by the app's UI. Voltage, status and use-time meanings/units remain
+      unresolved and are deliberately raw.
+    fields:
+      - {name: "command", offset: 0, length: 1, type: "uint8", values: {2: "get info"}}
+      - {name: "key", offset: 1, length: 1, type: "uint8", values: {5: "battery"}}
+      - {name: "battery_type", offset: 2, length: 1, type: "uint8", description: "Raw type code; enum unknown."}
+      - {name: "voltage_raw", offset: 3, length: 2, type: "uint16", endianness: "little", description: "Raw u16; voltage unit and scale unknown."}
+      - {name: "status", offset: 5, length: 1, type: "uint8", description: "Raw status code; enum unknown."}
+      - {name: "battery_percent", offset: 6, length: 1, type: "uint8", unit: "%", description: "Battery level substituted by the app's UI for its battery display."}
+      - {name: "current_use_time_counter", offset: 7, length: 4, type: "uint32", endianness: "little", description: "Raw counter; unit and scale unknown."}
+      - {name: "total_use_time_counter", offset: 11, length: 4, type: "uint32", endianness: "little", description: "Raw counter; unit and scale unknown."}
+      - {name: "padding", offset: 15, length: 5, type: "bytes"}
+    parse_rules:
+      - "Require at least 15 bytes and prefix 02 05; normal frames are 20 bytes with zero padding at 15-19."
+      - "Expose battery_percent from byte 6. Do not infer volts, charging-state labels or time units from the other fields."
+
+  SetTimeRequest:
+    description: "Twenty-byte settings set-time request (03 01), app-backed but not hardware-confirmed (reported)."
+    fields:
+      - {name: "command", offset: 0, length: 1, type: "uint8", values: {3: "settings"}}
+      - {name: "key", offset: 1, length: 1, type: "uint8", values: {1: "set time"}}
+      - {name: "year", offset: 2, length: 2, type: "uint16", endianness: "little"}
+      - {name: "month", offset: 4, length: 1, type: "uint8"}
+      - {name: "day", offset: 5, length: 1, type: "uint8"}
+      - {name: "hour", offset: 6, length: 1, type: "uint8", unit: "h"}
+      - {name: "minute", offset: 7, length: 1, type: "uint8", unit: "min"}
+      - {name: "second", offset: 8, length: 1, type: "uint8", unit: "s"}
+      - {name: "weekday", offset: 9, length: 1, type: "uint8", values: {0: "Monday", 1: "Tuesday", 2: "Wednesday", 3: "Thursday", 4: "Friday", 5: "Saturday", 6: "Sunday"}}
+      - {name: "padding", offset: 10, length: 10, type: "bytes", description: "Zero-filled by the app's command builder."}
+    parse_rules:
+      - "Encode year u16le then month/day/hour/minute/second/weekday at offsets 4-9, and zero-pad to exactly 20 bytes."
+      - "Weekday is Monday=0 through Sunday=6, not the host platform's Sunday=0 convention."
+
+services:
+  - uuid: "00000af0-0000-1000-8000-00805f9b34fb"
+    name: "Veryfit 2.0 Command Service"
+    notes: >
+      Single vendor service carrying the whole protocol. Layout confirmed on
+      a real ID107 HR by g7smy.co.uk (af6, af7+CCCD, af2+CCCD, af1 in that
+      characteristic order) and in the app's UUID table (service af0,
+      normal write af6, normal notify af7, health write af1, health notify
+      af2). Frame format: 20-byte
+      fixed frames, zero-padded; byte 0 = command ID, byte 1 = key,
+      bytes 2..19 = payload.
+    characteristics:
+      - uuid: "00000af6-0000-1000-8000-00805f9b34fb"
+        name: "Normal Write (command channel)"
+        properties: ["write", "write_without_response"]
+        notes: >
+          Command write characteristic (the app's normal-channel write). All
+          commands except health sync (cmd 0x08) are written here. Command
+          IDs: firmware update 0x01, get-info 0x02, settings 0x03,
+          bind/unbind 0x04, notify 0x05, app control 0x06, BLE control 0x07,
+          dump-stack 0x20, log 0x21, restart 0xF0, factory 0xAA.
+        commands:
+          bind:
+            description: >
+              Bind the band to this client. Payload observed in the app:
+              byte 2 = 0x02 (platform marker, Android), byte 3 = the phone's
+              Android API level (Build.VERSION.SDK_INT), bytes 4-5 = magic
+              55 AA; the band acks on af7 with the same cmd/key and byte 2 =
+              0x00 on success.
+            command_id: 0x04
+            verification: "reported"
+            fixed_length: 20
+            template: [0x04, 0x01, 0x02, "{sdk_int}", 0x55, 0xAA]
+            parameters:
+              sdk_int:
+                type: uint8
+                min: 1
+                max: 255
+                default: 23
+                description: >
+                  Client platform's Android API level as the vendor app emits
+                  it (Build.VERSION.SDK_INT; the app's own minimum is 18).
+                  No evidence the band validates it — 23 (Android 6.0) is a
+                  plausible default for this app generation.
+          unbind:
+            description: "Unbind the band from the client (payload is the fixed magic 55 AA 55 AA, rest zero)."
+            command_id: 0x04
+            verification: "reported"
+            fixed_length: 20
+            value: [0x04, 0x02, 0x55, 0xAA, 0x55, 0xAA, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+          get_real_time:
+            description: >
+              Request real-time data (get-info, key 0xA0). Response layout is
+              payload_formats.RealTimeResponse: u32le steps @2, raw calorie
+              counter @6, u32le metres @10, raw active-time counter @14,
+              heart rate u8 @18, padding @19. The public frame decodes to 35
+              steps, calorie counter 1, 25 m, active-time counter 146 and
+              heart rate 0; calorie/time units remain unproven.
+            command_id: 0x02
+            verification: "reported"
+            fixed_length: 20
+            value: [0x02, 0xA0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+          get_battery:
+            description: >
+              Request battery data (get-info, key 0x05). Response layout is
+              payload_formats.BatteryResponse: byte 6 is battery percent;
+              type @2, raw voltage u16le @3-4, status @5 and raw use-time
+              counters @7-10/@11-14 remain unscaled and otherwise unknown.
+            command_id: 0x02
+            verification: "reported"
+            fixed_length: 20
+            value: [0x02, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+          get_basic_info:
+            description: "Request basic device info (get-info, key 0x01)."
+            command_id: 0x02
+            verification: "reported"
+            fixed_length: 20
+            value: [0x02, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+          get_function_table:
+            description: "Request the band's function/feature table (get-info, key 0x02)."
+            command_id: 0x02
+            verification: "reported"
+            fixed_length: 20
+            value: [0x02, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+          get_time:
+            description: "Request the band's clock (get-info, key 0x03)."
+            command_id: 0x02
+            verification: "reported"
+            fixed_length: 20
+            value: [0x02, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+          get_mac:
+            description: "Request the band's MAC address (get-info, key 0x04)."
+            command_id: 0x02
+            verification: "reported"
+            fixed_length: 20
+            value: [0x02, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+          find_band:
+            description: >
+              App-control, key 0x04 ("search wristband"): makes the band
+              alert (vibration/screen) so the user can locate it.
+            command_id: 0x06
+            locate: "both"
+            verification: "reported"
+            fixed_length: 20
+            value: [0x06, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+          incoming_call:
+            description: >
+              Phone→band notification, key 0x01: signal an incoming call.
+              Payload beyond the key (caller string encoding) is not
+              established — an all-zero payload is the app's minimum frame,
+              not a confirmed working notification.
+            command_id: 0x05
+            verification: "hypothesis"
+            fixed_length: 20
+            value: [0x05, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+          set_time:
+            description: >
+              Settings, key 0x01: set the band's clock from the V2.0.37 app's
+              command builder. Payload is u16le year, month, day, hour,
+              minute, second, weekday; Monday=0 and Sunday=6. Zero-pad the
+              resulting 10 bytes to 20. This is app-backed and `reported`,
+              not a hardware-confirmed procedure.
+            command_id: 0x03
+            verification: "reported"
+            fixed_length: 20
+            template: [0x03, 0x01, "{year}", "{month}", "{day}", "{hour}", "{minute}", "{second}", "{weekday}", 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+            parameters:
+              year: { type: "uint16", endianness: "little", min: 2000, max: 65535 }
+              month: { type: "uint8", min: 1, max: 12 }
+              day: { type: "uint8", min: 1, max: 31 }
+              hour: { type: "uint8", min: 0, max: 23 }
+              minute: { type: "uint8", min: 0, max: 59 }
+              second: { type: "uint8", min: 0, max: 59 }
+              weekday: { type: "uint8", min: 0, max: 6, description: "Monday=0, Tuesday=1, Wednesday=2, Thursday=3, Friday=4, Saturday=5, Sunday=6." }
+          one_key_restore:
+            description: >
+              Settings, key 0x27: "one-key restore" — the app's over-the-air
+              factory reset. Payload bytes beyond the key not established.
+            command_id: 0x03
+            verification: "hypothesis"
+            fixed_length: 20
+            advanced: true
+            advanced_reason: >
+              Resets the band to factory state over the air, wiping the user
+              profile, stored health history and bind state. The payload
+              beyond the key byte is undocumented; what exactly is cleared
+              is unknown. Recover by re-binding from the client afterwards.
+          enter_firmware_update:
+            description: >
+              Firmware update, command ID 0x01: the app sends it to hand the
+              band to the Nordic legacy DFU bootloader before the transfer.
+              The key byte and payload were NOT established — this entry
+              documents the command ID only; do not send guessed bytes.
+            command_id: 0x01
+            verification: "hypothesis"
+            fixed_length: 20
+            advanced: true
+            advanced_reason: >
+              Reboots the band into its firmware-update bootloader, where it
+              shows none of its normal service and waits for an image. Only
+              the vendor app has ever supplied one, and how the band returns
+              to normal without an image is not established.
+
+      - uuid: "00000af7-0000-1000-8000-00805f9b34fb"
+        name: "Normal Notify (response channel)"
+        properties: ["notify"]
+        notes: >
+          Responses and band-initiated events for the af6 channel (the app's
+          normal-channel notify; CCCD 00002902). Same 20-byte frame format:
+          byte 0 echoes the command ID, byte 1 the key; success/failure
+          status lives in the payload (e.g. bind ack byte 2 = 0x00 success;
+          the app maps outcomes to bind-success 0x12 / unbind-success 0x14
+          internally).
+
+      - uuid: "00000af1-0000-1000-8000-00805f9b34fb"
+        name: "Health Write (health-sync command channel)"
+        properties: ["write", "write_without_response"]
+        notes: >
+          Health-data sync channel, write side (the app's health-channel write).
+          The app routes every frame with command ID 0x08 here. Keys: sync
+          request 0x01, sync success 0x02, data records sports-today 0x03 /
+          sleep-today 0x04 / sports-history 0x05 / sleep-history 0x06 /
+          heart-rate-today 0x07 / heart-rate-history 0x08, send-finished
+          0xEE, error 0xFF. Sync frames additionally carry a mode byte
+          (safe 0x01 / other 0x00), a flag byte (foreground 0x01 /
+          background 0x02) and a status (start 0x01 / resend 0x03 /
+          end 0x02); their exact positions in the frame are not established.
+
+      - uuid: "00000af2-0000-1000-8000-00805f9b34fb"
+        name: "Health Notify (health-sync response channel)"
+        properties: ["notify"]
+        notes: >
+          Health-data sync channel, notify side (the app's health-channel notify;
+          CCCD 00002902). Carries the paged history records during sync.
+
+  - uuid: "00001530-1212-efde-1523-785feabcd123"
+    name: "Nordic Legacy DFU Service"
+    notes: >
+      Nordic legacy buttonless Device Firmware Update, used by the app for
+      OTA (command ID 0x01 "firmware update" hands off to it, see the
+      enter_firmware_update command; the app bundles
+      no.nordicsemi.android.dfu and declares its DfuService, and the UUID
+      set 1530/1531/1532/1534 is what that library implements). Consistent
+      with the nRF51822 hardware generation of the ID107-class bands.
+      Reported presence only: the DFU characteristics appear while the band
+      runs its bootloader — the on-wire capture of a normally-running ID107
+      HR shows no DFU service.
+    characteristics:
+      - uuid: "00001531-1212-efde-1523-785feabcd123"
+        name: "DFU Control Point"
+        properties: ["write", "notify"]
+      - uuid: "00001532-1212-efde-1523-785feabcd123"
+        name: "DFU Packet"
+        properties: ["write_without_response"]
+      - uuid: "00001534-1212-efde-1523-785feabcd123"
+        name: "DFU Version"
+        properties: ["read"]
+
+features:
+  - type: "firmware_update"
+    dfu:
+      mechanisms: ["nordic_legacy_dfu"]
+      transport: "ble"
+      image:
+        signing: "unknown"
+        source: "unknown"
+        notes: >
+          Where the app's images come from is not established. A stock legacy
+          (nRF5 SDK 11 and earlier) bootloader takes unsigned images with a
+          CRC-16 in the init packet; whether this one is stock is not known.
+      enter:
+        how: "command"
+        command: "enter_firmware_update"
+        notes: >
+          The vendor command 0x01 on af6, not the stack's own 1531 [0x01,
+          0x04] buttonless write: the running band does not serve the DFU
+          service at all (third-party on-wire capture), so the stack entry
+          is unavailable until the band is already in its bootloader. Only
+          the command ID is known.
+      dfu_mode:
+        notes: >
+          In the bootloader the band serves the legacy DFU service
+          00001530-… (control 1531, packet 1532, version 1534; see
+          services). Its advertised name and address are not established; a
+          stock legacy bootloader advertises "DfuTarg", and whether it moves
+          address depends on the SDK version. Nothing here yet binds such an
+          advert back to this band.
+      recovery:
+        interrupted: "unknown"
+      verification: "reported"
+      notes: >
+        App-derived (the app bundles Nordic's open-source DFU library and
+        its legacy UUID set), not hardware-verified. dfu.services is omitted
+        because the DFU service is absent from the normally running band's
+        GATT table.
+
+helpful_urls:
+  - title: "Bluetooth Low Energy on the Raspberry Pi (ID107 HR on-wire GATT capture)"
+    url: "https://www.g7smy.co.uk/2017/05/bluetooth-low-energy-ble-on-the-raspberry-pi/"
+    description: >-
+      BlueZ/bluetoothctl session against a real ID107 HR band: advertises as "ID107 HR" with
+      company ID 0x001C manufacturer data carrying the band's own MAC, and exposes exactly the
+      00000af0/af6/af7/af1/af2 layout with a 20-byte 02 A0 real-time frame on af7. The hardware
+      corroboration for this spec's GATT table.
+  - title: "Veryfit 2.0 version history (uptodown)"
+    url: "https://veryfit-2-0.en.uptodown.com/android/versions"
+    description: >-
+      Version listing confirming V2.0.37 (the exact APK this spec was derived from) as the final
+      Veryfit 2.0 release.
+  - title: "4PDA: ID107 smart band thread"
+    url: "https://4pda.to/forum/index.php?showtopic=777752"
+    description: >-
+      Community thread associating the ID107/ID111-class bands with the Veryfit 2.0 app; hardware
+      notes (nRF51822, Si1142 sensor) for this band generation.
+  - title: "ID107 (Makibes) hardware notes"
+    url: "https://saturn.ffzg.hr/rot13/index.cgi?action=unplug"
+    description: >-
+      Hardware data for a Makibes ID107: Nordic nRF51822, Silicon Labs Si1142 pulse sensor, Kionix
+      kx022-1020 accelerometer, VeryFit 2.0 as the companion app.
+  - title: "M6 Smart Fitness Band spec (mis-attribution history)"
+    url: "https://github.com/liberatedbread/liberatedbread-protocol-specs/blob/main/device-specs/devices/m6-fitness-band.yaml"
+    description: >-
+      Sibling spec whose appendix this analysis was promoted from; documents why the 0xAF0 protocol
+      does NOT apply to the Telink-based M6.
+  - title: "VeryFit ID107Plus HR manual"
+    url: "https://www.manualslib.com/manual/1698696/Veryfit-Id107plus-Hr.html"
+    kind: "manual"
+    description: >
+      Manual for the ID107-class band this spec covers; the ODM is unidentified and the app is abandoned.
+  - title: "ID107Plus HR user guide (FCC exhibit PDF)"
+    url: "https://fccid.io/2AHFTID107PLUS/User-Manual/Users-Manual-3387049.pdf"
+    kind: "manual"
+    description: >
+      Manufacturer-submitted FCC exhibit for the ID107Plus HR, including the
+      app-driven factory-default restoration procedure in this spec.

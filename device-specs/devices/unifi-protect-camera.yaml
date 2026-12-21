@@ -1,0 +1,337 @@
+# Ubiquiti UniFi Protect Camera (RTSP feed via NVR) — Device Spec
+# Copyright 2026 Pigs Can Fly Labs LLC
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sources: Ubiquiti device discovery (UDP 10001, verified live), UniFi Protect
+# local API RE (hjdhjd/unifi-protect, uilibs/uiprotect) for the RTSP token, and
+# live hardware (RTSP server on the NVR confirmed answering).
+
+device:
+  name: "Ubiquiti UniFi Protect Camera"
+  manufacturer: "Ubiquiti Inc."
+  manufacturer_status: "active"
+  testing:
+    status: verified
+    detail: minimally-verified
+    notes: >
+      Discovery + feed transport verified live 2026-08-14. Ubiquiti discovery
+      (UDP 10001) enumerated the whole camera fleet by model — UVC G3 Dome
+      ("Creeper cam"), UVC AI 360, UVC G4 Pro ("Fence Cam"/"yard"/"Roof Cam"),
+      UVC G4 Dome ("garage inside"), UVC G6 Bullet, UVC G4 PTZ, UVC G3 Instant
+      and a UVC G4 Doorbell ("G4 Doorbell") — each via platform (0x0c) and
+      hostname (0x0b) TLVs. The feed transport was confirmed on the UNVR
+      ("UNVR-home"): RTSP port 7447 and RTSPS 7441 are open, and an RTSP
+      OPTIONS to 7447 answered "RTSP/1.0 200 OK ... Server: Media Server
+      (www.ui.com)" advertising DESCRIBE/PLAY/SETUP — i.e. the Protect stream
+      server is live and serving. NOT exercised (no local Protect credentials
+      were used): the bootstrap login that yields a camera's rtspAlias token,
+      and playing an actual stream (which additionally needs RTSP enabled
+      per-camera in the Protect UI).
+  protocol: "wifi"
+  category: "camera"
+  pictogram: "ip-camera"
+  transport: "rtsp"
+  # The `camera` block below is this spec's ONLY access surface -- there are
+  # no commands and no http_endpoints -- and it is an RTSP stream. This
+  # project's app has no video player of any kind, so what it actually does
+  # with a Protect camera is discover it over UDP 10001, draw an IP-camera
+  # pictogram and hand the user to the NVR's own UI. That is the definition
+  # of `identify_only`, and calling it `supported` promised a live feed the
+  # user was never going to get.
+  #
+  # What would earn `supported` back: an RTSP player in the app (TCP
+  # transport, plaintext 7447 -- the notes below say why rtsps is the harder
+  # target). The stream facts here are verified and stay as they are; the
+  # missing piece is entirely on the consumer side.
+  integration: "identify_only"
+  admin_url: "https://{address}/"
+  managed_by:
+    spec: "ubiquiti-unifi-device"
+    discovery:
+      # UDMPRO, not UDM: the base Dream Machine does not host Protect, and a
+      # family-wide prefix would send the user to a console with no cameras.
+      platform_prefixes: ["UNVR", "UDMPRO", "UCKP"]
+    notes: >
+      A Protect camera is adopted to, configured in, and streamed from a
+      UniFi Protect host -- the UNVR, a Dream Machine console (UDM-Pro/SE)
+      or a Cloud Key Gen2 Plus -- which the same UDP-10001 sweep finds as a
+      separate device: ubiquiti-unifi-device.yaml's platform table names it
+      by the prefix of its 0x0c platform string. The UDMPRO spelling (which
+      also covers the SE and Pro Max) comes from community tools and has not
+      been read back here, and the Dream Router, which can host Protect on
+      its microSD card, is left out until its spelling is known. The camera still answers
+      the discovery probe itself (platform "UVC ..."), so it is found on its
+      own; everything after that -- RTSP enable, the stream token, the
+      stream -- goes through the host. Which host holds which camera is not
+      in the probe reply; a consumer reads it from the host's Protect
+      bootstrap (see camera.stream_discovery) or asks the user.
+  notes: >
+    UniFi Protect cameras (UVC G3/G4/G5/G6 family, AI series, and the G4/G5
+    Doorbell) are adopted to a UniFi Protect NVR (a UNVR, UDM-Pro, or Cloud Key
+    Gen2+). We DISCOVER them with the Ubiquiti UDP-10001 protocol (same as
+    ubiquiti-unifi-device.yaml — a camera answers with platform 0x0c like
+    "UVC G4 Pro"), and we can SHOW A LIVE FEED with no Ubiquiti cloud — but the
+    stream is served by the NVR, not the camera, and RTSP is OFF by default.
+
+    FEED (see the `camera` block):
+    - RTSP must be ENABLED per-camera, per-quality (High/Medium/Low) in the
+      UniFi Protect UI. Until then no stream token exists.
+    - Once enabled, the stream lives on the NVR at
+      rtsp://<nvr-ip>:7447/<streamId>  (plaintext) or
+      rtsps://<nvr-ip>:7441/<streamId>?enableSrtp  (TLS+SRTP). The <streamId>
+      (rtspAlias) is an opaque per-quality token that IS the secret — no
+      username/password on the RTSP URL. Prefer plain 7447 for phone players:
+      Protect's rtsps uses SRTP + a self-signed cert that most mobile players
+      (ffmpeg/libVLC) fail to negotiate, while 7447 plays reliably (force TCP
+      transport; e.g. media_kit on Flutter).
+    - Getting the token programmatically (optional): log in to the NVR locally
+      (POST https://<nvr-ip>/api/auth/login -> TOKEN/UOS_TOKEN cookie +
+      x-csrf-token header), GET https://<nvr-ip>/proxy/protect/api/bootstrap,
+      and read cameras[].channels[] for isRtspEnabled + rtspAlias. Or just let
+      the user paste the URL the Protect UI shows when they enable RTSP.
+
+    The NVR is discovered as a separate device (platform "UNVR"/"UDM"/"UCKP"
+    via the same UDP-10001 sweep); a consumer pairs a camera to its NVR to
+    build the feed host. Camera control (PTZ, settings) is out of scope — this
+    entry is feed + identity only.
+
+    Admin: https://<nvr-ip>/ (UniFi OS -> Protect). A camera's own page is
+    https://<camera-ip>/ before adoption.
+  identification:
+    default_port: 10001
+    mac_prefixes:
+      - "24:5A:4C"
+      - "68:D7:9A"
+      - "74:AC:B9"
+      - "E0:63:DA"
+      - "78:45:58"
+
+  discovery:
+    methods:
+      - type: "udp_broadcast"
+        udp_broadcast:
+          port: 10001
+          broadcast_address: "255.255.255.255"
+          probe_hex: "01000000"
+          passive_ok: false
+          response_format: "tlv"
+          identity_mapping:
+            stable_keys:
+              - source: "tlv:0x01"
+                key: "mac"
+              - source: "tlv:0x0b"
+                key: "hostname"
+            display:
+              source: "tlv:0x0b"
+    identity:
+      stable_keys: ["mac", "hostname"]
+      display: "hostname"
+    static_ip_required: false
+
+  setup:
+    required: false
+    confidence: high
+    notes: >
+      Discovery needs nothing (UDP-10001 probe). To view a feed the user
+      enables RTSP for the camera in UniFi Protect once; after that the app
+      plays rtsp://<nvr>:7447/<streamId>. Confidence high for discovery and the
+      transport (both verified live); the credentialed token fetch is
+      documented from the RE'd local API but not exercised here.
+    methods:
+      - type: "wired"
+        description: "Camera is adopted to a Protect NVR on the LAN; discovery is the UDP-10001 probe, feed is RTSP from the NVR."
+        verified: true
+        steps:
+          - action: "Broadcast the Ubiquiti v1 probe 01 00 00 00 to UDP 10001; a camera answers with platform (e.g. 'UVC G4 Pro') and hostname."
+            actor: client
+          - action: "Enable RTSP for the camera (per quality) in the UniFi Protect UI."
+            actor: user
+          - action: "Obtain the streamId (paste the Protect-shown URL, or fetch cameras[].channels[].rtspAlias from the NVR bootstrap after a local login) and play rtsp://<nvr-ip>:7447/<streamId>."
+            actor: client
+            expect: "The NVR's RTSP server (Server: Media Server (www.ui.com)) serves the H.264 stream."
+    factory_reset:
+      applicable: true
+      confidence: medium
+      effect: >
+        Clears the camera's own adoption and configuration, after which it must
+        be re-adopted in UniFi Protect. It clears nothing a consumer of this
+        spec stores — we only read the feed — so this is here for the owner's
+        benefit rather than as part of any integration flow.
+      description: >
+        The G4 Pro's button does two jobs and the difference is entirely in how
+        long it is held: a quick press reboots, and only a long hold resets.
+        Someone trying to reboot a camera and holding a moment too long will
+        find they have to re-adopt it.
+      procedures:
+        - name: "Reset button held while the camera is powered"
+          glyph: "generic/hold-button.svg"
+          verified: false
+          basis: >
+            Ubiquiti's quick-start guides for the UVC-G4-Bullet and UVC-G4-Pro,
+            which give 'more than 10 seconds' and '10-20 seconds' respectively.
+          hold_seconds: 10
+          power_state: "on"
+          indicator: "On the G4 Pro, the LED turns off; release at that point."
+          steps:
+            - action: "With the camera powered, press and hold the Reset button."
+              actor: "user"
+            - action: "Keep holding for at least ten seconds; on the G4 Pro release when the LED turns off."
+              actor: "user"
+              expect: "The camera reboots unadopted and can be re-adopted in UniFi Protect."
+    rejoin:
+      in_place_supported: true
+      requires_factory_reset: false
+      notes: >
+        Camera stays discoverable by the UDP-10001 probe; the feed follows the
+        NVR, so a camera IP change does not change the stream URL (the NVR host
+        + rtspAlias do). Identity keys on MAC/hostname.
+    credentials:
+      wifi_passphrase_protection: not_applicable
+      stored_on_device:
+        - "The per-quality RTSP stream token (rtspAlias), created when RTSP is enabled"
+      issued_to_client: []
+      notes: >
+        The RTSP token IS the feed secret (no user/pass on the URL). To fetch
+        it programmatically the app authenticates to the NVR with a LOCAL UniFi
+        OS account (session cookie + CSRF), which the user supplies — no cloud.
+  pairing:
+    required: true
+    confidence: "medium"
+    # Two gates, neither link-layer: the camera's adoption by one Protect
+    # host, and the per-quality RTSP token that host mints for a consumer.
+    security_mode: "app_layer"
+    bonding: "none"
+    pin:
+      source: "vendor_app"
+      notes: >
+        The credential a feed consumer holds is the rtspAlias, an opaque
+        per-quality token that the Protect application on the host creates
+        when RTSP is enabled for that quality. It goes in the URL path, and
+        no user name or password is sent. It is read from the URL the
+        Protect UI shows, or from the host's bootstrap after a local UniFi
+        OS login (camera.stream_discovery). That login needs a local account
+        made at the console's own address: Home Assistant's documentation
+        says Ubiquiti SSO cloud accounts do not work.
+    exclusivity:
+      single_connection: false
+      single_bond: true
+      recovery: >
+        A camera belongs to one Protect host at a time. One adopted elsewhere,
+        or bought second-hand and never removed, will not adopt to a new host
+        until it is removed in the old host's Protect or reset with the
+        button in setup.factory_reset. For the feed itself there is no
+        exclusivity: the host's RTSP server serves many players at once.
+      notes: >
+        single_bond describes adoption, not the feed. Every consumer of an
+        enabled quality shares the same rtspAlias.
+    unpair:
+      supported: true
+      requires_factory_reset: false
+      clears: "The RTSP stream for one quality; or, by removing the camera in Protect, its adoption."
+      notes: >
+        To cut off a feed consumer, turn RTSP off for that quality in the
+        Protect UI and the stream stops being served. Anyone holding the URL
+        has the feed until then, because the token is the whole credential.
+        Whether turning it back on issues a new rtspAlias has not been
+        established here, so do not count on that to revoke a leaked URL.
+        Deleting the local UniFi OS account stops new token fetches but does
+        nothing to a URL already copied. Removing the camera from Protect
+        releases the adoption without touching the button.
+    enter_pairing_mode:
+      required: true
+      procedures:
+        - name: "Enable RTSP for a quality in UniFi Protect"
+          verified: false
+          basis: >
+            The RTSP toggle and the rtspAlias/isRtspEnabled fields as the
+            hjdhjd/unifi-protect and uilibs/uiprotect libraries read them.
+            This project confirmed the host's RTSP server answers on 7447
+            but has not toggled the setting or fetched a token.
+          power_state: "on"
+          steps:
+            - action: "In UniFi Protect, open the camera's settings, then Advanced, and turn on RTSP for High, Medium or Low."
+              actor: "user"
+              expect: "Protect shows an rtsp:// and rtsps:// URL for that quality."
+            - action: "Take the stream id from that URL, or read cameras[].channels[].rtspAlias from the bootstrap."
+              actor: "client"
+      notes: >
+        A software setting on the Protect host, not a hardware step, and
+        it stays on until someone turns it off: there is no window.
+    notes: >
+      Nothing on the camera itself is authorised for a feed consumer. The
+      camera is adopted to one Protect host (UNVR, UDM-Pro, Cloud Key Gen2
+      Plus), which owns it and serves its stream. A feed consumer's gate is
+      the RTSP toggle on that host plus the token it produces. Everything is
+      local and none of it needs the Ubiquiti cloud. Sources: the
+      hjdhjd/unifi-protect and uilibs/uiprotect libraries and Home Assistant's
+      UniFi Protect documentation. The live probe in device.testing shows the
+      stream server answers, not the token flow, hence medium.
+
+local_access:
+  status: native
+  summary: >
+    Live feed is fully local via the NVR's RTSP server (no Ubiquiti cloud),
+    once RTSP is enabled per-camera in Protect. Camera settings/PTZ are out
+    of scope.
+  covers:
+    - "Live video feed (RTSP via the NVR)"
+
+camera:
+  enable_required: true
+  enable_notes: >
+    RTSP is disabled by default. In UniFi Protect: camera -> Settings ->
+    Advanced -> RTSP, toggle on the quality (High/Medium/Low) you want. Each
+    quality is an independent stream with its own token.
+  feed_host_source: "nvr"
+  streams:
+    - name: "High (RTSP)"
+      transport: "rtsp"
+      url_template: "rtsp://{address}:7447/{stream_id}"
+      default_port: 7447
+      served_by: "nvr"
+      auth: "none"
+      notes: >
+        {address} is the NVR IP, not the camera. {stream_id} is the rtspAlias
+        token. Preferred for phone players (force TCP transport). VERIFIED:
+        the NVR answered RTSP OPTIONS 200 OK on 7447.
+    - name: "High (RTSPS)"
+      transport: "rtsps"
+      url_template: "rtsps://{address}:7441/{stream_id}?enableSrtp"
+      default_port: 7441
+      served_by: "nvr"
+      auth: "none"
+      notes: >
+        TLS + SRTP with a self-signed cert; many mobile players fail to
+        negotiate it — offer as an opt-in, default to the 7447 rtsp stream.
+  stream_discovery:
+    method: "unifi_protect_bootstrap"
+    id_source: "cameras[].channels[].rtspAlias"
+    enabled_flag: "cameras[].channels[].isRtspEnabled"
+    notes: >
+      Local NVR login: POST https://<nvr-ip>/api/auth/login (username/password)
+      -> session cookie TOKEN/UOS_TOKEN + x-csrf-token header; GET
+      https://<nvr-ip>/proxy/protect/api/bootstrap; for the camera, pick a
+      channel where isRtspEnabled is true and read its rtspAlias. channel id
+      0/1/2 = High/Medium/Low. Alternatively the user pastes the URL the
+      Protect UI shows on enable.
+
+helpful_urls:
+  - url: "https://github.com/hjdhjd/unifi-protect"
+    title: "hjdhjd/unifi-protect"
+    description: "TypeScript UniFi Protect local API library: login flow, bootstrap, camera channels rtspAlias/isRtspEnabled."
+  - url: "https://github.com/uilibs/uiprotect"
+    title: "uilibs/uiprotect"
+    description: "Python UniFi Protect library (successor to pyunifiprotect): auth (TOKEN cookie + x-csrf-token), bootstrap data models."
+  - url: "https://www.home-assistant.io/integrations/unifiprotect/"
+    title: "Home Assistant UniFi Protect integration"
+    description: "HA core integration over the local Protect API documented here (built on the uiprotect library)."
+  - title: "UniFi Video Camera G4 Pro quick start guide (PDF, vendor-hosted)"
+    url: "https://dl.ubnt.com/guides/unifivideo/UVC-G4-PRO_QSG.pdf"
+    kind: "manual"
+    description: >
+      Vendor guide for the G4 Pro, including the reset button's two functions this spec distinguishes.
+  - title: "UVC-G4-Bullet quick start guide (vendor-hosted)"
+    url: "https://dl.ui.com/qsg/UVC-G4-BULLET/UVC-G4-BULLET_EN.html"
+    kind: "manual"
+    description: >
+      Vendor guide for the G4 Bullet, whose reset hold differs from the Pro's.

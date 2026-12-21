@@ -1,0 +1,274 @@
+# Valetudo (rooted-vacuum cloud replacement) — Device Specification
+# Copyright 2026 Pigs Can Fly Labs LLC
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sources (all public; open-by-design project):
+#   - Hypfer/Valetudo (Apache-2.0) — https://valetudo.cloud/
+#   - dustbuilder / dustcloud (Dennis Giese) — the rooting path.
+
+device:
+  name: "Valetudo (rooted robot vacuum, on-device REST/MQTT)"
+  manufacturer: "Sören Beye (Hypfer) + community (vacuum vendors: Roborock, Dreame, Midea)"
+  manufacturer_status: "active"
+  testing:
+    status: untested
+    notes: >
+      Not driven against hardware by this project. The /api/v2 REST base, the
+      Swagger UI, MQTT with HA autodiscovery and the capability model are from
+      valetudo.cloud and the project's discussions/issues.
+  protocol: "wifi"
+  category: "robot"
+  transport: "http"
+  notes: >
+    Valetudo is cloud-replacement software that runs ON a rooted robot vacuum
+    (Roborock, Dreame, Midea). It intercepts the vendor firmware's cloud
+    communication ("brain parasite") without replacing the firmware, and exposes
+    a fully local web UI, REST API and MQTT — no vendor cloud. This is the
+    canonical rescue path for de-clouding a working robot or reviving one whose
+    vendor cloud is dying.
+
+    LOCAL SURFACE (on the robot's own IP):
+      REST base /api/v2; interactive docs + live UI at http://ROBOT_IP/swagger/
+      GET /api/v2/           meta-endpoint listing every endpoint + method for
+                             THIS robot (endpoints are generated from the robot's
+                             capabilities, so the set varies by model)
+      PUT /api/v2/robot/capabilities/BasicControlCapability  {"action":"start"|
+                             "stop"|"home"}
+      Capabilities are named, e.g. /api/v2/robot/capabilities/
+      PersistentMapControlCapability. OpenAPI schemas back the docs and validate
+      every incoming request.
+      MQTT with Home Assistant autodiscovery is also available.
+
+    Valetudo is deliberately NOT a feature-complete reimplementation of the
+    vendor app; it exposes what the robot's firmware supports.
+
+  openness:
+    status: "open_by_design"
+    reverse_engineered: true
+    source_code: "https://github.com/Hypfer/Valetudo"
+    license: "Apache-2.0"
+    upstream_docs:
+      - url: "https://valetudo.cloud/"
+        title: "Valetudo — documentation"
+        covers: "The REST/Swagger/MQTT interfaces, supported vendors, and the rooting-essentials guide."
+    notes: >
+      Valetudo itself is open source; it interposes on reverse-engineered vendor
+      firmware comms. Rooting the robot (per model) is a prerequisite —
+      dustbuilder builds images with Valetudo prepackaged and DNS patched.
+
+  identification:
+    default_port: 80
+    mdns_service_type: "_http._tcp.local."
+
+  discovery:
+    methods:
+      - type: "mdns"
+        mdns:
+          service_type: "_http._tcp.local."
+          port: 80
+          identity_mapping:
+            stable_keys:
+              - source: "http:/api/v2/robot#serial"
+                key: "serial"
+            display:
+              source: "http:/api/v2/robot#modelName"
+        notes: >
+          A Valetudo robot serves HTTP on its own IP; GET /api/v2/ enumerates
+          the available endpoints. MQTT autodiscovery also advertises it to Home
+          Assistant.
+    identity:
+      stable_keys: ["serial"]
+      display: "modelName"
+    static_ip_required: false
+
+  setup:
+    required: true
+    confidence: "low"
+    notes: >
+      Valetudo requires the robot to be rooted first (method varies by model —
+      UART/fastboot/dustbuilder). dustbuilder can prepackage Valetudo and patch
+      DNS. After rooting, Valetudo serves its local REST/MQTT with no cloud. The
+      rooting steps are model-specific and not transcribed here.
+    methods:
+      - type: "wired"
+        verified: false
+        description: >
+          Root the robot per its model's documented procedure (often a UART
+          shell or fastboot; dustbuilder builds a Valetudo image), flash the
+          Valetudo-enabled firmware, then use the on-robot REST/MQTT locally.
+        steps:
+          - action: "Root the robot per the model's rooting-essentials guide (UART/fastboot/dustbuilder)."
+            actor: "user"
+          - action: "Flash a Valetudo-enabled image (dustbuilder can prepackage it and patch DNS)."
+            actor: "user"
+            expect: "The robot serves Valetudo's web UI/REST on its own IP."
+    factory_reset:
+      applicable: true
+      confidence: medium
+      effect: >
+        Returns the robot to its stock first-run state: WiFi credentials and
+        configuration are cleared and it raises its own access point for
+        provisioning again.
+
+        The consequence this spec exists to warn about: a factory reset also
+        REMOVES VALETUDO. The rooted firmware is part of what the reset wipes,
+        so a robot that comes back from a reset is a cloud robot again, and the
+        rooting procedure has to be repeated before any of this spec applies.
+      description: >
+        That warning is the whole point of the block. Everywhere else a factory
+        reset is a recovery step; here it is the one operation that undoes the
+        work, and it is easy to reach for when a robot is misbehaving. Try
+        Valetudo's own WiFi reconfiguration first — it is reachable from the
+        web interface and costs nothing.
+
+        The gesture is the robot vendor's, not Valetudo's, and differs by
+        model: on the Roborock S5 it is the recharge button held while the
+        recessed reset button under the dustbin flap is pressed, and the robot
+        announces the reset and takes five to ten minutes. Other models reset
+        WiFi alone by holding the two outer buttons until the robot speaks.
+        After a reset the robot serves its provisioning interface on its own
+        network, commonly at 192.168.8.1.
+      procedures:
+        - name: "Vendor factory reset (removes Valetudo)"
+          verified: false
+          basis: >
+            Community documentation for rooting and running Valetudo on
+            Roborock and Dreame hardware. Model-specific; confirm against the
+            robot's own manual.
+          hold_seconds: 3
+          power_state: "on"
+          glyph: "generic/press-two-buttons.svg"
+          indicator: "The robot announces that it is performing a factory reset."
+          steps:
+            - action: "Press and hold the recharge button."
+              actor: "user"
+            - action: "While still holding, press the recessed reset button under the flap by the dustbin with a pin."
+              actor: "user"
+              expect: "The robot announces a factory reset; it takes five to ten minutes."
+            - action: "Re-root the robot and reinstall Valetudo before expecting any of this spec to apply again."
+              actor: "user"
+        - name: "WiFi reset only (keeps the firmware)"
+          verified: false
+          basis: "Community documentation for the same hardware; the button pair differs by model."
+          power_state: "on"
+          glyph: "generic/press-two-buttons.svg"
+          steps:
+            - action: "Hold the two outer buttons until the robot speaks."
+              actor: "user"
+              expect: "The robot raises its provisioning network, commonly reachable at 192.168.8.1."
+    rejoin:
+      in_place_supported: true
+      requires_factory_reset: false
+      notes: >
+        Valetudo has a Wi-Fi configuration surface; the robot's network can be
+        changed from the local UI without re-rooting.
+    credentials:
+      wifi_passphrase_protection: "unknown"
+      stored_on_device:
+        - "Wi-Fi credentials"
+        - "Valetudo configuration"
+      issued_to_client: []
+      notes: >
+        The local REST/UI can be given HTTP Basic auth; by default it is open on
+        the LAN. No vendor cloud is involved.
+  pairing:
+    required: false
+    confidence: "medium"
+    security_mode: "none"
+    bonding: "none"
+    exclusivity:
+      single_connection: false
+      single_bond: false
+    enter_pairing_mode:
+      required: false
+    notes: >
+      Nothing pairs on a default install: Valetudo's shipped configuration has
+      HTTP Basic auth switched off and serves /api/v2 to anyone on the LAN.
+      Its webserver does block requests from non-private (public) source
+      addresses by default, which is a reachability rule rather than a
+      credential. The owner can turn Basic auth on from the Valetudo UI; the
+      username and password are then theirs (the shipped placeholders are
+      `valetudo` / `valetudo`, and are inert while auth is off), and a client
+      should treat a 401 as "ask the owner for them". MQTT is the other
+      direction — Valetudo connects out to the owner's broker with whatever
+      credentials the owner configures — so nothing is presented to the
+      robot there. There is no vendor cloud to lose: removing it is the point
+      of the software. Source: Valetudo's default_config.json and
+      valetudo.cloud.
+
+http_endpoints:
+  - method: "GET"
+    path: "/api/v2/"
+    name: "Endpoint index (capabilities)"
+    description: >
+      Meta-endpoint: JSON of every endpoint and accepted method for THIS robot.
+      Endpoints are generated from the robot's capabilities, so the set varies by
+      model.
+  - method: "GET"
+    path: "/api/v2/robot/state"
+    name: "Robot state"
+    description: "Current state (battery, status, attachments) for the robot."
+  - method: "PUT"
+    path: "/api/v2/robot/capabilities/BasicControlCapability"
+    name: "Basic control"
+    description: "Body {\"action\":\"start\"|\"stop\"|\"home\"} — start/stop cleaning or return to dock."
+    request_body:
+      content_type: "application/json"
+
+commands:
+  start:
+    description: "Start cleaning."
+    transport: "http"
+    method: "PUT"
+    path: "/api/v2/robot/capabilities/BasicControlCapability"
+    body: '{"action":"start"}'
+    verification: "reported"
+  stop:
+    description: "Stop cleaning."
+    transport: "http"
+    method: "PUT"
+    path: "/api/v2/robot/capabilities/BasicControlCapability"
+    body: '{"action":"stop"}'
+    verification: "reported"
+  return_home:
+    description: "Return to the dock."
+    transport: "http"
+    method: "PUT"
+    path: "/api/v2/robot/capabilities/BasicControlCapability"
+    body: '{"action":"home"}'
+    verification: "reported"
+
+entities:
+  - platform: "button"
+    name: "Start Cleaning"
+    commands:
+      press: "start"
+  - platform: "button"
+    name: "Stop"
+    commands:
+      press: "stop"
+  - platform: "button"
+    name: "Return to Dock"
+    commands:
+      press: "return_home"
+
+helpful_urls:
+  - title: "Valetudo"
+    url: "https://valetudo.cloud/"
+    description: "Apache-2.0 on-robot cloud replacement (REST/MQTT/UI); rooting guides for Roborock/Dreame/Midea."
+  - title: "Hypfer/Valetudo"
+    url: "https://github.com/Hypfer/Valetudo"
+    description: "Source; the REST /api/v2 + capabilities model."
+  - title: "dustbuilder (Dennis Giese)"
+    url: "https://builder.dontvacuum.me/"
+    description: "Builds rooted firmware images with Valetudo prepackaged and DNS patched."
+  - title: "Valetudo: rooting essentials"
+    url: "https://valetudo.cloud/pages/rooting-essentials/"
+    kind: "vendor_support"
+    description: >
+      Project documentation on how rooting works and what it costs — read before touching a robot, and before any factory reset, which removes Valetudo.
+  - title: "Valetudo: Roborock installation"
+    url: "https://valetudo.cloud/pages/installation/roborock/"
+    kind: "vendor_support"
+    description: >
+      Per-model install paths and exploit chains for the Roborock family.

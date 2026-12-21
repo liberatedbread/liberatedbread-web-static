@@ -1,0 +1,417 @@
+# Bambu Lab 3D Printer (LAN mode) — Device Specification
+# Copyright 2026 Pigs Can Fly Labs LLC
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sources (all public; clean-room — derived facts only):
+#   - Doridian/OpenBambuAPI (mqtt.md, ftp.md, video.md).
+
+device:
+  name: "Bambu Lab 3D Printer (X1 / P1 / A1)"
+  manufacturer: "Bambu Lab"
+  manufacturer_status: "active"
+  testing:
+    status: untested
+    notes: >
+      Not driven against hardware by this project. The MQTT topics/commands, the
+      FTPS and camera ports, and the LAN Access Code auth are from the community
+      OpenBambuAPI documentation.
+  protocol: "wifi"
+  category: "printer"
+  pictogram: "3d-printer"
+  transport: "mqtt"
+  notes: >
+    Bambu Lab printers (X1/P1/A1) can be driven over the LAN with no cloud, but
+    Bambu is a cloud-first vendor and its 2024-2025 firmware "authorization"
+    change gated third-party/LAN access — so the community-documented LAN mode is
+    the rescue path. All three local transports authenticate with username `bblp`
+    and password = the printer's LAN Access Code (dev_access_code), read from the
+    printer's network settings after enabling LAN mode.
+
+    MQTT over TLS, port 8883 (mqtts://{ip}:8883): publish commands to
+    device/{serial}/request, subscribe status on device/{serial}/report (JSON).
+    Request shape {"<type>":{"sequence_id":"0","command":"<cmd>",...}}; reports
+    echo sequence_id and include "result":"success". Command families:
+    info/get_version, pushing/pushall (full state dump; version 1, push_target 1),
+    print/gcode_file|project_file|pause|resume|stop, print/gcode_line (raw
+    G-code), system/ledctrl, camera/ipcam_record_set. X1 always reports the full
+    object; P1P reports deltas — use pushall to force a snapshot.
+
+    FTPS (implicit TLS), port 990: gcode/3mf model files, timelapse, logs.
+
+    CAMERA: X1/P2S/H2 use RTSP-over-TLS port 322 (rtsps://{ip}:322/streaming/
+    live/1; H2 RTSPS off by default, enable on the touchscreen). A1/P1 use raw
+    TCP+TLS port 6000: an auth packet (bblp + access code, 32-byte null-padded
+    ASCII), then sequential JPEG frames with 16-byte headers (FF D8 ... FF D9).
+
+  openness:
+    status: "undocumented"
+    reverse_engineered: true
+    source_code: "https://github.com/Doridian/OpenBambuAPI"
+    upstream_docs:
+      - url: "https://github.com/Doridian/OpenBambuAPI/blob/main/mqtt.md"
+        title: "OpenBambuAPI — MQTT"
+        covers: "The device/{serial}/request|report topics, the JSON command shape and the command families."
+      - url: "https://github.com/Doridian/OpenBambuAPI/blob/main/video.md"
+        title: "OpenBambuAPI — video"
+        covers: "The RTSPS (322) and raw TCP+TLS (6000) camera transports."
+    notes: >
+      Bambu publishes no LAN protocol spec; OpenBambuAPI is the community
+      documentation. The LAN Access Code is the shared credential for MQTT, FTPS
+      and the camera.
+
+  identification:
+    default_port: 8883
+
+  discovery:
+    methods:
+      - type: "udp_broadcast"
+        udp_broadcast:
+          port: 2021
+          passive_ok: true
+          response_format: "http"
+          response_match:
+            - source: "header:NT"
+              match: "exact"
+              value: "urn:bambulab-com:device:3dprinter:1"
+              description: "The notification type in the printer's unsolicited SSDP-style NOTIFY."
+          identity_mapping:
+            stable_keys:
+              - source: "header:USN"
+                key: "serial"
+            display:
+              source: "header:DevName.bambu.com"
+        notes: >
+          Listen on UDP 2021 for the printer's periodic NOTIFY. USN is the
+          device serial used in MQTT topics; Location is only the current LAN
+          locator, and DevName.bambu.com is the user-facing name. The Host
+          header's 1990 is not the socket port. Official port documentation
+          lists 1990/2021; public current-firmware captures use 2021.
+    identity:
+      stable_keys: ["serial"]
+      display: "serial"
+    static_ip_required: false
+
+  setup:
+    required: true
+    confidence: "low"
+    notes: >
+      Enable LAN Mode / LAN-only mode on the printer touchscreen and read the
+      Access Code + serial + IP from the network settings; that access code is the
+      password for MQTT (8883), FTPS (990) and RTSPS (322). The exact touchscreen
+      menu path is not transcribed here.
+    methods:
+      - type: "device_ui"
+        verified: false
+        description: >
+          On the printer touchscreen, enable LAN Mode and note the Access Code +
+          serial + IP. Connect MQTT over TLS to 8883 as bblp + access code and
+          publish to device/{serial}/request.
+        steps:
+          - action: "On the printer, enable LAN Mode and read the Access Code, serial and IP."
+            actor: "user"
+          - action: "Connect mqtts://{ip}:8883 as bblp + access code; subscribe device/{serial}/report and publish device/{serial}/request."
+            actor: "client"
+    factory_reset:
+      applicable: true
+      confidence: medium
+      effect: >
+        Erases the user data held on the printer: the Bambu account binding
+        and the network configuration both go. For anything built on this
+        spec that matters directly — the LAN-mode access code is reissued, so
+        a client holding the old one stops connecting and the new code has to
+        be read off the printer's screen again.
+      description: >
+        Driven from the printer's own screen, and the menu path differs across
+        the X1, P1 and A1 lines, so take it from the wiki page for the model in
+        hand rather than from a video for a different one. Bambu documents it
+        as the remedy for an abnormal system state and for odd behaviour after
+        a firmware update.
+
+        Not the first thing to try for a printer that has simply dropped off
+        the network: for P1 binding trouble the vendor's own first step is a
+        power cycle with a twenty-second wait, which costs nothing and does not
+        take the access code with it.
+      procedures:
+        - name: "Factory reset from the printer's screen"
+          verified: false
+          basis: >
+            Bambu Lab's wiki, which documents the reset as the remedy for HMS
+            abnormal-state codes and describes what it erases. The exact menu
+            path differs by model line.
+          power_state: "on"
+          glyph: "generic/on-screen-menu.svg"
+          steps:
+            - action: "On the printer's touchscreen, open the settings and choose the factory-reset entry for this model."
+              actor: "user"
+              expect: "Account binding and network configuration are cleared."
+            - action: "Re-onboard the printer and read the new LAN access code from the screen."
+              actor: "user"
+    rejoin:
+      in_place_supported: true
+      requires_factory_reset: false
+      notes: "Wi-Fi and LAN mode are reconfigured from the touchscreen while reachable."
+    credentials:
+      wifi_passphrase_protection: not_applicable
+      stored_on_device:
+        - "Wi-Fi credentials"
+        - "LAN Access Code (dev_access_code)"
+      issued_to_client:
+        - "LAN Access Code (read from the touchscreen; password for MQTT/FTPS/RTSPS)"
+      notes: >
+        The LAN Access Code is the shared credential for all three local
+        transports. Onboarding is via the touchscreen; the passphrase is entered
+        there, not over a link this spec documents.
+  pairing:
+    required: true
+    confidence: "medium"
+    # No link-layer pairing: the gate is a shared password (the LAN Access
+    # Code) presented as the MQTT/FTPS/camera login, plus a mode switch on
+    # newer firmware.
+    security_mode: "app_layer"
+    bonding: "none"
+    pin:
+      source: "device_screen"
+      length: 8
+      notes: >
+        The LAN Access Code, read off the printer's own touchscreen (network /
+        LAN settings; the menu path differs between the X1, P1 and A1 lines).
+        Per-unit, so no value appears here. Every local client presents the
+        same code as the password for user `bblp`; nothing is issued to the
+        client and nothing per-client is stored on the printer.
+    exclusivity:
+      single_bond: false
+      recovery: >
+        A client that suddenly fails to authenticate usually holds a stale
+        code: the code is reported to change after a refresh from the screen,
+        after toggling LAN Only mode, and across some firmware updates. Read
+        it off the screen again and update every client that stores it (slicer,
+        Home Assistant, print-farm tools) — they all share the one value.
+      notes: >
+        Any number of clients may share the code. Whether the on-printer
+        broker limits simultaneous MQTT sessions was not established here.
+    unpair:
+      supported: true
+      requires_factory_reset: false
+      clears: "The Access Code itself — and therefore every local client at once."
+      notes: >
+        There is no per-client revocation because there are no per-client
+        credentials. Refreshing the Access Code from the touchscreen (or
+        toggling LAN Only mode, which community guides report regenerates it)
+        locks out everyone holding the old code. A factory reset also reissues
+        it, along with the account binding and Wi-Fi.
+    enter_pairing_mode:
+      required: true
+      procedures:
+        - name: "Enable LAN Only mode (and Developer Mode on authorization-control firmware) on the touchscreen"
+          verified: false
+          basis: >
+            ha-bambulab's documentation (LAN-mode setup and its Authorization
+            Control page) and Bambu Lab's January 2025 authorization-control
+            announcement as reported by the 3D-printing press. Menu paths not
+            transcribed; they differ per model line.
+          power_state: "on"
+          glyph: "generic/on-screen-menu.svg"
+          steps:
+            - action: "On the printer's touchscreen, open the network / LAN settings and switch LAN Only mode on."
+              actor: "user"
+            - action: "On firmware with authorization control (X1C 01.08.05.00+, P1 01.08.02.00+, A1 01.05.00.00+), also switch on Developer Mode, which sits beside the Access Code and is only offered in LAN Only mode."
+              actor: "user"
+            - action: "Read the Access Code, serial and IP from the same screens, then connect mqtts://{ip}:8883 as bblp + access code."
+              actor: "client"
+              expect: "CONNACK accepted; reports arrive on device/{serial}/report."
+      notes: >
+        Not a timed window — both switches persist until turned off. Strictly
+        the Access Code is shown and accepted without LAN Only mode, which is
+        enough for read-only monitoring in "hybrid" use; it is control that the
+        mode switches gate on current firmware.
+    notes: >
+      The gate is one shared, per-unit secret shown on the printer's screen:
+      the LAN Access Code, used as the password for MQTT (8883), FTPS (990) and
+      both camera transports. Possession of it is the whole of local
+      authorisation, and it does not depend on the vendor cloud — the cloud
+      dying costs nothing here once the code is known. The catch is
+      Bambu's authorization-control firmware (from January 2025): on it, a
+      cloud-bound printer still answers status reads with the code, but
+      rejects third-party control commands unless they come through Bambu's
+      own signed path. Restoring local write control means LAN Only mode plus
+      Developer Mode, which in turn disconnects the printer from Bambu Cloud
+      (Handy app, remote monitoring). Earlier P1 firmware (around 01.07.00.00)
+      already restricted a cloud-bound printer driven locally to little more
+      than the light. Downgrading firmware remains possible per Bambu's
+      release notes. See setup method `device_ui` and
+      `credentials.issued_to_client`.
+
+# The broker's socket, declared so a consumer picks its connector from the
+# spec rather than inferring TLS from the port number. One value for every
+# generation: every documented X1/P1/A1 firmware serves mqtts on 8883 with
+# a self-signed certificate (OpenBambuAPI mqtt.md; the HA integration
+# connects with verification off), and nothing serves plaintext 1883.
+mqtt:
+  transport_security: "tls"
+
+mqtt_topics:
+  - topic: "device/{serial}/request"
+    name: "Command topic"
+    direction: "publish"
+    description: >
+      The client publishes commands here and the printer subscribes.
+      JSON {"<type>":{"sequence_id":"0","command":"<cmd>",...}}; families
+      info/get_version, pushing/pushall, print/*, system/ledctrl, camera/*.
+    payload_format:
+      encoding: "json"
+  - topic: "device/{serial}/report"
+    name: "Status topic"
+    direction: "subscribe"
+    description: >
+      The client subscribes to status published by the printer; reports echo
+      sequence_id and include "result":"success". X1 sends the full object;
+      P1P sends deltas (force a full snapshot with pushing/pushall).
+    payload_format:
+      encoding: "json"
+
+camera:
+  enable_required: true
+  enable_notes: >
+    The camera uses the LAN Access Code. X1/P2S/H2 serve RTSPS on port 322 (H2
+    off by default — enable on the touchscreen); A1/P1 use a raw TCP+TLS JPEG
+    stream on port 6000.
+  feed_host_source: "device"
+  streams:
+    - name: "Live (RTSPS)"
+      transport: "rtsp"
+      url_template: "rtsps://bblp:{access_code}@{address}:322/streaming/live/1"
+      default_port: 322
+      served_by: "device"
+      auth: "user"
+      notes: "X1 / P2S / H2. RTSP over TLS; user bblp + LAN Access Code."
+
+commands:
+  pause:
+    description: "Pause the current print."
+    transport: "mqtt"
+    path: "device/{serial}/request"
+    parameters:
+      serial:
+        type: "string"
+        source: "credential:serial"
+        description: >
+          The printer serial, read off the touchscreen beside the Access
+          Code during setup. The topic IS the address here, so a client
+          without it has nowhere to publish.
+    body: '{"print":{"sequence_id":"0","command":"pause"}}'
+    verification: "reported"
+  resume:
+    description: "Resume the current print."
+    transport: "mqtt"
+    path: "device/{serial}/request"
+    parameters:
+      serial:
+        type: "string"
+        source: "credential:serial"
+        description: >
+          The printer serial, read off the touchscreen beside the Access
+          Code during setup. The topic IS the address here, so a client
+          without it has nowhere to publish.
+    body: '{"print":{"sequence_id":"0","command":"resume"}}'
+    verification: "reported"
+  stop:
+    description: "Stop the current print."
+    transport: "mqtt"
+    path: "device/{serial}/request"
+    parameters:
+      serial:
+        type: "string"
+        source: "credential:serial"
+        description: >
+          The printer serial, read off the touchscreen beside the Access
+          Code during setup. The topic IS the address here, so a client
+          without it has nowhere to publish.
+    body: '{"print":{"sequence_id":"0","command":"stop"}}'
+    verification: "reported"
+  pushall:
+    description: "Request a full state snapshot (needed on P1P, which otherwise sends deltas)."
+    transport: "mqtt"
+    path: "device/{serial}/request"
+    parameters:
+      serial:
+        type: "string"
+        source: "credential:serial"
+        description: >
+          The printer serial, read off the touchscreen beside the Access
+          Code during setup. The topic IS the address here, so a client
+          without it has nowhere to publish.
+    body: '{"pushing":{"sequence_id":"0","command":"pushall","version":1,"push_target":1}}'
+    verification: "reported"
+
+entities:
+  - platform: "button"
+    name: "Pause"
+    commands:
+      press: "pause"
+  - platform: "button"
+    name: "Resume"
+    commands:
+      press: "resume"
+  - platform: "button"
+    name: "Stop"
+    commands:
+      press: "stop"
+
+protocol_details:
+  discovery_limitations:
+    response_match_implemented: false
+    notes: >
+      Mobile's UdpBroadcastProbe deserializes port, addresses, probe_hex,
+      passive_ok, response_format and identity_mapping, but not response_match.
+      The NT rule above is nevertheless part of the protocol, so a consumer
+      that identifies the printer automatically must implement it explicitly.
+      If it cannot enforce NT, it must leave the sender unidentified instead
+      of accepting any datagram merely because it carries USN.
+  active_msearch:
+    status: "experimental_unsupported"
+    port: 2021
+    multicast_group: "239.255.255.250"
+    probe_hex: "4d2d534541524348202a20485454502f312e310d0a484f53543a3233392e3235352e3235352e3235303a323032310d0a4d414e3a22737364703a646973636f766572220d0a4d583a310d0a53543a75726e3a62616d62756c61622d636f6d3a6465766963653a33647072696e7465723a310d0a555345522d4147454e543a4f532f76657273696f6e2070726f647563742f76657273696f6e0d0a0d0a"
+    response_format: "http"
+    response_match:
+      - source: "header:ST"
+        match: "exact"
+        value: "urn:bambulab-com:device:3dprinter:1"
+        description: "The search target in the printer's M-SEARCH response; not implemented by mobile."
+    identity_mapping:
+      stable_keys:
+        - source: "header:USN"
+          key: "serial"
+      display:
+        source: "header:DevName.bambu.com"
+    notes: >
+      Documentation for a custom active-discovery implementation, not an
+      executable discovery method. The request is M-SEARCH * HTTP/1.1, HOST
+      239.255.255.250:2021, MAN "ssdp:discover", MX 1, ST
+      urn:bambulab-com:device:3dprinter:1, USER-AGENT OS/version
+      product/version, with CRLF line endings and a final blank line. Require
+      ST exactly as well as USN/DevName; accepting USN alone can misidentify
+      another sender. Passive NOTIFY remains the safe default above.
+
+helpful_urls:
+  - title: "Doridian/OpenBambuAPI — MQTT"
+    url: "https://github.com/Doridian/OpenBambuAPI/blob/main/mqtt.md"
+    description: "The device/{serial}/request|report topics, JSON command shape and command families."
+  - title: "Doridian/OpenBambuAPI — video"
+    url: "https://github.com/Doridian/OpenBambuAPI/blob/main/video.md"
+    description: "The RTSPS (322) and raw TCP+TLS (6000) camera transports."
+  - title: "Doridian/OpenBambuAPI — FTP"
+    url: "https://github.com/Doridian/OpenBambuAPI/blob/main/ftp.md"
+    description: "The FTPS (990) file access (gcode/3mf, timelapse, logs)."
+  - title: "Bambu Lab — printer network ports"
+    url: "https://wiki.bambulab.com/en/general/printer-network-ports"
+    kind: "vendor_support"
+    description: "Official port table: SSDP discovery on 1990/2021 and LAN-mode MQTT over TLS on 8883."
+  - title: "ClusterM/open-bamboo-networking — SSDP discovery"
+    url: "https://github.com/ClusterM/open-bamboo-networking/blob/master/research/06.01-ssdp.md"
+    description: "Public current-firmware NOTIFY and M-SEARCH evidence, including the 2021 socket, USN serial and DevName fields."
+  - title: "Bambu Lab Wiki"
+    url: "https://wiki.bambulab.com/en/home"
+    kind: "vendor_support"
+    description: >
+      Vendor documentation hub. The factory-reset path and what it clears differ across the X1, P1 and A1 lines.
