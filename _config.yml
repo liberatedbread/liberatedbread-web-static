@@ -16,7 +16,7 @@
 #  positions, and runs in CI. Flipping the flag and forgetting something is a
 #  build failure, not a silent leak. See PHASE0.md.
 # ============================================================================
-phase0: true
+phase0: false
 
 title: Liberated Bread
 description: >-
@@ -49,6 +49,10 @@ mailing_list:
   endpoint: https://www.pigscanfly.ca/mailing-list/subscribe
   interest: liberatedbread
   next: https://liberatedbread.com/thanks/
+
+# The mobile app's store listing. The App Store has no listing yet.
+app:
+  play_url: https://play.google.com/store/apps/details?id=ca.pigscanfly.liberatedbread
 
 # Device guides (DESIGN §6.1)
 collections:

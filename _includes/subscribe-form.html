@@ -21,13 +21,13 @@
 
   Optional includes:
     include.id     — unique suffix when more than one form is on a page
-    include.label  — label text (default: "Get notified when we launch:")
+    include.label  — label text (default: "Your email address:")
 {%- endcomment -%}
 {%- assign fid = include.id | default: 'subscribe' -%}
 
 <form action="{{ site.mailing_list.endpoint }}" method="post" class="mt-3">
   <label for="{{ fid }}-email" class="block text-bread-khaki text-sm mb-2">
-    {{ include.label | default: 'Get notified when we launch:' }}
+    {{ include.label | default: 'Your email address:' }}
   </label>
 
   <div class="flex flex-col sm:flex-row gap-2">

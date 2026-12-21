@@ -1,6 +1,6 @@
 # Device Specs
 
-Machine-readable specifications for IoT devices — BLE, WiFi and hub-attached.
+Machine-readable specifications for IoT devices — BLE, Bluetooth Classic, WiFi and hub-attached.
 Both the OpenGreenIoT mobile app and the Home Assistant integration consume
 these specs, and they are published as JSON by the
 [Data API](../docs/api/index.md).
@@ -20,11 +20,16 @@ device:
   manufacturer: "Acme Corp"
   manufacturer_status: "abandoned"
   protocol: "ble"
+  category: "light"
+  category_hierarchy: ["light", "led"]  # optional richer classification
+  aliases: ["Example Bulb", "Acme Lamp"] # other names an owner may search for
+  distributors:
+    - {name: "Acme Retail", role: "retailer", url: "https://example.invalid/acme"}
+  companion_apps:
+    - {name: "Acme Lighting", package: "com.example.lighting", role: "primary", platform: "android"}
   identification:
     # How to identify this device during BLE scanning
     local_name_prefix: "ACME_"
-    service_uuids:
-      - "0000fff0-0000-1000-8000-00805f9b34fb"
 
 services:
   - uuid: "0000fff0-0000-1000-8000-00805f9b34fb"
@@ -48,6 +53,7 @@ services:
                 type: "uint8"
                 min: 0
                 max: 100
+                unit: "%"   # what the number means — see "Number semantics" below
 
       - uuid: "0000fff2-0000-1000-8000-00805f9b34fb"
         name: "Status"
@@ -86,11 +92,66 @@ entities:
 | `name` | Yes | Human-readable device name |
 | `manufacturer` | Yes | Original manufacturer name |
 | `manufacturer_status` | Yes | One of: `abandoned`, `shutdown`, `unsupported`, `active` |
-| `protocol` | Yes | Primary protocol: `ble`, `wifi`, `zigbee`, `zwave`, `obd2` |
+| `protocol` | Yes | Primary protocol: `ble`, `bluetooth_classic`, `wifi`, `lan`, `zigbee`, `zwave`, `obd2`, `uart`, `can` |
+| `category` | Yes | Broad device class from a closed vocabulary — see [The `category` vocabulary](#the-category-vocabulary) |
+| `type` | No | Free-text device class, e.g. `smart-scale`. `reference-*` marks a published-protocol reference |
 | `notes` | No | Free-text notes about the device |
+| `testing` | Yes* | Spec-level hardware-testing status — see [`testing`](#testing) below. Required by the test suite on every non-reference device spec |
 | `identification` | No | How to auto-discover during scanning |
 | `discovery` | No | Machine-readable discovery methods and identity keys |
 | `setup` | No | One-time provisioning, factory reset and rebinding |
+
+### `testing`
+
+Whether **this project** has exercised the spec against real hardware, stated
+once for the spec as a whole. The finer-grained machinery (`verification` per
+fact, `setup.methods[].verified` per onboarding flow, `setup.confidence` per
+section) never rolls up to the verdict a consumer wants first: has anyone
+driven a device with this document?
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `status` | Yes | `untested` (nobody here has driven hardware from this spec) or `verified` (at least one documented flow was executed against real hardware by this project). Third-party success stories support per-fact `verification: reported`, not this flag |
+| `detail` | No | Refines `status`. With `untested`: `capture-verified` — key facts checked against over-the-air captures of real hardware traffic in the research store. With `verified`: `minimally-verified` (one or a few flows driven) or `mostly-verified` (the majority of the surface driven). A bare status is its weakest reading |
+| `notes` | No (required by tests for anything above bare `untested`) | The evidence: which captures, which hardware unit, which flows, dated |
+
+### The `category` vocabulary
+
+`category` and `type` both name the device class. `type` is free text for a
+human — `smart-scale`, `ebike-controller` — and you should make it as precise
+as you like. `category` is a closed vocabulary for a program, it is required,
+and a value outside the list below is a validation error:
+
+| | | | | |
+|---|---|---|---|---|
+| `appliance` | `camera` | `climate` | `display` | `energy` |
+| `fitness` | `health` | `hub` | `irrigation` | `light` |
+| `lock` | `motor` | `printer` | `reference` | `robot` |
+| `scale` | `sensor` | `speaker` | `switch` | `tool` |
+| `tracker` | `tv` | `vehicle` | `wearable` | `other` |
+
+The closed list is the point. Downstream consumers branch on this field — the
+mobile app picks the icon it draws beside each scan result from it — so the
+three specs that would otherwise say `smart-scale`, `kitchen-scale` and
+`body-composition-scale` have to agree on one word. A typo'd or invented
+category is indistinguishable at the consumer from a device nobody ever
+documented: both come out as an anonymous radio icon, which is exactly what
+the field exists to prevent.
+
+Choose the word someone would use from across the room, not the most precise
+one available:
+
+- an LED strip controller is a `light`; an LED matrix panel is a `display`
+- an e-bike mid-drive is a `motor`; a car's diagnostic connector is `vehicle`
+- a BBQ probe is a `sensor`, whatever the kitchen has to do with it
+- a bridge or gateway you talk to *instead of* the device is a `hub`
+
+Two cases are not judgement calls. Reference specs — the ones whose `type`
+starts with `reference-` — take `category: reference`, and the schema rejects a
+file where the two fields disagree, in either direction: a device may no more
+claim `category: reference` than a reference may claim `light`. And `other` is for a device the vocabulary
+genuinely cannot describe: treat reaching for it as a prompt to propose a new
+value in `schema.json`, not as a place to leave the device.
 
 ### `identification` (optional)
 
@@ -210,6 +271,68 @@ devices: [`docs/protocols/device-setup.md`](../docs/protocols/device-setup.md).
 | `commands` | No | Named commands for writable characteristics |
 | `format` | No | Binary format for readable/notifiable characteristics |
 
+### Number semantics — what a numeric value *means*
+
+`type`, `min` and `max` say how wide a number is; they do not say what it
+**is**. Anywhere a spec carries a numeric wire value — a command parameter, a
+characteristic `format` field, a `bus` message field, a `payload_formats`
+field — it can also carry the shared number-semantics vocabulary
+(`$defs/number_semantics` in `schema.json`):
+
+| Field | Meaning |
+|-------|---------|
+| `unit` | Unit of the **decoded** value: `"C"`, `"F"`, `"%"`, `"km/h"`, `"ms"`. States what is on the wire, not what the device displays. |
+| `scale` | `value = raw × scale (+ value_offset)`. Absent means 1. |
+| `value_offset` | Additive term applied after `scale`. Absent means 0. Covers the ubiquitous `x − 40`-style scalings that a bare multiplier silently drops. |
+| `unit_source` | `fixed` (default) or `device_setting` — whether the wire unit is a constant of the protocol or follows a device setting. |
+| `unit_reference` | Where a client learns the active unit. Required with `device_setting`. |
+| `unit_values` | Map from that setting's raw values to units, e.g. `{0x46: "F", default: "C"}`. |
+| `values` | Code table for numbers that are really enumerated codes: `{0: "low", 1: "medium", 2: "high"}`. |
+
+The transform is deliberately linear so command parameters can be **encoded**
+by inverting it — `raw = round((value − value_offset) / scale)`. The OBD
+blocks keep their free-form decode `formula` for non-linear read-only
+scalings; a formula cannot be run backwards, which is exactly why it is not
+used here.
+
+Temperature devices are the motivating case, because C-vs-F comes in two
+genuinely different shapes that must not be conflated:
+
+```yaml
+# Ember Mug: the wire unit is FIXED. Temperatures are always centi-°C;
+# the separate C/F characteristic changes only what the mug displays.
+format:
+  - offset: 0
+    length: 2
+    name: "target_temp_raw"
+    type: "uint16"
+    scale: 0.01
+    unit: "C"
+
+# Inkbird iBBQ: the wire unit FOLLOWS A DEVICE SETTING. The same raw 165
+# means 165 °C or 165 °F depending on state — query before decoding.
+unit_source: "device_setting"
+unit_reference: "get_temp_unit (command 04; response prefix 03/04)"
+unit_values:
+  0x46: "F"       # unit byte is ASCII 'F'
+  default: "C"
+```
+
+Two conventions to keep straight:
+
+- **`min`/`max` on a command parameter stay raw.** They bound the byte the
+  template emits; the real-world bound is `min × scale + value_offset`. On
+  entities it is the other way around — see below.
+- **`value_offset` earns its keep on offset scalings.** The Gerbing heat
+  controller's temperature is the worked example: one raw byte with
+  `value = raw × 0.5 + 85` (°F, inferred) — a decode that `scale` alone
+  cannot express.
+
+Worked examples in the tree: `devices/ember-mug.yaml` (fixed wire unit +
+display-unit select, `values` code tables), `devices/inkbird-bbq-thermometer.yaml`
+(device-setting units), `devices/gerbing-thermogauge.yaml` (`value_offset`),
+`devices/wemo-devices.yaml` (`payload_formats` units).
+
 ### Advanced opcodes
 
 Any command may set `advanced: true` with an `advanced_reason` string. This marks an
@@ -254,7 +377,12 @@ write_parameter:
 
 ### `entities` (optional, array)
 
-Maps device capabilities to Home Assistant entity types. See the example spec for details.
+Maps device capabilities to Home Assistant entity types. See the example spec
+for details. A `number` entity may carry `min`, `max` and `step` — stated in
+the entity's `unit`, i.e. **after** the bound field's `scale`/`value_offset`
+are applied, because they describe the control a user sees rather than the
+byte on the wire. Record the device's real resolution in `step` where known,
+not a cosmetic rounding.
 
 ## OBD-II devices (`obd`)
 
@@ -562,17 +690,46 @@ fields. In addition to the required fields above, `schema.json` formally
 defines several **optional** blocks for richer protocols — including
 characteristic-level `encryption` and `framing`, top-and-service-level
 `initialization` handshakes, `device.variants`, command-level `encoding` /
-`payload`, per-command `parameters.color_order`, top-level `features` and
-`protocol_handler`. See `schema.json` (the source of truth) for the exact
-shapes and enums. Some optional fields are declarative and require dedicated
-consumer-side code; those carry a `NOTE` in the schema `description`.
+`payload` / `locate`, top-level `features` and `protocol_handler`. See
+`schema.json` (the source of truth) for the exact shapes and enums. Some
+optional fields are declarative and require dedicated consumer-side code;
+those carry a `NOTE` in the schema `description`.
+
+### Permissive does not mean anything goes
+
+Permissiveness exists so a spec can record vendor detail the vocabulary has no
+word for yet. It is not licence to invent keys in the blocks a client
+*executes* — `entities`, characteristic `format:` fields, and command
+`parameters`. Consumers drop what they do not recognise, without complaint, so
+an invented key there is not an extension: it is a control that silently does
+nothing. An entity that says `write_characteristic` where the vocabulary says
+`command_characteristic` validates, reads correctly to a human, and cannot be
+written to by any client.
+
+`scripts/test_device_specs.py` enforces this: every key used in those three
+blocks must be one `schema.json` declares. If you need a key that does not
+exist, add it to the schema in the same change — that is the cheap half, and
+it is what makes the value reachable.
+
+Two keys were removed rather than declared, because each restated something
+the spec already said in a place that actually drives bytes:
+
+- `parameters.color_order` — the `template` already names `{red}`/`{green}`/
+  `{blue}` in the order they are emitted. A device wanting GRB is written
+  `template: ["{green}", "{red}", "{blue}"]`. All eight uses said `rgb` beside
+  a template already in R,G,B order, and nothing defined which won if they
+  disagreed.
+- `format` fields spelled `description` — `notes` says the same thing and is
+  the declared spelling.
 
 ## Schema Validation
 
 All specs under `device-specs/` are validated against `schema.json` on every
 push and pull request by the `validate-specs` job in
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). The same job also
-regenerates `device-specs/index.json` and fails if it is out of date. The
+builds `device-specs/index.json` and throws the result away — a spec the index
+generator cannot handle fails there, but the committed index is written by the
+`publish-index` job on main, not by contributors. The
 `build` job additionally runs `python scripts/build_index.py --check`,
 re-validating every published spec against the schema before the docs (and JSON
 API) are built.
@@ -592,15 +749,31 @@ and prints a `PASS`/`FAIL` line per file with the failing JSON path on error.
 
 `device-specs/index.json` is a generated manifest that lets consumers enumerate
 specs automatically instead of hardcoding a file list. It is a JSON array,
-sorted by path, of `{ name, path, protocol, manufacturer, manufacturer_status,
-protocol_handler (if set), schema_version }`. Regenerate it with:
+sorted by path, of `{ name, path, protocol, category, manufacturer, manufacturer_status,
+helpful_urls (if set), helpful_videos (if set), protocol_handler (if set),
+schema_version }`. Absent helpful-reference fields are omitted rather than
+emitted as empty arrays.
+
+**CI writes this file; do not commit it.** The `publish-index` job in
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) regenerates it on
+every push to main and commits the result as `github-actions[bot]`, so it lands
+once, after the specs, instead of once per branch. It used to be regenerated by
+hand in every spec PR, which meant any two concurrent spec PRs conflicted on it
+— on a 60 kB generated file whose only resolution is to regenerate. A PR that
+carries a modified `index.json` now fails CI with the command to drop it.
+
+It stays committed rather than being built at consume time because it is a
+shipped asset: the mobile app vendors this repo as a git subtree and bundles
+`device-specs/index.json` directly. Only the writer changed.
+
+You can still build it locally to look at:
 
 ```bash
 python scripts/generate_index.py        # idempotent: no diff on re-run
+python scripts/generate_index.py --check  # is the committed one current? (writes nothing)
 ```
 
-Do not edit `index.json` by hand — it is produced from the specs and checked in
-CI.
+Never edit it by hand — it is produced from the specs.
 
 ## Machine-consumable manifest (JSON API)
 

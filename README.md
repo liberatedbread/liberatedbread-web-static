@@ -12,10 +12,9 @@ artifact and deploys it. No backend: the only dynamic piece is the newsletter
 form, which POSTs to pcfweb's mailing list
 ([DESIGN §6.3](DESIGN-finalized.md#63-pcfweb-mailing-list-integration)).
 
-> **Phase 0:** `/` currently serves a coming-soon teaser by design, and the
-> unlaunched site is not advertised to crawlers or feed readers. Everything is
-> built and reachable by direct URL. All of it hangs off the single `phase0`
-> flag in `_config.yml` — see **[PHASE0.md](PHASE0.md)** before launching.
+> **Launched.** `phase0: false` in `_config.yml`, so `/` is the full landing page
+> and the sitemap lists the whole site. The coming-soon teaser is still in the
+> repo for rollback; see **[PHASE0.md](PHASE0.md)**.
 
 ## Local development
 
@@ -251,6 +250,7 @@ repo — anything edited here is overwritten by the next sync.
 ```bash
 script/update-subtree --dry-run   # what would change?
 script/update-subtree --verify    # apply, then build and link-check
+ruby script/sync-device-specs.rb  # regenerate the /device-specs/ listing
 ```
 
 `script/update-subtree --help` lists the flags (upstream URL, branch, prefix and
@@ -278,8 +278,10 @@ long comment above `readme_index:` in `_config.yml` explains it.
 
 `/device-specs/` itself is served by [`device-specs.md`](device-specs.md), a
 landing page at the repository **root** — deliberately not inside the subtree,
-where a pull would clobber it. It lists the specs by globbing the files actually
-present, so a sync that adds or removes one needs no edit here.
+where a pull would clobber it. It lists the specs from
+`_data/device_specs.json`, so **after every sync run
+`ruby script/sync-device-specs.rb` and commit the result**. CI fails if it is
+stale.
 
 ## Layout of the repo
 
@@ -292,15 +294,17 @@ device-specs/              VENDORED git subtree of liberatedbread-protocol-specs
                            specs" above. Served as raw YAML/JSON
 device-specs.md            The /device-specs/ landing page. At the root, NOT in
                            the subtree, so a pull cannot clobber it; lists the
-                           specs by globbing what is actually there
+                           specs from _data/device_specs.json
+app.md                     The mobile app page, /app/
 _layouts/
   base.html                <html> shell only
   default.html             base + header/footer, for prose pages
   device.html              metadata bar, safety block, video, protocol links
   home.html                dispatches / on the phase0 flag
 _includes/
-  home-coming-soon.html    Phase 0 root page  <-- currently live at /
-  home-landing.html        Phase 1 root page  <-- built and CI-checked, not live
+  home-landing.html        Phase 1 root page  <-- live at /
+  home-coming-soon.html    Phase 0 root page  <-- CI-checked, kept for rollback
+  app-screenshots.html     Mobile app screenshots, used by / and /app/
   device-filter.html       /devices/ filter, as an inert <template>
   verification-status.html "Not yet verified on hardware" status block; renders
                            unless the guide explicitly claims otherwise
@@ -309,6 +313,8 @@ _includes/
 assets/js/
   device-filter.js         Loaded by /devices/ only. / ships no JS (PHASE0.md)
 sitemap.xml                Phase 0-aware; jekyll-sitemap defers to it
+_data/device_specs.json    GENERATED from device-specs/index.json by
+                           script/sync-device-specs.rb — do not hand-edit
 _data/brand.yml            GENERATED from src/input.css — do not hand-edit
 src/input.css              Brand tokens + component styles (source of truth)
 tailwind.config.js         Maps bread-* utilities onto the tokens
@@ -333,7 +339,7 @@ script/update-subtree      Pulls upstream device specs into device-specs/,
   pages.yml                Build + gate + deploy to GitHub Pages, push to main
 CNAME                      liberatedbread.com
 DESIGN-finalized.md        Authoritative design document
-PHASE0.md                  What's live at /, and how to go to Phase 1
+PHASE0.md                  The launch flag: what it gates, and how to roll back
 ```
 
 ## Licence

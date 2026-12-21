@@ -17,6 +17,8 @@ When a company shuts down its cloud servers, "smart" devices often become paperw
 - **Safety-first documentation** — mandatory de-energize steps for any hardware work
 - **Protocol reference** — links to machine-readable specs in [liberatedbread-protocol-specs](https://github.com/liberatedbread/liberatedbread-protocol-specs)
 
+We also make a free, open-source [Android app](/app/) that talks to devices directly over Bluetooth and your own Wi-Fi, and a [Home Assistant integration](/ha-plugins/).
+
 ## The Name
 
 *Liberated Bread* is an homage to Cory Doctorow's novella [*Unauthorized Bread*](https://craphound.com/unauthorizedbread/), in which refugees jailbreak locked-down appliances to cook and survive. The ethos is simple: you own your own devices.

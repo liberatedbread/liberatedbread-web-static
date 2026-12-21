@@ -1,0 +1,21 @@
+{%- comment -%}
+  Mobile app screenshots, taken in the app's demo mode.
+
+  Usage: {% include app-screenshots.html shots="devices,controls" %}
+  Each name is a file in assets/app/<name>.webp. They are resized copies of
+  assets/promo/screenshots/framed/ in liberatedbread-mobile.
+{%- endcomment -%}
+{%- assign shots = include.shots | split: "," -%}
+<ul class="grid grid-cols-1 sm:grid-cols-3 gap-6 list-none p-0 max-w-3xl mx-auto" role="list">
+{%- for shot in shots -%}
+  {%- case shot -%}
+    {%- when "devices" -%}{%- assign alt = "Find what's around you: the app's scan screen listing nearby Bluetooth devices" -%}
+    {%- when "controls" -%}{%- assign alt = "Control it directly: a smart bulb's power switch, brightness slider and colours" -%}
+    {%- when "device-details" -%}{%- assign alt = "Every command, exposed: a device's battery reading and individual commands" -%}
+    {%- when "spec-packs" -%}{%- assign alt = "New devices, no app update: installing a pack of device specs" -%}
+    {%- when "home-assistant" -%}{%- assign alt = "Your own Home Assistant: the screen that connects the app to your server" -%}
+    {%- when "raw-gatt" -%}{%- assign alt = "Poke at anything: reading and writing raw Bluetooth values on an unknown device" -%}
+  {%- endcase %}
+  <li class="m-0"><img src="{{ '/assets/app/' | append: shot | append: '.webp' | relative_url }}" alt="{{ alt | escape }}" width="720" height="1280" loading="lazy" decoding="async" class="w-full max-w-xs mx-auto h-auto rounded-lg border border-bread-steel/30"></li>
+{%- endfor %}
+</ul>

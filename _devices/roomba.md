@@ -120,7 +120,9 @@ It prints the BLID and the password. In the Liberated Bread app, this is the
 same result, and it retries for you.
 
 If it fails, re-hold the button and try again before assuming it can't work.
-j-series firmware is known to drop the first attempt or two.
+j-series firmware is known to drop the first attempt or two. If the app says the
+robot can't disclose its password, that's final for that model: holding the
+button again won't help, so use Route B.
 
 ### Route B: your iRobot account (extraction only)
 
@@ -136,6 +138,11 @@ all it's for** — nothing about controlling the robot afterwards needs an
 account, and the credentials are identical to what Route A would have given
 you. The Liberated Bread app offers this too, and never stores your iRobot
 account password; it uses it for the one login call and throws it away.
+
+> **You need app version 0.0.3 or newer for this route.** In earlier versions
+> every iRobot account sign-in fails. As of 21 December 2026 Google Play still
+> has 0.0.1, so until it updates, use Route A or the command above and type the
+> values into the app.
 
 Once you have the credentials, you never need the account again. Which is
 convenient, because in the next step you're going to make it unreachable.
@@ -320,6 +327,12 @@ things do work:
 Something else took the connection slot. Close the iRobot app, and check you
 don't have a second integration or a `rest980` container pointed at the same
 robot.
+
+### A scan finds nothing, but the robot is on the Wi-Fi
+
+It's probably asleep. A robot that has been docked and idle powers its radio
+down and answers nothing: not the discovery probe, not a connection to 8883.
+Press a button on it to wake it, then scan again straight away.
 
 ### The robot vanished from discovery after I set up VLANs
 

@@ -1,5 +1,10 @@
 # Phase 0 — the coming-soon root page
 
+> **The site has launched: `phase0` is `false`.** Everything below describes the
+> teaser and the flag, and is kept because setting it back to `true` is the
+> rollback. The launch went ahead with 3 device guides, not the 5 in the
+> checklist, by the owner's decision.
+
 The site is fully built. Every page in the [site map](DESIGN-finalized.md#92-site-map)
 exists, builds, and is reachable by direct URL. Two things are different while
 Phase 0 is on:
@@ -98,7 +103,7 @@ bundle exec jekyll serve
 ## Pre-launch checklist
 
 - [ ] `_data/devices.yml` has **5 or more** devices, each with a real guide in
-      `_devices/` (DESIGN §9.6 gates launch on this; it currently has 2)
+      `_devices/` (DESIGN §9.6 gates launch on this; it has 3)
 - [ ] Real device photos have replaced the generated placeholders in
       `assets/devices/` — see the note at the top of `_data/devices.yml`
 - [ ] The subscribe form has been tested end-to-end against pcfweb: the
