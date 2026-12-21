@@ -32,11 +32,12 @@
 #     git subtree split --prefix=device-specs  <fetched sha>   -> $split
 #     git subtree merge --prefix=device-specs --squash $split
 #
-# The split is deterministic. Re-running step two against the commit this repo
-# vendored (upstream b0d812a) reproduces 7b58352 bit for bit — the exact sha
-# recorded in c92e13c's `git-subtree-split:` trailer. That is the proof that
-# this is the same operation the subtree was created with, and it is why the
-# defaults below are `main` + a split, not the `device-specs-split` branch.
+# The split is deterministic. When this was written, re-running step two against
+# the commit this repo vendored (upstream b0d812a) reproduced 7b58352 bit for
+# bit — the exact sha recorded in c92e13c's `git-subtree-split:` trailer. That is
+# why the defaults below are `main` + a split, not the `device-specs-split`
+# branch. (Upstream has since rewritten its history and dropped that branch, so
+# neither sha can be fetched any more; see merge_without_previous_split.)
 #
 # --squash matches how the subtree was added. Without it, every upstream commit
 # is grafted into this repo's history.
@@ -339,8 +340,41 @@ note "split commit is $(git rev-parse --short "$SPLIT")"
 echo
 
 echo "Merging into $PREFIX/ ..."
-if ! git subtree merge --prefix="$PREFIX" --squash "$SPLIT"; then
-  die "git subtree merge failed.
+
+# `git subtree merge --squash` needs the PREVIOUS split commit's object, purely
+# to write a shortlog into the squash message. It is normally here because the
+# split above just recreated it. If upstream has rewritten its history since the
+# last sync it exists nowhere, and git-subtree dies ("could not rev-parse split
+# hash"). That happened: 7b58352, the original import, is gone.
+#
+# So in that case make the same squash commit by hand: upstream's tree, parented
+# on the previous squash commit, with the same trailers, merged the same way.
+# Only the shortlog is lost, and the next run finds a normal subtree again.
+merge_without_previous_split() {
+  local last_squash squash
+  last_squash="$(git log -1 --format='%H' --grep="^git-subtree-dir: ${PREFIX}/*\$")"
+  squash="$(printf '%s\n' \
+    "Squashed '$PREFIX/' changes from ${LAST_SPLIT:0:7}..${SPLIT:0:7}" \
+    "" \
+    "${LAST_SPLIT:0:7} no longer exists upstream (history was rewritten), so there is" \
+    "no shortlog of what changed." \
+    "" \
+    "git-subtree-dir: $PREFIX" \
+    "git-subtree-split: $SPLIT" \
+    | git commit-tree "$SPLIT_TREE" -p "$last_squash")" || return 1
+  git merge --no-ff -Xsubtree="$PREFIX" \
+    -m "Merge commit '$squash' into $(git rev-parse --abbrev-ref HEAD)" "$squash"
+}
+
+if [ -n "$LAST_SPLIT" ] && ! git cat-file -e "$LAST_SPLIT^{commit}" 2>/dev/null; then
+  note "previous split ${LAST_SPLIT:0:7} no longer exists upstream; squashing without a shortlog"
+  merge_cmd=(merge_without_previous_split)
+else
+  merge_cmd=(git subtree merge --prefix="$PREFIX" --squash "$SPLIT")
+fi
+
+if ! "${merge_cmd[@]}"; then
+  die "the subtree merge failed.
        If it stopped on conflicts, resolve them and \`git commit\`, or abandon
        the update with \`git merge --abort\`. Conflicts here mean $PREFIX/ was
        edited locally — it must not be; upstream is the only author."
