@@ -1,0 +1,775 @@
+# Kwikset Kevo — Device Spec (BLE, inverted roles: lock is the CENTRAL)
+# Reverse-engineered by static analysis of the official Kevo Android app
+# (2026-08). The app is unobfuscated, so the protocol reads directly.
+#
+# What the app contributed, by area:
+#   BLE wiring          (service UUID, characteristic set and properties)
+#   advertisement       (advertise-data builder and scan filters)
+#   authentication      (HMAC-SHA256 challenge-response; DBU client challenge)
+#   crypto              (shared-secret derivation)
+#   command layer       (toggle opcode 0x10; local opcodes 0x12/0x13/0x14)
+#   certificates        (LIC/UPC layout and result handlers)
+#
+# Nothing here has been replayed against a lock and no over-the-air capture
+# exists yet, so every app-derived fact is graded "reported" (the repo's
+# rule: "confirmed" means someone ran it against the device). Lock-side
+# behaviour (fragmentation, exact nonce handling, LIC layout) remains
+# untested. A 2026-11 offline pass re-checked the UUIDs/roles, the 0x12
+# status-query and 0x04 verdict shapes, the HMAC input construction and the
+# certificate TLV framing against synthetic fixtures only -- consistency
+# with the source, not hardware evidence.
+
+device:
+  name: "Kwikset Kevo"
+  manufacturer: "Kwikset / ASSA ABLOY (UniKey Technologies platform)"
+  manufacturer_status: "shutdown"
+  testing:
+    status: untested
+  category: "lock"
+  type: "electronic_door_lock"
+  protocol: "ble"
+  transport: "ble-gatt"
+  variants:
+    - model: "Kevo (1st gen, model 925-GED1500-MK1)"
+    - model: "Kevo (2nd gen)"
+    - model: "Kevo Convert"
+    - model: "Kevo Plus (lock + RPU gateway bundle)"
+    - model: "Weiser Kevo / Baldwin Evolved (rebadges)"
+  notes: >
+    Touch-to-open smart deadbolt built on UniKey's BLE platform. ASSA ABLOY
+    shut down the Kevo app and web portal on 2025-11-14 (confirmed against
+    kwikset.com and ca.weiserlock.com support notices); the physical key and
+    key fobs still work, which proves the lock-side BLE auth is fully
+    self-contained. Local BLE is now the only electronic control path.
+
+    Power (2nd-gen installation guide): four AA cells in a battery pack in
+    the interior assembly; the guide asks for new non-rechargeable alkalines.
+    Owner-visible indications on the interior light ring: top two LEDs solid
+    red = the lock's AA cells are low; bottom LED solid red = the fob's
+    CR2025 is low; side LEDs flashing red = the bolt has jammed. The status
+    flash after an operation is amber for locked, green for unlocked, and red
+    when the AA cells are low. These are the visible counterparts of the
+    battery byte in the 0x04 verdict STATUS and of the LIC lock-status
+    jammed values.
+
+    INVERTED BLE ROLES — the single most important fact about this device:
+    the LOCK is the BLE central and GATT client. It scans, connects, and
+    drives the session with reads and writes. The phone (or fob, or a local
+    controller) is the PERIPHERAL: it advertises manufacturer data under
+    company ID 0x015E and HOSTS the single GATT service listed below. There
+    are no NOTIFY characteristics; phone-to-lock data rides GATT read
+    responses because the lock polls. A local controller must therefore run
+    as a BLE peripheral with a GATT server (Linux BlueZ supports this), not
+    as the usual scanning central. This is why the Android app required
+    Android 5.0+ (first release with peripheral mode).
+
+    Security is entirely application-layer: no BLE pairing/bonding, no
+    link-layer encryption (per NCC Group's 2022 advisory). Authentication is
+    an HMAC-SHA256 challenge-response over a per-lock shared secret derived
+    from X25519 ECDH during enrollment.
+
+    There is NO WiFi/LAN protocol anywhere in the system (swept the whole
+    app: no DatagramSocket/MulticastSocket/NsdManager/WifiManager use
+    anywhere in the vendor code). The Kevo Plus gateway (RPU) is wired Ethernet + BLE only;
+    every gateway command historically transited the UniKey cloud. Its
+    vendor-documented "Local Debug" ports (TCP 499/11000) appear nowhere in
+    the app and have never been publicly investigated — the most interesting
+    unexplored local surface.
+
+    Research status: phone-side protocol fully mapped from the vendor app
+    (service/characteristic UUIDs, properties, opcodes, advertisement
+    format, HMAC construction, secret derivation, enrollment state machines,
+    DBU client challenge-response and the absence of LAN code were all
+    re-verified). Lock-side
+    firmware behaviour, TLV certificate field names, LIC/time-sync layout
+    and the trailing bytes of the lock advertisement need one over-the-air
+    capture (no link-layer encryption, so any LE sniffer works).
+
+  safety_advisory:
+    severity: "warning"
+    summary: "A pending toggle (0x10) or unlock (0x14) moves a real deadbolt the next time the lock connects. Queue it only as one deliberate, attended action, never from discovery, automation or a timeout retry."
+    detail: >
+      The roles are inverted: the lock connects to the controller and acts on
+      whatever 4-byte command the COMMAND characteristic holds when it reads
+      it, so a controller left advertising with toggle or unlock pending will
+      open the door on the lock's next touch-to-open session, whoever is
+      standing there. Queue one operation with a person at the door holding
+      the physical key or a fob, read the 0x04 verdict, then put the null
+      command (0x00) back before advertising again. A denied verdict, a
+      session that stops partway or no session at all is not permission to
+      re-queue: let the person decide. The per-lock shared secret derived at
+      enrollment authorises every operation on its own, so store it like a
+      house key and never log it. Nothing in this spec has been replayed
+      against a lock yet.
+
+  identification:
+    # Moved out of a top-level `identification:` block, which is not the key
+    # any consumer reads -- the schema's identification is
+    # `device.identification` and this spec had none, so nothing could match a
+    # Kevo at all.
+    manufacturer_data:
+      company_id: 350
+      company_id_hex: "0x015E"
+      description: >
+        UniKey Technologies (SIG-assigned 350). The lock advertises its own
+        per-lock 16-byte UUID -- the same lockId the cloud API used -- inside
+        manufacturer data, so a wildcard filter on company 350 finds any Kevo,
+        which is exactly what the vendor app's enrollment scan does.
+
+        Two payload formats. Format 2 (21 bytes): [0x02][16-byte UUID
+        big-endian][u32 little-endian]. Format 1, legacy (17 bytes): [16-byte
+        UUID][u8], advertised under company 0x5E01 -- the same ID byte-swapped
+        on the wire, a firmware quirk the app filters for explicitly, so a
+        scanner wanting the older locks must accept 24065 as well as 350.
+
+        The trailing u32/u8 is the lock's state-change sequence number: the app
+        treats an advertisement as "new data available" only when it differs
+        from the last committed value, commits on connect, and treats 0 as a
+        baseline reset. The same counter comes back in the result certificate
+        as LIC field 0xBC (u32 LE) after lock actions and status queries.
+  setup:
+    required: true
+    confidence: medium
+    notes: >
+      The lock only answers HMAC challenge-responses keyed by a per-lock
+      shared secret, and that secret only comes into existence during an
+      enrollment exchange — so yes, provisioning is genuinely required.
+      Two routes exist: (a) extract the per-lock shared secret and device
+      certificate from a phone that was paired while the app still worked
+      (SharedPreferences `device_shared_secret` entries plus the sqlcipher
+      `kevo` database; the DB key is wrapped by an Android-Keystore RSA key,
+      so extraction needs the phone itself), or (b) self-enroll: implement
+      the tap-to-enroll exchange below from your own controller — it is
+      purely lock<->phone and needs no cloud (the official app registers the
+      new eKey to the cloud afterwards, but that step is irrelevant to local
+      operation; whether the lock later de-auths devices that never appear
+      in the cloud is UNKNOWN and needs a capture). Confidence is medium:
+      the full exchange is read out of the vendor app but has not been
+      run against hardware here.
+    methods:
+      - type: ble_provisioning
+        description: >
+          Tap-to-enroll: the phone (or local controller) advertises as a
+          peripheral; the user touches the lock's interior program/enroll
+          control to make the lock scan and connect; certs and nonces are
+          exchanged over the phone-hosted GATT service and both sides derive
+          the shared secret. Command opcode 0x15 (tap-to-enroll) starts it.
+        verified: false
+        ble:
+          pairing_required: false
+          notes: >
+            No BLE link-layer pairing at all — enrollment is the
+            application-layer certificate exchange below. The controller
+            must advertise company ID 0x015E with the freshness-beacon
+            payload (see `advertising`) and host the GATT service before the
+            lock is put into enroll mode.
+        steps:
+          - action: "Advertise as a BLE peripheral (company 0x015E, payload [0x05 + 6 fresh random bytes]) and host the GATT service 86130247-e942-4fe5-aa46-e30768a0c1b0 with its four characteristics."
+            actor: client
+          - action: "Put the lock into enroll mode (physical control on the lock's interior unit; the vendor flow pairs this with touching the lock — 'tap-to-enroll')."
+            actor: user
+            expect: "The lock scans for company-0x015E adverts and connects to the controller."
+          - action: "Answer the enroll exchange driven by the lock via the COMMAND characteristic: device public cert (0x29), server public cert (0x28), phone 32-byte nonce (0x40); receive lock hardware cert (0x21), manufacturer cert chain (0x22), lock nonce (0x43) and the session certificate (0x60)."
+            actor: client
+            expect: "Lock writes the session certificate; STATUS ack 0x60 marks enroll success."
+          - action: "Derive and cache the shared secret: HMAC-SHA256(key = X25519(own private key, lock X25519 public key from certificate field 0x35), msg = lockNonce || phoneNonce), both nonces exactly 32 bytes."
+            actor: client
+            expect: "Subsequent challenge-response sessions (0x10/0x13/0x14 commands) authenticate."
+    factory_reset:
+      applicable: true
+      confidence: medium
+      effect: >
+        Restores the lock to factory settings and deletes every enrolled
+        smartphone and fob from its memory. Each one has to be enrolled again
+        afterwards, so this is the step that strands a household if it is done
+        without the eKey owner present.
+      description: >
+        The button is on the back panel of the interior assembly, so the
+        interior side must be accessible — which on an installed lock means
+        being inside the door it secures. The beep and the red light ring
+        together are the confirmation; a hold that produces neither has not
+        taken.
+
+        Kwikset's support material has also described a roughly twenty-second
+        hold of the interior "A" button on second-generation locks, and
+        first-generation hardware differs again. Where the two disagree, the
+        installation guide transcribed here is the one that shipped with the
+        lock — but check the guide for the generation in hand before starting,
+        because a lock is not a device to experiment on.
+      procedures:
+        - name: "Reset button on the back panel held for ten seconds"
+          glyph: "generic/hold-button.svg"
+          verified: false
+          basis: >
+            Kwikset's Kevo 2nd-generation installation guide and interactive
+            guide, which both give ten seconds and the same confirmation.
+          applies_to: ["Kevo 2nd generation"]
+          hold_seconds: 10
+          power_state: "on"
+          indicator: "The lock beeps and the light ring flashes red."
+          steps:
+            - action: "Open the door so the interior assembly is accessible."
+              actor: "user"
+            - action: "Press and hold the Reset button on the back panel for ten seconds."
+              actor: "user"
+            - action: "Release when the lock beeps and the light ring flashes red."
+              actor: "user"
+              expect: "Lock beeps, light ring flashes red; all eKeys and fobs are gone."
+    rejoin:
+      in_place_supported: true
+      requires_factory_reset: false
+      notes: >
+        A previously enrolled client rejoins with its cached shared secret
+        (or re-runs the key-present flow with its device/permission
+        certificates if the cache was wiped — STATUS verdict 0xF0 forces
+        exactly that). A reset is only needed to revoke a lost credential.
+    credentials:
+      wifi_passphrase_protection: not_applicable
+      stored_on_device:
+        - "Per-client session certificates (UniKey TLV certs) and the derived shared secrets"
+        - "Own X25519/Ed25519 identity keypairs (issued at manufacture)"
+      issued_to_client:
+        - "Session certificate written by the lock at enroll (TLV field set recovered from use sites)"
+        - "Shared secret, derived independently on both sides, never transmitted"
+      notes: >
+        No WiFi exists anywhere in the system. Certificates are UniKey TLV
+        records [field:1][len:2 LE][value]. Field names were
+        compile-time-stripped; numeric tags recovered from use sites (the
+        app's certificate generation, signing, hardware-certificate and
+        device-settings certificate code): 0x11=cert
+        type (1=device public cert, 0x22=server-verified permission cert,
+        0x70=DIQ/DIQR), 0x13=serialization version (u8), 0x14 and 0xB9 both
+        carry the creation unix timestamp (u32 LE) at device-cert generation,
+        0x30=role (phone self-cert uses 6), 0x32=device UUID (16 B BE),
+        0x35=X25519 public key, 0x36=Ed25519 public key, 0x22=HMAC-SHA256
+        signature, 0x21=server/CA signature (excluded from HMAC verification
+        alongside 0x22), 0xB7=device settings (nested TLV map of
+        setting-id -> value), 0x73=hardware type (u16; 19=RPU gateway),
+        0x74=product descriptor (UTF-8, e.g. "RPU1").
+
+  pairing:
+    required: false
+    confidence: "medium"
+    security_mode: "none"
+    bonding: "none"
+    enter_pairing_mode:
+      required: false
+cloud:
+  required: false
+  vendor_service: "UniKey cloud (operated for Kwikset/Weiser/Baldwin)"
+  hosts:
+    - "https://resi-prd-api.unikey.com/api/"
+    - "wss://ws.unikey.com/ (derived in-app by string-replacing api.unikey.com/api)"
+  failure_mode: >
+    Already happened: ASSA ABLOY shut down the Kevo app and web portal on
+    2025-11-14. Remote lock/unlock, eKey management, lock history and Kevo
+    Plus gateway relay all stopped (every gateway command transited this
+    cloud — the app even surfaced literal '504 - Gateway timeout' strings
+    when the relay failed). Local BLE control, the physical key and key fobs
+    are unaffected. UniKey (a separate company) has offered continued
+    service to customers; local operation does not depend on it.
+  data_leaves_device:
+    - "lock/unlock commands and lock state (via the Kevo Plus gateway relay)"
+    - "lock event history (opcode 0x19 upload)"
+    - "account identity and enrolled eKeys"
+  auth:
+    type: "bearer_token"
+    notes: >
+      Authenticated REST (e.g. PUT /Users/{userId}/Locks/{lockId}/Commands
+      with body {"command":<int>,"deviceStates":[...]}) plus a per-user
+      WebSocket. Recorded for history only — the service is dead.
+  endpoints:
+    - path: "/Users/{userId}/Locks/{lockId}/Commands"
+      method: "PUT"
+      returns: "Remote lock/unlock relay via the Kevo Plus gateway (gateway command types: LOCK=1, UNLOCK=2, BOLT_POSITION_QUERY=4, DEVICE_STATE_UPDATE=5, DEVICE_STATE_QUERY=6, TIME_SYNC=8, QUERY_HISTORY=16)"
+      verification: "reported"
+    - path: "/Locks/{lockId}/Firmwares"
+      method: "GET"
+      returns: "JSON {certificate, image, version} — base64 TLV upgrade header cert + opaque firmware blob + version string, fed to opcode 0x9B"
+      verification: "reported"
+    - path: "/Locks/{lockId}/Communications"
+      method: "PUT"
+      returns: "Time sync: body {\"certificate\": <base64 LIC>}; 200 response field `serverTimingInformationCertificate` is relayed to the lock as DIQR command 0x18 field 0x60"
+      verification: "reported"
+    - path: "/Locks/{lockId}/History"
+      method: "POST"
+      returns: "Lock history upload: body {\"certificate\": <base64 history cert from LIC field 0x60>}"
+      verification: "reported"
+
+local_access:
+  status: "native"
+  covers:
+    - "lock / unlock / toggle / bolt-position query / battery level over local BLE, with no cloud involved"
+    - "tap-to-enroll of new controllers (lock<->phone exchange only)"
+    - "lock history pull (opcode 0x19) and firmware update transport (opcode 0x9B) over BLE"
+  not_covered:
+    - "remote access (was cloud + Kevo Plus gateway relay; the gateway has no documented LAN API — its 'Local Debug' ports TCP 499/11000 are unexplored)"
+    - "lock-side behaviour confirmation — no over-the-air capture has been made yet"
+    - "time sync: cloud-mediated by design — the lock's LIC is PUT to /Locks/{lockId}/Communications and the server's `serverTimingInformationCertificate` response is relayed to the lock as DIQR command 0x18 (field 0x60); the server-side computation is not reproducible locally (scheduled eKeys fidelity untested)"
+
+ble:
+  connection:
+    transport: "le"
+    phy_preference: "le_1m"
+    mtu_negotiation: false
+    bonding_required: false
+    roles: >
+      INVERTED: the lock is central + GATT client; the controller is
+      peripheral + GATT server + advertiser. The controller never connects
+      to the lock — it advertises and answers. (The phone app additionally
+      scans for lock adverts for presence/proximity, but all bulk data flows
+      over the phone-hosted service.)
+
+# NOTE on the services block: these are the characteristics a local
+# controller must HOST as a GATT server. `properties` describe the phone-side
+# implementation; the lock exercises them as the client (it READS what the
+# controller wrote into read-characteristics, and WRITES to the others).
+services:
+  - uuid: "86130247-e942-4fe5-aa46-e30768a0c1b0"
+    name: "UniKey Device Service (hosted by the phone/controller)"
+    description: >
+      The only GATT service in the system, and it lives on the CLIENT side —
+      the lock connects to it as GATT client. No NOTIFY characteristics
+      anywhere: the lock polls. A fifth characteristic 0x0969 is constructed
+      in the app's static initializer but never added to the service — dead
+      code, recorded here so nobody chases it.
+    characteristics:
+      - uuid: "00000989-0000-1000-8000-00805f9b34fb"
+        name: "UNIKEY_CHAR_COMMAND"
+        type: "command"
+        description: >
+          READ (phone side). The lock reads the phone's pending 4-byte
+          command [0,0,0,opcode]; the controller updates this value between
+          polls. See `protocol_details.command_protocol.commands` for opcodes.
+        properties: ["read"]
+        commands:
+          firmware_upgrade:
+            description: >
+              Queue the firmware-upgrade command (opcode 0x9B) for the lock
+              to read on its next poll: the version of the image about to be
+              sent, little-endian, followed by 0x9B. The image then flows
+              over DATA_STREAM or the certificate channel as described under
+              protocol_details.command_protocol.commands.firmware_upgrade.
+            template: ["{version}", 0x9B]
+            parameters:
+              version:
+                type: "bytes"
+                min_length: 1
+                max_length: 3
+                notes: >
+                  Target firmware version, little-endian, as the cloud's
+                  /Locks/{lockId}/Firmwares reply gave it. The COMMAND value
+                  is 4 bytes, so this is at most 3 — presumably the
+                  [patch, minor, major] layout the lock reports in STATUS
+                  0x9A and LIC field 0x50; the exact width is not traced.
+            verification: "reported"
+            advanced: true
+            advanced_reason: >
+              Starts writing new firmware to the lock. The image is an
+              opaque vendor blob that only the (now shut down) Kevo cloud
+              served, and no image has ever been obtained, so there is
+              nothing known-good to send. A failed or wrong image can leave
+              the lock without working electronics; the physical key still
+              opens the door. No recovery path is known.
+      - uuid: "00000979-0000-1000-8000-00805f9b34fb"
+        name: "UNIKEY_CHAR_DATA_STREAM"
+        type: "data"
+        description: >
+          READ+WRITE (phone side). Bulk data: device UUIDs, nonces, HMAC
+          responses, firmware chunks. The lock both reads (phone's UUID,
+          32-byte HMAC) and writes (lock UUID, 32-byte nonce) here, with
+          fragment-tolerant concatenation.
+        properties: ["read", "write"]
+      - uuid: "00000999-0000-1000-8000-00805f9b34fb"
+        name: "UNIKEY_CHAR_STATUS"
+        type: "status"
+        description: >
+          WRITE (phone side). The lock writes 4-byte flow-control/status
+          messages; dispatch is on byte[3]. Values seen in the state
+          machines: 0x01 challenge-UUID begin/complete, 0x02 nonce challenge
+          start (byte[2] carries lock state), 0x03 HMAC request, 0x04
+          verdict (byte[0] result: 0x01 accepted / 0xF0 denied-and-wipe;
+          byte[1] battery), 0x06 DBU client-challenge HMAC complete
+          (byte[0]=0x01), 0x9A firmware version ([patch,minor,major]),
+          0x9B firmware-upgrade marker, 0x12 bolt-position family, 0x15
+          enroll begin result, 0x30 key-present begin. Enroll/key-present
+          acks: 0x21/0x22/0x24/0x31/0x38/0x40/0x42/0x43/0x60.
+        properties: ["write"]
+      - uuid: "00000959-0000-1000-8000-00805f9b34fb"
+        name: "UNIKEY_CHAR_CERTIFICATE"
+        type: "data"
+        description: >
+          READ+WRITE (phone side). UniKey TLV "certificate" channel (UPC):
+          enrollment, settings, history, firmware, result codes. Post-auth
+          certs are HMAC-signed: field 0x22 = HMAC-SHA256(sharedSecret,
+          serializedCert XOR nonce), computed with fields 0x22 AND 0x21
+          removed (0x21 is a server/CA signature field — also stripped from
+          the firmware header cert before it is sent to the lock); nonces
+          rotate every connection so captured certs do not replay. Result
+          certs carry field 0xBD result
+          codes (1=SUCCESS, 2=CONTINUE, 3=UNINITIALIZED, 4=COMMAND_TIMEOUT,
+          0=FAILURE, -1=FAILURE_SLEEPING, -3=FAILURE_BAD_UDATA,
+          -4=FAILURE_GATT, -5=FAILURE_NO_OWNER, -6=FAILURE_RESOURCES,
+          -7=PROTOCOL_ERROR, -8=FAILURE_DOOR_OPEN, -9=FAILURE_IR,
+          -10=FAILURE_BAD_DATA, -11=FAILURE_HAS_OWNER, -12=FAILURE_LOW_BATT,
+          -13=INVALID_CERTIFICATE, -14=FAILURE_RANGE, -15=FAILURE_INSIDE,
+          -16=UNAUTHORIZED).
+        properties: ["read", "write"]
+
+advertising:
+  discovery_method: "ble_scan"
+  notes: >
+    Two advertisers exist. The LOCK advertises its per-lock UUID in
+    manufacturer data (see `identification`). The CONTROLLER (phone role)
+    must advertise legacy-connectable at ~250 ms interval (400 x 0.625 ms),
+    lowest TX power, company ID 0x015E, payload of TLV-ish records: default
+    [0x05 + 6 fresh random bytes] (anti-replay freshness beacon, new
+    randomness per advert), optional [0x04, antennaOffset] (RSSI
+    calibration), slow mode [0x01,0x14,0,0,0].
+  manufacturer_data:
+    company_id: "0x015E"
+    controller_payload:
+      - bytes: [0x05, "6 fresh random bytes"]
+        meaning: "anti-replay freshness beacon"
+      - bytes: [0x04, "{antenna_offset}"]
+        meaning: "optional RSSI calibration offset"
+      - bytes: [0x01, 0x14, 0, 0, 0]
+        meaning: "slow mode marker"
+    lock_payload_format_2:
+      bytes: [0x02, "{16-byte lock UUID, big-endian}", "{u32 little-endian state-change sequence number}"]
+      company_id: "0x015E"
+    lock_payload_format_1_legacy:
+      bytes: ["{16-byte lock UUID, big-endian}", "{u8 state-change sequence number}"]
+      company_id: "0x5E01 (0x015E byte-swapped — firmware quirk; filter for both)"
+
+features:
+  - type: "firmware_update"
+    dfu:
+      mechanisms: ["vendor_ble"]
+      transport: "ble"
+      image:
+        signing: "unknown"
+        algorithm: "unknown"
+        source: "vendor_cloud"
+        format: "UniKey TLV upgrade header certificate plus an opaque firmware blob and a version string."
+        notes: >
+          The official app fetched GET /Locks/{lockId}/Firmwares ->
+          {certificate, image, version} (base64) and never parsed the image.
+          The header certificate carries a server/CA signature field 0x21,
+          which the app strips before sending on the UPC route; whether and
+          how the lock authenticates the image is lock-side and unknown. The
+          cloud shut down on 2025-11-14 and no image was ever captured, so no
+          image source exists today.
+      enter:
+        how: "command"
+        command: "firmware_upgrade"
+        notes: >
+          The phone queues [version LE..., 0x9B] on its COMMAND
+          characteristic and the lock (the GATT client in this inverted
+          system) reads it on its next poll. The image then goes over one of
+          two transports: legacy DATA_STREAM (header -> ack 0x97; 256-byte
+          chunks -> ack 0x98 with the next offset u24 LE; per block
+          [len u16 LE][CRC-16/BUYPASS LE] -> ack 0x9D; 0x9E = image verified)
+          or UPC (header cert nested in DIQR field 0x60 with field 0x21
+          stripped; 900-byte chunks in field 0x9C; next offset u32 LE in
+          result field 0x9B).
+      dfu_mode:
+        notes: >
+          Nothing records a separate update mode or a change to the lock's
+          advertisement during an upgrade.
+      recovery:
+        interrupted: "unknown"
+      verification: "reported"
+      notes: >
+        Read from the vendor app, never run against a lock. The update path
+        runs over the UniKey service the PHONE hosts
+        (86130247-e942-4fe5-aa46-e30768a0c1b0), not a service on the lock,
+        which is why dfu.services is omitted.
+
+# The device's own command protocol: framing, auth and opcode table.
+# Namespaced like every other bespoke block -- and NOT called `protocol`,
+# which at the top level collided with `device.protocol`, an enum that
+# means something else entirely.
+protocol_details:
+  command_protocol:
+    framing:
+      byte_order: "mixed"
+      crc:
+        algorithm: "CRC-16/BUYPASS"
+        polynomial: "0x8005"
+        notes: "Used per firmware-image block during BLE firmware update ([len u16][CRC16] per block). Not a general message CRC."
+      notes: >
+        Lock UUID and device UUID travel big-endian; multi-byte lengths inside
+        TLV certs are little-endian; the firmware version command carries the
+        version little-endian. Certificate TLV: [field:1][len:2 LE][value].
+        Integer fields inside certs (timestamps, sequence numbers, offsets)
+        are little-endian (the app's integer-to-bytes helper).
+
+    crypto:
+      primitives: ["X25519 ECDH", "Ed25519 signatures", "HMAC-SHA256", "SHA-256", "AES-128-CBC/NoPadding (IV prefixed, random per message)", "CRC-16/BUYPASS"]
+      implementation: "100% pure Java (JCA + vendored Tink X25519/Ed25519) — no native code"
+      shared_secret_derivation: >
+        At enroll/first contact: secret = HMAC-SHA256(key = X25519(phonePriv,
+        lockPub from certificate field 0x35), msg = lockNonce || phoneNonce),
+        both nonces exactly 32 bytes (the app's shared-secret builder).
+        Key-present (server-provisioned) route: the phone AES-128-CBC-decrypts
+        the permission's server-encrypted secret with key = X25519(serverPub,
+        phonePriv).
+      challenge_response: >
+        resp = HMAC-SHA256(key = sharedSecret, msg = nonce XOR cmd) — the
+        4-byte pending command is XORed into nonce bytes 0..3, then HMACed
+        (the challenge-response state machine's HMAC step, JCA
+        HmacSHA256). The 32-byte result is left in DATA_STREAM for the
+        lock to read.
+
+    session_flow:
+      description: >
+        Normal touch-to-open / lock / unlock session, all driven by the lock
+        as GATT client (the app's connection and challenge-response state
+        machines):
+        1. Lock writes STATUS [0,0,0,0x01] — challenge-UUID begin.
+        2. Lock reads DATA_STREAM <- phone's 16-byte device UUID (BE).
+        3. Lock writes DATA_STREAM -> its 16-byte lock UUID (fragment-tolerant).
+        4. Lock writes STATUS [1,x,x,0x01] — complete; phone resolves/creates
+           the shared secret for that lock UUID (cached, else key-present flow).
+        5. Lock reads COMMAND <- phone's pending [0,0,0,opcode].
+        6. Lock writes STATUS [x,x,lockState,0x02] — nonce challenge start.
+        7. Lock writes DATA_STREAM -> 32-byte nonce.
+        8. Lock writes STATUS [...,0x03] — HMAC request.
+        9. Lock reads DATA_STREAM <- 32-byte HMAC (see crypto.challenge_response).
+        10. Lock writes STATUS [result,battery,x,0x04] — verdict: 0x01 accepted
+            (byte[1] = battery level); 0xF0 denied AND the phone wipes its
+            cached secret, forcing the key-present flow next time.
+      idle_pending_commands: [0x10, 0x19]
+      battery_reporting: "Byte[1] of the 0x04 verdict STATUS; no separate battery opcode."
+      verification: "reported"
+      verification_note: "State machine read from the vendor app; not replayed against a lock."
+
+    commands:
+      toggle:
+        id: 16
+        hex: "0x10"
+        name: "Lock toggle"
+        direction: "client_to_device (read by lock from COMMAND characteristic)"
+        description: "Toggle lock/unlock — the touch-to-open command"
+        verification: "reported"
+        advanced: true
+        advanced_reason: "Unlocks a locked deadbolt the next time the lock reads COMMAND (it is the touch-to-open command). Queue it only as one deliberate act with a person at the door, and clear COMMAND back to the null command afterwards; unreplayed against hardware."
+      bolt_position_query:
+        id: 18
+        hex: "0x12"
+        name: "Bolt position query"
+        direction: "client_to_device"
+        description: "Bolt position / status query"
+        verification: "reported"
+      lock:
+        id: 19
+        hex: "0x13"
+        name: "Lock"
+        direction: "client_to_device"
+        description: "Lock the deadbolt"
+        verification: "reported"
+      unlock:
+        id: 20
+        hex: "0x14"
+        name: "Unlock"
+        direction: "client_to_device"
+        description: "Unlock the deadbolt"
+        verification: "reported"
+        advanced: true
+        advanced_reason: "Opens the deadbolt the next time the lock reads COMMAND. Queue it only as one deliberate act with a person at the door, and clear COMMAND back to the null command afterwards; unreplayed against hardware."
+      tap_to_enroll:
+        id: 21
+        hex: "0x15"
+        name: "Tap to enroll"
+        direction: "client_to_device"
+        description: "Tap-to-enroll a new authorized device (locks and Kevo Plus gateway; gateway enrolls as hardware type 19 / product descriptor RPU1)"
+        verification: "reported"
+      lock_history:
+        id: 25
+        hex: "0x19"
+        name: "Lock history"
+        direction: "client_to_device"
+        description: >
+          Request lock event history (uploaded to cloud in the official app;
+          usable locally). The DIQR request carries field 0xBC = the last-seen
+          history sequence number (low 4 bytes, LE); the result cert's field
+          0x60 holds the history cert, and result code 2 (CONTINUE) means more
+          pages — re-issue 0x19. The history record layout inside the cert was
+          only ever parsed server-side (POST /Locks/{lockId}/History), so
+          individual event decoding is still unknown.
+        verification: "reported"
+      firmware_upgrade:
+        id: 155
+        hex: "0x9B"
+        name: "Firmware upgrade"
+        direction: "client_to_device"
+        description: >
+          Begin firmware upgrade (command value [version LE..., 0x9B]). The
+          official app fetched the payload from the cloud: GET
+          /Locks/{lockId}/Firmwares -> JSON {certificate: base64 TLV header
+          cert, image: base64 firmware blob, version}; the app never parses
+          the image. Two transports: legacy DATA_STREAM (header -> ack 0x97;
+          256-byte chunks -> ack 0x98 with next offset u24 LE; per-block
+          [len u16 LE][CRC16 LE] -> ack 0x9D; 0x9E = image verified) or UPC
+          (header cert nested in DIQR field 0x60 with the server-signature
+          field 0x21 stripped; 900-byte image chunks in field 0x9C; next
+          offset u32 LE in result field 0x9B). Image signing is opaque to the
+          app — lock-side.
+        verification: "reported"
+        advanced: true
+        advanced_reason: "Writes lock firmware. A failed or wrong image can brick the lock, and the image blob format/signing is not understood — the app treats it as an opaque blob, and no firmware image has been obtained. Recovery path is unknown; do not use until a capture documents the real flow."
+      null_command:
+        id: 0
+        hex: "0x00"
+        name: "null / dequeue sentinel"
+        direction: "client_to_device"
+        description: "No pending command (also 0xFF dequeue sentinel)"
+        verification: "reported"
+
+    enroll_exchange:
+      description: >
+        Tap-to-enroll (the app's enroll state machine): creates a
+        brand-new authorized device, lock<->phone only. Phone command bytes ->
+        steps: 0x29 device public cert (lock reads phone; acks STATUS
+        0x21/0x22, validity 0x24), 0x28 server public cert (acks 0x21/0x22),
+        0x40 phone 32-byte nonce (ack 0x40), 0x21 lock hardware cert (lock
+        writes; ack 0x21), 0x22 lock manufacturer cert chain (ack 0x22), 0x43
+        lock 32-byte nonce (ack 0x42), 0x60 session certificate (lock writes;
+        ack 0x60 = enroll success). The phone's own cert is generated once
+        (random UUID + 32-byte seed -> X25519 + Ed25519 keypairs) as a UniKey
+        TLV cert.
+      verification: "reported"
+      verification_note: "State machine read from the APK; not executed against a lock."
+
+    lock_information_certificate:
+      description: >
+        The Lock Information Certificate (LIC) is the result certificate the
+        lock returns in response to DIQR commands; layout recovered from the
+        app's certificate model and its result handlers. TLV fields:
+        0x11 cert type, 0x13 serialization version (u8; the server-timing-info
+        path requires >= 3), 0x17 latest client nonce, 0x50 device version
+        (3 bytes [patch, minor, major], displayed "major.minor.patch"),
+        0x60 lock history cert (response to 0x19) — the same tag carries the
+        server timing information cert when the phone writes it to the lock
+        (command 0x18), 0xA5 session certificate, 0xB4 battery level (u8),
+        0xB5 lock status (u8: 0=unknown, 1=locked, 2=unlocked, 8=jammed,
+        9=jammed-locked, 10=jammed-unlocked — the app's lock-state enum), 0xBC
+        state-change sequence number (u32 LE — the same counter the lock
+        advertises in its manufacturer-data trailer), 0xBD result code,
+        0xBE door position (2 bytes: position, change enum 0=none 1=manual
+        2=powered 3=pending), 0xC1 battery charge status (0=unknown,
+        1=charging, 2=not charging — gateway/RPU), 0xC2 main power status
+        (0=unknown, 1=available, 2=disconnected — gateway/RPU).
+      verification: "reported"
+      verification_note: "Parsed field-by-field in the vendor app; not replayed against a lock."
+
+    time_sync:
+      description: >
+        Time sync is cloud-mediated (the app's time-sync service and its
+        lock-information store and uploader): the app PUTs the base64 LIC to /Locks/{lockId}/Communications as
+        {"certificate": ...}; a 200 response carries JSON field
+        `serverTimingInformationCertificate` (base64). On the next session the
+        app queues DIQR command 0x18 (24) and writes that certificate into
+        field 0x60 of the cert sent to the lock. The server-side computation
+        of the timing cert is not in the app, so post-shutdown time sync
+        requires reimplementing that step (or accepting unsynced schedules).
+      verification: "reported"
+
+    dbu_client_challenge:
+      description: >
+        Reverse-direction challenge (the app's DBU client-challenge state
+        machine): after bolt-position STATUS writes (byte[3]=0x12 with
+        byte[0] 1/2/9/10) the main challenge-response logic starts the DBU
+        challenge and the PHONE challenges the LOCK to prove the lock also holds the shared secret.
+        Flow, all still driven by the lock as GATT client:
+        1. Lock reads DATA_STREAM <- phone's fresh random 32-byte nonce.
+        2. Phone computes the expected response: HMAC-SHA256(key = sharedSecret,
+           msg = nonce XOR lastStatus) — lastStatus is the lock's most
+           recent STATUS write, cached by the main challenge-response logic,
+           XORed into nonce bytes 0..len(lastStatus)-1.
+        3. Lock writes DATA_STREAM -> its 32-byte HMAC (fragment-tolerant
+           accumulation).
+        4. Lock writes STATUS with byte[3]=0x06 AND byte[0]=0x01 — HMAC
+           complete; the phone then compares the lock's HMAC against its own
+           and authorizes / unauthorizes the connection accordingly
+           (challenge-start state, then HMAC-validation state).
+      verification: "reported"
+      verification_note: "Read from the app's state machines; not replayed against hardware."
+
+    remaining_unknowns:
+      - "Lock-side firmware behaviour: exact nonce lengths, fragmentation, session-cert construction (needs one OTA capture)"
+      - "TLV certificate field names (compile-time-stripped; numeric tags recovered from use sites)"
+      - "Firmware image blob internals/signing (the app treats the image as opaque; no image has been obtained)"
+      - "Lock history record layout inside the field-0x60 history cert (parsed only server-side)"
+      - "Server-side computation of the timing certificate behind time sync (cloud-mediated; dead with the shutdown)"
+      - "Whether the lock prunes self-enrolled devices that never appear in the cloud (the 0xF0 wipe verdict exists)"
+      - "What listens on the gateway's TCP 499/11000 (and 8100/8301/13252) 'Local Debug' ports (verified absent from the app)"
+      - "Scale of the battery byte (byte[1] of the 0x04 verdict STATUS, and LIC field 0xB4): the app treats it as a battery level; whether it is a 0-100 percentage or a raw gauge value is not traced, so a client should not label it % without a capture"
+      - "Where the answer to the 0x12 bolt-position query lands on the legacy STATUS route. The 0x04 verdict carries only result and battery -- never infer bolt state from it. Hypothesis, not traced: the bolt-position-family STATUS writes (byte[3]=0x12) carry it in byte[0], whose values the app reacts to (1/2/9/10) coincide with the LIC 0xB5 lock-status enum (locked / unlocked / jammed-locked / jammed-unlocked)"
+      - "Whether every 2nd-generation (and Convert) firmware accepts the exchanges recovered from the app; the vendor manuals describe hardware, not protocol generations"
+
+evidence:
+  artifacts:
+    - type: "static_analysis"
+      artifact: "com.unikey.kevo v3.1.1.33967p (versionCode 33967)"
+      sha256: "02e7b8ebce18a897f43b33516254a2964c0c3d9d6fb9e3a2fee69fe7262ebc0d"
+      signing_cert_sha1: "04505561AF11DF80B14BE85B1E13B7593D2A95AB"
+      obtained_via: "third-party APK mirror, 2026-08"
+      description: >
+        Static analysis of the official Kevo Android app (2026-08) —
+        unobfuscated, so the protocol reads directly. Source of the service
+        and characteristic UUIDs and their properties, the advertisement
+        format and scan filters, the HMAC-SHA256 challenge-response and DBU
+        client challenge state machines, the shared-secret derivation, the
+        toggle and local command opcodes, the certificate (LIC/UPC) layouts
+        and their result handlers, the lock-history and firmware request
+        shapes, and the finding that no LAN/Wi-Fi code exists anywhere in it.
+    - type: "static_analysis"
+      artifact: "com.unikey.kevo v2.9.1.21765p"
+      obtained_via: "third-party APK mirror, 2026-08"
+      description: >
+        Cross-check build: the version NCC Group tested for its 2022
+        advisory. Its protocol constants (service and characteristic UUIDs,
+        opcodes, STATUS types) are identical to v3.1.1, so the recovered
+        protocol is not specific to the last app release. Says nothing about
+        lock firmware generations.
+      notes: "md5 864bd6f5021e9167d5276810a1c3beab (sha256 not recorded)."
+    - type: "vendor_manual"
+      artifact: "Kevo 2nd Generation Installation and User Guide (11 pages, PDF 1.5, dated 2017-09-06)"
+      url: "https://s7d5.scene7.com/is/content/BDHHI/Kwikset/Tech-Docs/5064452.pdf"
+      description: >
+        Source of the factory-reset procedure, the four-AA power supply and
+        the light-ring low-battery / jam indications. Hardware evidence for
+        the 2nd generation only; it describes no protocol. Its safeguards
+        section also warns that the inside/outside sensor's accuracy cannot
+        be guaranteed -- consistent with the NCC relay finding.
+    - type: "public_research"
+      url: "https://www.nccgroup.com/research/technical-advisory-kwiksetweiser-ble-proximity-authentication-in-kevo-smart-locks-vulnerable-to-relay-attacks/"
+      description: "NCC Group 2022 advisory: TTO relay attack (CVSS 6.8), no link-layer encryption, inverted BLE roles"
+    - type: "public_research"
+      url: "https://media.defcon.org/"
+      description: "DEF CON 24 'Picking Bluetooth Low Energy Locks' (Rose/Ramsey 2016) — Kevo was one of 4 locks NOT cryptographically broken"
+    - type: "vendor_notice"
+      url: "https://www.kwikset.com/support/answers/what-does-the-kevo-app-shutdown-mean-to-my-kevo-door-lock"
+      description: "Kwikset support: Kevo app and web portal shutdown 2025-11-14 (also ca.weiserlock.com)"
+    - type: "fcc_filing"
+      url: "https://fccid.io/NUL-MK1"
+      description: "Lock (gen-1, model 925-GED1500-MK1): BLE single-mode 2402-2480 MHz, UniKey HHI BLE module 450-00022-001, dual chip antennas for inside/outside discrimination"
+    - type: "fcc_filing"
+      url: "https://fcc.report/FCC-ID/nul924"
+      description: "Kevo Plus gateway ('Router Plugin Unit', model 924-GED1900-RPU): BLE + wired Ethernet, USB power"
+helpful_urls:
+  - title: "gaggle331/home-assistant-kevo"
+    url: "https://github.com/gaggle331/home-assistant-kevo"
+    description: "Home Assistant custom component for Kevo locks via the Kevo Plus gateway cloud API (pykevoplus); CAPTCHA changes broke lock-id discovery, so a manual lock_id is required."
+  - title: "Kwikset Kevo 2nd generation installation and user guide (PDF)"
+    url: "https://s7d5.scene7.com/is/content/BDHHI/Kwikset/Tech-Docs/5064452.pdf"
+    kind: "manual"
+    description: >
+      Vendor-hosted guide for the 2nd-generation lock, including the ten-second Reset button hold used in this spec.
+  - title: "Kwikset Kevo installation and user guide, 1st generation (PDF)"
+    url: "https://s7d5.scene7.com/is/content/BDHHI/Kwikset/Website%20Content/Kevo/KwiksetKevo_InstallationUserGuide.pdf"
+    kind: "manual"
+    description: >
+      First-generation guide, whose reset differs from the 2nd generation.

@@ -1,0 +1,239 @@
+# Hikvision IP Camera / NVR (ISAPI) — Device Specification
+# Copyright 2026 Pigs Can Fly Labs LLC
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sources (all public; clean-room — derived facts only):
+#   - maciej-or/hikvision_next (HA integration); hikvisionapi (PyPI).
+
+device:
+  name: "Hikvision IP Camera / NVR (ISAPI)"
+  manufacturer: "Hangzhou Hikvision"
+  manufacturer_status: "active"
+  testing:
+    status: untested
+    notes: >
+      Not driven against hardware by this project. The ISAPI paths, the RTSP
+      channel URL, ports and auth are from maciej-or/hikvision_next and the
+      hikvisionapi PyPI client.
+  protocol: "wifi"
+  category: "camera"
+  pictogram: "ip-camera"
+  transport: "rtsp"
+  notes: >
+    Hikvision cameras and NVRs expose ISAPI — a REST/XML HTTP API — plus RTSP,
+    controllable locally with no Hik-Connect cloud (relevant given Hikvision's
+    US NDAA restrictions).
+
+    PORTS: HTTP 80 (default), RTSP 554. AUTH: Basic and Digest.
+
+    ISAPI (REST/XML over HTTP, resources under /ISAPI/...):
+      /ISAPI/System/deviceInfo                          device info
+      /ISAPI/Streaming/channels                         channel list
+      /ISAPI/Streaming/channels/102/picture             per-channel still (1xx
+                                                        main, 1x2 sub)
+      /ISAPI/System/Video/inputs/channels/1/motionDetection   motion config
+      /ISAPI/Event/notification/alertStream             long-lived event stream
+
+    RTSP live: rtsp://{ip}:554/Streaming/Channels/101 (channel 1, last digit 1 =
+    main / 2 = sub).
+
+    Discovery: ONVIF (Profile S/T) WS-Discovery (see onvif.yaml), Hikvision's own
+    SADP, or a direct ISAPI probe on port 80.
+
+  openness:
+    status: "documented_api"
+    reverse_engineered: false
+    upstream_docs:
+      - url: "https://github.com/maciej-or/hikvision_next"
+        title: "maciej-or/hikvision_next (HA integration)"
+        covers: "The ISAPI resource paths, the alertStream event channel and the RTSP channel URL."
+    notes: >
+      ISAPI is Hikvision's documented (if partly gated) REST/XML API; the full
+      resource tree is large and only the cited subset is documented here. See
+      onvif.yaml for ONVIF discovery/streaming.
+
+  identification:
+    default_port: 80
+    # No SSDP target: ONVIF devices announce nothing over SSDP (the
+    # `urn:schemas-onvif-org:service:Media` target this used to claim is a
+    # WSDL-namespace-shaped string no device answers an M-SEARCH for).
+    # Discovery is WS-Discovery on UDP 3702, which onvif.yaml declares as
+    # the platform catch-all; what THIS device volunteers on its own is its
+    # vendor's MAC block, which ranks a candidate but never identifies it.
+    mac_prefixes:
+      - prefix: "28:57:BE"
+        confidence: "medium"
+        notes: "Hikvision's own IEEE MA-L block (registries/ieee-oui.tsv: Hangzhou Hikvision Digital Technology Co.,Ltd.). Covers the whole Hikvision catalogue -- cameras, NVRs, DVRs, access control, and the HiLook/HiWatch sub-brands -- so it ranks a device as 'something Hikvision built', never as this spec."
+      - prefix: "44:19:B6"
+        confidence: "medium"
+        notes: "Hikvision's own IEEE MA-L block (registries/ieee-oui.tsv: Hangzhou Hikvision Digital Technology Co.,Ltd.). Covers the whole Hikvision catalogue -- cameras, NVRs, DVRs, access control, and the HiLook/HiWatch sub-brands -- so it ranks a device as 'something Hikvision built', never as this spec."
+      - prefix: "C0:56:E3"
+        confidence: "medium"
+        notes: "Hikvision's own IEEE MA-L block (registries/ieee-oui.tsv: Hangzhou Hikvision Digital Technology Co.,Ltd.). Covers the whole Hikvision catalogue -- cameras, NVRs, DVRs, access control, and the HiLook/HiWatch sub-brands -- so it ranks a device as 'something Hikvision built', never as this spec."
+
+  discovery:
+    methods:
+      - type: "mdns"
+        mdns:
+          service_type: "_http._tcp.local."
+          port: 80
+          identity_mapping:
+            stable_keys:
+              - source: "http:/ISAPI/System/deviceInfo#serialNumber"
+                key: "serial"
+            display:
+              source: "http:/ISAPI/System/deviceInfo#deviceName"
+        notes: >
+          Discover via ONVIF WS-Discovery (onvif.yaml) or SADP, or probe
+          GET /ISAPI/System/deviceInfo. Identity is the device serial.
+    identity:
+      stable_keys: ["serial"]
+      display: "deviceName"
+    static_ip_required: false
+
+  setup:
+    required: true
+    confidence: "low"
+    notes: >
+      The camera is activated with a strong admin password on first use (via SADP
+      or the web UI); local ISAPI over Digest thereafter, no cloud. Provisioning
+      wire steps are not documented here.
+    methods:
+      - type: "device_ui"
+        verified: false
+        description: >
+          Activate the camera (set a strong admin password) via SADP or the web
+          UI, then use ISAPI over HTTP Digest and pull RTSP from port 554.
+        steps:
+          - action: "Activate the camera and set an admin password (SADP or web UI)."
+            actor: "user"
+          - action: "Use ISAPI (Digest) and read RTSP from /Streaming/Channels/101."
+            actor: "client"
+    factory_reset:
+      applicable: true
+      confidence: low
+      effect: >
+        Clears config and the admin password, returning the camera to the
+        unactivated state. Performed by holding the reset button; the hold time is
+        model-specific.
+      procedures:
+        - name: "Reset button hold"
+          verified: false
+          basis: "Hikvision documents a reset-button hold per model; not replayed here."
+          steps:
+            - action: "Hold the camera's reset button until it reboots into the unactivated state."
+              actor: "user"
+              expect: "The camera returns to first-boot (requires re-activation)."
+    rejoin:
+      in_place_supported: true
+      requires_factory_reset: false
+      notes: "Network settings are changed from the camera UI / ISAPI while reachable."
+    credentials:
+      wifi_passphrase_protection: not_applicable
+      stored_on_device:
+        - "Wi-Fi credentials"
+        - "Local admin password"
+      issued_to_client: []
+      notes: >
+        Local control uses the camera's admin credential over Basic/Digest.
+        Activation/onboarding is via SADP/web UI and not documented here.
+  pairing:
+    required: true
+    confidence: "medium"
+    # The gate is the camera's own user list, proved with Basic or Digest
+    # on every ISAPI request and RTSP session. Nothing is issued.
+    security_mode: "app_layer"
+    bonding: "none"
+    pin:
+      source: "user_chosen"
+      notes: >
+        The admin password chosen when the camera is activated (setup method
+        "device_ui"). Since firmware 5.3 (2016) Hikvision cameras ship
+        inactive, with no usable password, and must be activated with a
+        strong one through SADP, the web page or an NVR before ISAPI or RTSP
+        answer. Earlier firmware shipped with the product-wide admin/12345;
+        a camera still on it answers to that, which is a reason to update it.
+    exclusivity:
+      single_connection: false
+      single_bond: false
+      recovery: >
+        The illegal-login lock, on by default on current firmware, blocks the
+        client's IP address for 30 minutes after a run of wrong passwords.
+        The count varies by firmware: a Hikvision bulletin gives five, and
+        older manuals seven for admin and five for other users. Stop on the
+        first 401 rather than retrying, then wait the 30 minutes, connect from
+        another address, or reboot the camera. The lock and its count can be
+        changed in the camera's security settings.
+      notes: >
+        Many clients may be logged in at once. The limit that bites is the
+        number of concurrent streams the camera will serve, not authorisation.
+    unpair:
+      supported: true
+      requires_factory_reset: false
+      clears: "One user account, or every client that knew the old password."
+      notes: >
+        Give each integration its own user (User Management in the web page,
+        or ISAPI's security/users resource) and delete it to revoke that
+        client; changing a shared password cuts off everyone who used it.
+        ONVIF users are a separate list on Hikvision firmware, and ONVIF
+        itself is off by default, so an ONVIF client needs its own account
+        there. A forgotten admin password needs the reset in
+        setup.factory_reset, which returns the camera to the inactive state.
+    enter_pairing_mode:
+      required: false
+    notes: >
+      An admin-login device. ISAPI and RTSP both demand an account on the
+      camera, held on the camera; Hik-Connect is not involved and the login
+      keeps working with the internet blocked. Activation is the only step
+      at the hardware's side and it happens once. Sources: Hikvision's
+      security guides and technical bulletins for activation and the login
+      lock; maciej-or/hikvision_next for Digest auth on ISAPI.
+
+camera:
+  enable_required: false
+  enable_notes: >
+    ISAPI and RTSP are available by default once the camera is activated with an
+    admin password. ONVIF may need enabling on some models.
+  feed_host_source: "device"
+  streams:
+    - name: "Main stream (RTSP)"
+      transport: "rtsp"
+      url_template: "rtsp://{user}:{password}@{address}:554/Streaming/Channels/101"
+      default_port: 554
+      served_by: "device"
+      auth: "user"
+      notes: "Channel 1 main stream (…/101). NVRs number channels 1..N (…/N01)."
+    - name: "Sub stream (RTSP)"
+      transport: "rtsp"
+      url_template: "rtsp://{user}:{password}@{address}:554/Streaming/Channels/102"
+      default_port: 554
+      served_by: "device"
+      auth: "user"
+      notes: "Channel 1 sub stream (…/102)."
+
+http_endpoints:
+  - method: "GET"
+    path: "/ISAPI/System/deviceInfo"
+    name: "Device info"
+    description: "XML device info (model, serial, firmware) — the identity check (Digest)."
+  - method: "GET"
+    path: "/ISAPI/Streaming/channels"
+    name: "Channel list"
+    description: "The streaming channels the device exposes."
+  - method: "GET"
+    path: "/ISAPI/Event/notification/alertStream"
+    name: "Event stream"
+    description: "Long-lived multipart event stream (motion, tamper, line-crossing, etc.)."
+
+helpful_urls:
+  - title: "maciej-or/hikvision_next"
+    url: "https://github.com/maciej-or/hikvision_next"
+    description: "HA integration; ISAPI paths, alertStream, RTSP channel URL."
+  - title: "hikvisionapi (PyPI)"
+    url: "https://pypi.org/project/hikvisionapi/"
+    description: "Python ISAPI client (deviceInfo, streaming channels, motionDetection, alertStream)."
+  - title: "Hikvision network camera user manual (PDF, vendor-hosted)"
+    url: "https://assets.hikvision.com/prd/public/all/doc/m000012235/UD16429B-B_Baseline_User-Manual-of-Network-Camera_V5.6.10_20221223.pdf"
+    kind: "manual"
+    description: >
+      Vendor baseline manual for the network camera range, v5.6.10.
