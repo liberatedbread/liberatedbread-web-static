@@ -11,10 +11,20 @@
     "  banner.url      https only; anything else is rejected client-side.",
     "  banner.enabled  set false (or drop the banner object) to hide the",
     "                  banner in every app within a day of launch cadence.",
+    "  targets[]       optional ads for one kind of device, shown on that",
+    "                  device's screen in place of the global banner. Same",
+    "                  fields as banner, plus 'priority' (higher wins) and",
+    "                  'match', which must name at least one of:",
+    "                    spec_keys   'device.name|device.manufacturer', copied",
+    "                                exactly from the device spec",
+    "                    categories  device.category values, e.g. 'printer'",
+    "                  A bad entry is skipped; the rest still show.",
+    "  enabled         set false at the top level to hide every ad.",
     "Bump 'version' only for breaking schema changes: older apps hide the",
     "banner entirely when they see a version they don't understand.",
-    "Keep this file in sync with AdBanner.fallback in the mobile repo",
-    "(lib/models/ad_banner.dart) when the current promotion changes."
+    "Keep this file in sync with AdBanner.fallback and",
+    "AdBanner.bundledTargets in the mobile repo (lib/models/ad_banner.dart)",
+    "when a promotion changes."
   ],
   "version": 1,
   "banner": {
@@ -23,5 +33,20 @@
     "cta": "Shop",
     "url": "https://liberatedbread.com/shop/",
     "enabled": true
-  }
+  },
+  "targets": [
+    {
+      "id": "uv-ink-2026",
+      "message": "Got a eufyMake E1? Third-party UV inks, refill shells and cleaning supplies.",
+      "cta": "UV supplies",
+      "url": "https://liberatedbread.com/shop/uv-printer-ink/",
+      "priority": 20,
+      "match": {
+        "spec_keys": [
+          "eufyMake E1 / AnkerMake M5 / M5C (cloud-auth, LAN/P2P control)|Anker (eufyMake / AnkerMake)"
+        ]
+      },
+      "enabled": true
+    }
+  ]
 }

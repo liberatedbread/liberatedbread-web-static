@@ -16,6 +16,10 @@
 # "some links may earn us a small commission" line is carried by that page.
 # Items may name a `guide` (a site-relative liberation-guide URL) so the shop
 # always routes people back to the actual point of this site.
+#
+# A section may carry an `id` when a page other than /shop/ renders it too.
+# `uv-printer` is one: uv-printer-ink.md (/shop/uv-printer-ink/) puts the same
+# list under the cautions it needs, and the mobile app's UV banner links there.
 sections:
   - title: "Dead devices, going cheap"
     blurb: >-
@@ -132,3 +136,93 @@ sections:
           - label: "Amazon"
             url: "https://www.amazon.com/s?k=breadboard+jumper+wire+kit"
             affiliate_url: "https://www.amazon.com/s?k=breadboard+jumper+wire+kit&tag=hkmagic-20"
+
+  - id: uv-printer
+    title: "UV printer inks and cleaning supplies"
+    blurb: >-
+      Third-party alternatives to the maker's own supplies, mostly for the
+      eufyMake E1. We haven't tested these. The E1's cartridges are chipped, so
+      a refill may not be accepted, and the warranty excludes damage from
+      third-party consumables. Read [what to know before you
+      buy](/shop/uv-printer-ink/) first.
+    items:
+      - name: "Refillable cartridge shells for the eufyMake E1"
+        why: >-
+          Third-party shells with a fill port. Expect to move your original
+          cartridge's inner body and chip into one, so keep your empties. Some
+          kits include syringes. Buy the ink separately.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=eufymake+e1+refillable+cartridge+shell"
+            affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+refillable+cartridge+shell&tag=hkmagic-20"
+      - name: "Hard UV ink (CMYK, white and varnish)"
+        why: >-
+          Bottled LED-cure ink for rigid things: acrylic, wood, metal, glass,
+          phone cases. For the E1, look for ink that cures at 395 nm and is sold
+          for Epson XP600-class heads.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=hard+uv+ink+eufymake+e1"
+            affiliate_url: "https://www.amazon.com/s?k=hard+uv+ink+eufymake+e1&tag=hkmagic-20"
+      - name: "Soft UV ink (flexible)"
+        why: >-
+          The bendy version, for leather, silicone and film. Pick hard or soft
+          and stick with it: don't mix the two, or two brands, in one cartridge.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=soft+uv+ink+eufymake+e1"
+            affiliate_url: "https://www.amazon.com/s?k=soft+uv+ink+eufymake+e1&tag=hkmagic-20"
+      - name: "UV printhead cleaning solution"
+        why: >-
+          For flushing lines and heads, and for changing ink. Buy one made for
+          UV ink. Cleaner for water-based DTF ink is a different product.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=uv+ink+printhead+cleaning+solution"
+            affiliate_url: "https://www.amazon.com/s?k=uv+ink+printhead+cleaning+solution&tag=hkmagic-20"
+      - name: "UV printhead moisturizing fluid"
+        why: >-
+          Keeps nozzles wet while the printer is parked. The E1's cleaning
+          cartridge holds this in its own tank, separate from the cleaner.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=uv+printhead+moisturizing+fluid"
+            affiliate_url: "https://www.amazon.com/s?k=uv+printhead+moisturizing+fluid&tag=hkmagic-20"
+      - name: "Cleaning cartridge lids for the E1"
+        why: >-
+          Replacement lids with a window, so you can see how full the cleaning
+          cartridge is.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=eufymake+e1+cleaning+cartridge+lid"
+            affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+cleaning+cartridge+lid&tag=hkmagic-20"
+      - name: "Air filters for the E1"
+        why: >-
+          Third-party replacements for the filter that catches ink fumes. Sellers
+          disagree on how long one lasts, so go by the printer's own reminder.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=eufymake+e1+air+filter"
+            affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+air+filter&tag=hkmagic-20"
+      - name: "Luer-lock syringes and blunt needles"
+        why: >-
+          For moving ink and cleaner without wearing it. One seller of E1 shells
+          calls for 14-gauge blunt tips. Use a separate syringe for each colour.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=luer+lock+syringe+14+gauge+blunt+needle"
+            affiliate_url: "https://www.amazon.com/s?k=luer+lock+syringe+14+gauge+blunt+needle&tag=hkmagic-20"
+      - name: "Nitrile gloves"
+        why: >-
+          Not optional. Liquid UV ink can give you a lasting skin allergy.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=nitrile+gloves"
+            affiliate_url: "https://www.amazon.com/s?k=nitrile+gloves&tag=hkmagic-20"
+      - name: "Lint-free wipes and swabs"
+        why: >-
+          For wiping up around the printhead without leaving fluff in it.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=lint+free+wipes+swabs+printhead"
+            affiliate_url: "https://www.amazon.com/s?k=lint+free+wipes+swabs+printhead&tag=hkmagic-20"

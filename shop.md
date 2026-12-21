@@ -15,8 +15,9 @@ reach for.
 
 **Affiliate disclosure:** some links on this page are affiliate links (the
 Amazon ones today), meaning Pigs Can Fly Labs LLC earns a small commission if
-you buy through them — at no extra cost to you. It helps keep the guides free. We only list the kind of
-gear the guides actually use, prices are whatever the store says they are, and
+you buy through them — at no extra cost to you. It helps keep the guides free. We list the kind of
+gear the guides actually use, plus supplies for printers that would rather you
+bought only the maker's, prices are whatever the store says they are, and
 a plain web search will find you the same things.
 
 {% for section in site.data.shop.sections %}
@@ -24,12 +25,7 @@ a plain web search will find you the same things.
 
 {{ section.blurb }}
 
-{% for item in section.items -%}
-- **{{ item.name }}** — {{ item.why | strip }}
-  {%- for link in item.links %} [{{ link.label }}]({% if link.affiliate_url and link.affiliate_url != "" %}{{ link.affiliate_url }}{% else %}{{ link.url }}{% endif %}){% unless forloop.last %} ·{% endunless %}
-  {%- endfor %}
-  {%- if item.guide %} · [Liberation guide]({{ item.guide | relative_url }}){% endif %}
-{% endfor %}
+{% include shop-items.html items=section.items %}
 {% endfor %}
 
 ## The usual caveats
