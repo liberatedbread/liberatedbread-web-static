@@ -7,14 +7,14 @@ permalink: /privacy/
 
 ## Our Policy in One Sentence
 
-**Liberated Bread does not run analytics, advertising trackers, or a telemetry service.** The mobile app does not send us your device data or precise location. The optional requests it can make to third parties are listed below.
+**Liberated Bread does not run analytics, advertising trackers, or a telemetry service.** The mobile app sends us nothing about your devices unless you tap to send a report, and never your precise location. Every connection it can make beyond your own devices is listed below.
 
 ## What We Don't Do
 
 - **No analytics.** No Google Analytics, no Plausible, no server-side analytics. We don't know how many people visit the site, which pages they read, or where they come from.
 - **No cookies.** We don't set any cookies. There's nothing to consent to because there's nothing being tracked.
 - **No third-party scripts.** Every script on this site is our own, served from our domain, and only exists to make the site work (mobile navigation menu, device catalogue filter).
-- **No telemetry.** The mobile app and [Home Assistant integration](/ha-plugins/) do not send us device data, usage statistics, or error reports.
+- **No telemetry.** The [mobile app](/app/) and [Home Assistant integration](/ha-plugins/) never send us device data, usage statistics, or error reports on their own. The app can send a [device report](#device-reports), only when you tap to send it.
 
 ## What the Mobile App Does
 
@@ -27,8 +27,28 @@ The app is not offline-only. It makes these connections beyond your own devices,
 - A connection to **your own Home Assistant server**, only if you configure it.
 - A **one-time sign-in to iRobot's cloud**, only if you choose that route for a robot vacuum instead of entering its local details yourself. Your vendor account credentials go to iRobot so the app can retrieve the robot's local password; the app does not send them to Liberated Bread or retain your vendor account password.
 - A **repeater search you start** on the Radio tab. The app reads your location once in the foreground and works out the US state or states in range on your phone. Only those state codes go to the directories you have enabled: myGMRS anonymously, and RepeaterBook with your own access token if you supplied one. Saving a RepeaterBook token also checks it with RepeaterBook once. Precise coordinates never leave your phone. The last position is stored only on your phone, rounded to about 1 km, until you tap **Forget location**.
+- A **device report you choose to send** to us. See [Device reports](#device-reports).
 
-These third-party services operate under their own privacy policies. The app does not send them your device-control history.
+The third-party services above operate under their own privacy policies. The app does not send them your device-control history.
+
+### Device reports
+
+When a device or radio does something its profile doesn't describe, the app shows a banner offering to report it, so we can fix the profile. **Nothing is sent unless you tap.** **What's sent?** shows you the exact contents first. **Send report** sends it to our server, `svc-reports.liberatedbread.com`, and also opens your mail app with the same report addressed to `svc-reports@liberatedbread.com`. **Email only** skips the server.
+
+A report contains:
+
+- which device profile was matched, and the services it didn't expect
+- the shape of any reply the app couldn't read: the field names of a Wi-Fi reply but not their values, a setting value the profile doesn't list, or up to 32 bytes of a Bluetooth value
+- for Bluetooth, the name the device itself advertises
+- for a handheld radio, its programming profile and what it answered, never its ID, name or stored channels
+- the app version and your platform (Android, iOS and so on)
+- anything you type in the optional details box
+
+It does not contain Bluetooth or IP addresses, hostnames, or any name you gave the device in the app. Our server does not store your IP address. If you send the email, we receive your email address, as with any email.
+
+### Health readings
+
+Blood-pressure readings and pulse-oximeter sessions are saved on your phone so you can see them next time. They are never sent to us and never part of a device report. If your phone's own backups are on, they include these readings. **Clear saved** on the device's screen deletes them from the app.
 
 ## What the Home Assistant Integration Does
 
@@ -48,6 +68,8 @@ If you subscribe to the mailing list via [pcfweb](https://www.pigscanfly.ca/), y
 
 ## Changes
 
+**2026-12-21:** added device reports and saved health readings, which the app has had since its first release and this page had left out.
+
 If this policy ever changes, we'll announce it. The point of Liberated Bread remains local-first control without a required cloud account.
 
-*Last updated: 2026-10-31*
+*Last updated: 2026-12-21*

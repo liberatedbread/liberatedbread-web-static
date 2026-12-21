@@ -168,8 +168,12 @@ Sinkholing a hostname as a second layer:
 
 ```
 /ip dns static
-add name=disc-prod.iot.irobotapi.com address=127.0.0.1 type=A
+add name=download.tplinkcloud.com address=127.0.0.1 type=A
 ```
+
+That one is where TP-Link Kasa devices fetch firmware images. There are
+ready-made lists for more devices under
+[DNS sinkholing](#dns-sinkholing-pi-hole-adguard-home).
 
 ---
 
@@ -245,6 +249,13 @@ hardware.
 
 Add the vendor's hostnames to a blocklist and they resolve to nothing.
 
+You don't have to work the names out yourself. The protocol docs publish
+[per-device blocklists](https://liberatedbread.github.io/liberatedbread-protocol-specs/blocking-vendor-updates/)
+for Pi-hole, AdGuard Home, dnsmasq, Unbound, RouterOS and others, for the
+devices whose hostnames we know. There is one that stops only firmware updates
+and one that cuts the device off. They leave out names that would break the
+device, such as the one an LG TV gets its clock from.
+
 This is a fine second layer and a bad only layer, for the reason in the box
 near the top: it works exactly as long as the device uses the resolver you gave
 it. To make it harder to escape:
@@ -310,14 +321,14 @@ you have.
 | TCP 443 | iRobot / AWS IoT | Block. Cloud control, telemetry, firmware. |
 | UDP 123 (NTP) | Time servers | See below. |
 
-The published hostnames — `disc-prod.iot.irobotapi.com`,
-`unauth2.prod.iot.irobotapi.com`, and the AWS IoT endpoint the robot's cloud
-side uses — are listed in our
-[protocol spec](https://github.com/liberatedbread/liberatedbread-protocol-specs/blob/main/device-specs/devices/irobot-roomba.yaml)
-as `reported`, not confirmed: nobody here has captured a robot's DNS traffic.
-If you're building a sinkhole list rather than a firewall rule, log the robot's
-own lookups for a day and use those. If you're doing it with a firewall rule,
-you don't need the list at all — which is the better reason to prefer one.
+**Don't use a DNS blocklist for this one.** The iRobot hostnames you'll find
+published, `disc-prod.iot.irobotapi.com` and `unauth2.prod.iot.irobotapi.com`
+among them, belong to the account sign-in that apps use to fetch the robot's
+password. Nothing public shows the robot itself calling them, so blocking them
+breaks that route and leaves the robot untouched. The robot's own link goes to
+an AWS IoT endpoint nobody has published. Block the robot by address, which
+needs no hostname at all. The details are in our
+[protocol spec](https://github.com/liberatedbread/liberatedbread-protocol-specs/blob/main/device-specs/devices/irobot-roomba.yaml).
 
 ### What you keep
 

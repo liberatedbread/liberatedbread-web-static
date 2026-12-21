@@ -67,10 +67,11 @@ Then restart Home Assistant.
    | where_exp: "f", "f.path contains '/device-specs/devices/'"
    | size -%}
 
-The integration is driven by the protocol specs vendored from
-`liberatedbread-protocol-specs` as a git subtree — the
-[{{ spec_count }} specs published here]({{ '/device-specs/' | relative_url }}) —
-covering:
+The integration ships its own bundled copy of the protocol specs. It is an
+earlier and smaller set than the
+[{{ spec_count }} specs published here]({{ '/device-specs/' | relative_url }}),
+so a device in that list is not necessarily one the integration knows yet. It
+covers:
 
 - **Smart plugs & switches**: WeMo, Govee
 - **Lighting**: LED strips, bulbs, panels, signs, masks, motorcycle LEDs

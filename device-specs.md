@@ -19,9 +19,9 @@ permalink: /device-specs/
   there for why), which would otherwise leave /device-specs/ a 404 while the
   spec files underneath it stayed live.
 
-  The listing below is generated from the files actually present in the
-  subtree, never from a hand-maintained list, so a subtree pull that adds,
-  renames or removes a spec is reflected here with no edit to this file.
+  The listing is driven by _data/device_specs.json, which
+  script/sync-device-specs.rb generates from the subtree's own index.json. CI
+  fails if that copy is stale or names a file that is not there.
 {%- endcomment -%}
 
 Machine-readable protocol specifications for the devices we document — Bluetooth
@@ -33,12 +33,11 @@ These are published for anyone building against the hardware, and they are
 consumed directly by tooling rather than read as prose. They are **not**
 liberation guides — for those, see [the device catalogue]({{ '/devices/' | relative_url }}).
 
-Use them with caution, and **not at all for anything safety-critical**. A spec
-is reverse-engineered from the outside and, unless it says otherwise, has not
-been run against hardware by us; it can decode a value wrong. Build a glucose
-chart from one if you like — never an insulin dose. Specs for medical and other
-safety-relevant hardware carry a `safety_advisory` that says so where a client
-will show it.
+Use them with caution, and **not at all for anything safety-critical**. Most are
+worked out from the outside and have not been run against hardware by us; a spec
+can decode a value wrong. Build a glucose chart from one if you like, never an
+insulin dose. Specs for medical and other safety-relevant hardware carry a
+`safety_advisory` that says so where a client will show it.
 See [the disclaimer]({{ '/disclaimer/#safety-and-device-control' | relative_url }}).
 
 ## Schema and index
@@ -51,17 +50,30 @@ See [the disclaimer]({{ '/disclaimer/#safety-and-device-control' | relative_url 
 
 ## Device specifications
 
-{% assign specs = site.static_files
-   | where_exp: "f", "f.path contains '/device-specs/devices/'"
-   | sort: "name" -%}
+{% assign specs = site.data.device_specs -%}
+{% assign verified = specs | where: "verified", true -%}
+{% assign groups = specs | group_by: "category" | sort: "name" -%}
 
-{{ specs | size }} device specifications:
+{{ specs | size }} device specifications. **{{ verified | size }}** are marked
+*checked on hardware*: we have run at least one documented flow on a real
+device, which is not the same as having tested all of it. Treat the rest as
+unverified. *Vendor gone* means the maker has shut down, abandoned the product
+or stopped supporting it.
 
+<p>
+{%- for group in groups -%}
+<a href="#specs-{{ group.name | slugify }}">{{ group.name | replace: "_", " " | capitalize | replace: "Tv", "TV" }}</a>&nbsp;({{ group.size }}){% unless forloop.last %} · {% endunless %}
+{%- endfor -%}
+</p>
+
+{% for group in groups %}
+<h3 id="specs-{{ group.name | slugify }}">{{ group.name | replace: "_", " " | capitalize | replace: "Tv", "TV" }}</h3>
 <ul>
-{%- for spec in specs %}
-  <li><a href="{{ spec.path | relative_url }}"><code>{{ spec.basename }}</code></a></li>
+{%- for spec in group.items %}
+  <li><a href="{{ spec.path | relative_url }}">{{ spec.name | escape }}</a> <small>{{ spec.protocol | replace: "bluetooth_classic", "Bluetooth Classic" | replace: "ble", "Bluetooth LE" | replace: "wifi", "Wi-Fi" | replace: "lan", "LAN" | replace: "uart", "UART" | replace: "obd2", "OBD-II" | replace: "can", "CAN" | replace: "zigbee", "Zigbee" | replace: "zwave", "Z-Wave" }}{% if spec.verified %} · checked on hardware{% endif %}{% unless spec.vendor == "active" %} · vendor gone{% endunless %}</small></li>
 {%- endfor %}
 </ul>
+{% endfor %}
 
 ## Where these come from
 
@@ -72,11 +84,16 @@ and vendored into this site so they are served from a stable URL under
 propose a new device — a change made here would be overwritten by the next
 sync.
 
-Alongside the specs, the subtree carries the cleanroom research notes the
-protocol work was derived from. Those are served in raw Markdown at
-`/device-specs/research-notes/<device>.md`; the rendered, cross-linked versions
-live upstream, where their links resolve.
+The prose version of each protocol, with setup and reset steps, is in the
+[protocol documentation](https://liberatedbread.github.io/liberatedbread-protocol-specs/devices/).
+Two guides there cover the whole catalogue:
+[keeping devices alive](https://liberatedbread.github.io/liberatedbread-protocol-specs/keeping-devices-alive/)
+lists the realistic local path for each device family, and
+[blocking vendor updates](https://liberatedbread.github.io/liberatedbread-protocol-specs/blocking-vendor-updates/)
+has ready-made DNS blocklists to go with our [firewall guide]({{ '/firewall/' | relative_url }}).
 
-Every spec is produced under the project's cleanroom rules: from observation of
-traffic to and from hardware the author owns, and from published documentation —
-never from vendor firmware or decompiled application code.
+The specs are written under the project's
+[clean-room rules](https://github.com/liberatedbread/liberatedbread-protocol-specs/blob/main/docs/CLEANROOM_RULES.md).
+The facts come from published documentation, other open-source projects,
+captures of real traffic, and analysis of vendor apps. We publish the protocol
+facts and never the vendor's code, artwork or internal names.

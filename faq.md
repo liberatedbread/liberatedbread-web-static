@@ -19,6 +19,10 @@ Yes. These guides are for hardware **you own**. The techniques documented here (
 
 Reading your glucose meter's history to see which breakfast spikes you? Go for it — dealer's choice, with the usual caution that a number may be off. Using that same number to decide an insulin dose? Absolutely not: use the meter's own display and whatever your care team told you. The same goes for blood-pressure cuffs and oximeters (a personal log, not a clinical reading), gas alarms (the buzzer is the safety device, not a notification), motorised doors and gates, and anything on wheels. See [the disclaimer](/disclaimer/#safety-and-device-control).
 
+## Is there an app?
+
+Yes. The free, open-source [Liberated Bread app](/app/) is [on Google Play]({{ site.app.play_url }}) for Android 7.0 and newer. The iPhone version isn't in the App Store yet.
+
 ## Do I need to be technical?
 
 Our guides range from difficulty level 1 (🍞 — basic router config and copy-paste YAML) to level 3 (🍞🍞🍞 — command-line tools, custom firmware, hardware mods). Start with a level-1 guide like the WeMo switch liberation and work up.
@@ -29,7 +33,7 @@ Our guides range from difficulty level 1 (🍞 — basic router config and copy-
    | where_exp: "f", "f.path contains '/device-specs/devices/'"
    | size -%}
 
-See the [device catalogue](/devices/) for currently-documented devices. The [Home Assistant integration](/ha-plugins/) is driven by our **[{{ spec_count }} protocol specs]({{ '/device-specs/' | relative_url }})** covering sensors, switches, lights, climate devices, e-bikes, printers, and more.
+See the [device catalogue](/devices/) for currently-documented devices. We also publish **[{{ spec_count }} protocol specs]({{ '/device-specs/' | relative_url }})** covering sensors, lights, climate devices, locks, vehicles, printers, and more. The [app](/app/) and the [Home Assistant integration](/ha-plugins/) are built on them. A spec means the protocol is written down, not that every device in it can be controlled yet.
 
 ## My device isn't listed. Can you add it?
 
@@ -61,13 +65,13 @@ Absolutely. We need:
 - **Device testing** — run a guide on your physical device and report back
 - **New guides** — see the [contribution guide](/contribute/)
 - **Protocol specs** — help reverse-engineer device protocols
-- **Code** — improve the [Home Assistant integration](https://github.com/liberatedbread/ha-plugins)
+- **Code** — improve the [mobile app](https://github.com/liberatedbread/liberatedbread-mobile) or the [Home Assistant integration](https://github.com/liberatedbread/ha-plugins)
 
 Join the `#liberated-bread` channel on the [Pigs Can Fly Labs Discord](https://www.pigscanfly.ca/discord).
 
 ## Is Liberated Bread free?
 
-Yes. All guides, protocol specs, and the Home Assistant integration are free and open source (MIT licensed). Liberated Bread is a project of Pigs Can Fly Labs LLC — a small business, not a non-profit. We publish free content because we believe you should own your devices.
+Yes. The guides are free to read and share, and the app, the protocol specs and the Home Assistant integration are open source under the Apache 2.0 licence. Liberated Bread is a project of Pigs Can Fly Labs LLC — a small business, not a non-profit. We publish free content because we believe you should own your devices.
 
 ## What's with the name?
 

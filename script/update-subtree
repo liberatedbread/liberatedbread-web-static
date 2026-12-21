@@ -398,7 +398,11 @@ echo
 
 if [ "$VERIFY" -eq 0 ]; then
   cat <<'EOF'
-Now verify the site still builds and links cleanly — an upstream change is
+Now regenerate the /device-specs/ listing and commit it:
+
+  ruby script/sync-device-specs.rb
+
+Then verify the site still builds and links cleanly — an upstream change is
 exactly what would reintroduce the broken-link failure _config.yml guards
 against:
 
