@@ -141,10 +141,10 @@ sections:
     title: "UV printer inks and cleaning supplies"
     blurb: >-
       Third-party alternatives to the maker's own supplies, for desktop UV
-      printers like the eufyMake E1 and xTool O1 Omni. We haven't tested these.
-      Neither maker supports other people's ink, a refill may not be accepted,
-      and it can cost you warranty cover. Read [what to know before you
-      buy](/shop/uv-printer-ink/) first.
+      printers like the eufyMake E1 and xTool O1 Omni. Neither maker supports
+      other people's ink, but both printers can be modified to take it. Read
+      [how, and what it risks](/shop/uv-printer-ink/) first. We haven't tested
+      these products.
     items:
       - name: "Hard UV ink (CMYK, white and varnish)"
         why: >-
