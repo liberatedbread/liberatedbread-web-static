@@ -17,9 +17,11 @@
 # Items may name a `guide` (a site-relative liberation-guide URL) so the shop
 # always routes people back to the actual point of this site.
 #
-# A section may carry an `id` when a page other than /shop/ renders it too.
-# `uv-printer` is one: uv-printer-ink.md (/shop/uv-printer-ink/) puts the same
-# list under the cautions it needs, and the mobile app's UV banner links there.
+# A section may carry an `id` when a page other than /shop/ renders it too, with
+# the cautions its products need. The mobile app's ads link to those pages:
+#   uv-printer     uv-printer-ink.md          /shop/uv-printer-ink/
+#   label-printer  label-printer-supplies.md  /shop/label-printer-supplies/
+#   air-filter     air-filters.md             /shop/air-filters/
 sections:
   - title: "Dead devices, going cheap"
     blurb: >-
@@ -226,3 +228,135 @@ sections:
           - label: "Amazon"
             url: "https://www.amazon.com/s?k=eufymake+e1+air+filter"
             affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+air+filter&tag=hkmagic-20"
+
+  - id: label-printer
+    title: "Label printer rolls and refills"
+    blurb: >-
+      Labels and paper for Brother QL, NIIMBOT, Fichero and cat thermal
+      printers. Some of these check whose roll you put in, so see [which
+      rolls fit](/shop/label-printer-supplies/) first. We haven't tested
+      these products.
+    items:
+      - name: "Brother-compatible 4 × 6 in shipping labels (DK-1241)"
+        why: >-
+          Third-party rolls for the QL-1110NWB. Check that the pack includes
+          at least one frame, and that it lists your printer.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=dk-1241+compatible+labels+ql-1110nwb+with+frame"
+            affiliate_url: "https://www.amazon.com/s?k=dk-1241+compatible+labels+ql-1110nwb+with+frame&tag=hkmagic-20"
+      - name: "Brother-compatible 62 mm continuous roll (DK-2205)"
+        why: >-
+          One long strip the printer cuts to any length, so a single roll does
+          most jobs. Fits most QL printers.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=dk-2205+compatible+labels+with+reusable+cartridge"
+            affiliate_url: "https://www.amazon.com/s?k=dk-2205+compatible+labels+with+reusable+cartridge&tag=hkmagic-20"
+      - name: "Reusable DK frames"
+        why: >-
+          Spares, for when a pack of rolls comes without one. Get the frame
+          for the exact DK number you use.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=brother+dk+reusable+cartridge+frame"
+            affiliate_url: "https://www.amazon.com/s?k=brother+dk+reusable+cartridge+frame&tag=hkmagic-20"
+      - name: "NIIMBOT rolls for the D110, D11 and D101"
+        why: >-
+          NIIMBOT's own D-series labels, with the chip the printer looks for.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=niimbot+d110+labels"
+            affiliate_url: "https://www.amazon.com/s?k=niimbot+d110+labels&tag=hkmagic-20"
+      - name: "NIIMBOT rolls for the B21"
+        why: >-
+          NIIMBOT's own wider labels, 20 to 50 mm. The B1 and B3S take them
+          too. The B21 Pro doesn't.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=niimbot+b21+labels"
+            affiliate_url: "https://www.amazon.com/s?k=niimbot+b21+labels&tag=hkmagic-20"
+      - name: "14 × 30 mm labels for the Fichero D11s / AiYin D11"
+        why: >-
+          Look for a listing that names your printer. Many results for D11 are
+          for NIIMBOT's printer, which is a different one.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=fichero+d11s+label+printer+labels+14x30mm"
+            affiliate_url: "https://www.amazon.com/s?k=fichero+d11s+label+printer+labels+14x30mm&tag=hkmagic-20"
+          - label: "Silvergear (EU)"
+            url: "https://silvergear.eu/en/home-and-household/refills-fichero-label-printer-14-x-30mm-colour-mix-6-label-rolls/"
+      - name: "57 × 30 mm thermal paper for cat printers"
+        why: >-
+          Plain paper rolls for GB01, MX10 and similar mini printers. Check
+          the 30 mm as well as the 57.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=57x30mm+thermal+paper+mini+printer"
+            affiliate_url: "https://www.amazon.com/s?k=57x30mm+thermal+paper+mini+printer&tag=hkmagic-20"
+      - name: "57 × 30 mm sticker rolls"
+        why: >-
+          The same size with a sticky back, which turns a cat printer into a
+          label printer.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=57x30mm+thermal+sticker+paper+mini+printer"
+            affiliate_url: "https://www.amazon.com/s?k=57x30mm+thermal+sticker+paper+mini+printer&tag=hkmagic-20"
+      - name: "Thermal printhead cleaning pens"
+        why: >-
+          For glue and dust on the printhead, which show up as blank stripes.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=thermal+printhead+cleaning+pen"
+            affiliate_url: "https://www.amazon.com/s?k=thermal+printhead+cleaning+pen&tag=hkmagic-20"
+
+  - id: air-filter
+    title: "Rabbit Air replacement filters"
+    blurb: >-
+      Genuine filter kits for Rabbit Air purifiers, and compatible sets that
+      cost less. Each model takes its own kit, so [check which one you
+      need](/shop/air-filters/) first. We haven't tested these products.
+    items:
+      - name: "Genuine MinusA2 kit (SPA-700A, SPA-780A, SPA-780N)"
+        why: >-
+          Rabbit Air's own four-filter kit. On Amazon, check that the brand is
+          Rabbit Air.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=rabbit+air+genuine+minusa2+filter+replacement+kit"
+            affiliate_url: "https://www.amazon.com/s?k=rabbit+air+genuine+minusa2+filter+replacement+kit&tag=hkmagic-20"
+          - label: "Rabbit Air"
+            url: "https://www.rabbitair.com/products/minusa2-filter-replacement-kit"
+      - name: "Genuine A3 kit (SPA-1000N)"
+        why: >-
+          Rabbit Air's own four-filter kit, with the tag that resets the A3's
+          filter reminder.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=rabbit+air+genuine+a3+spa-1000n+filter+replacement+kit"
+            affiliate_url: "https://www.amazon.com/s?k=rabbit+air+genuine+a3+spa-1000n+filter+replacement+kit&tag=hkmagic-20"
+          - label: "Rabbit Air"
+            url: "https://www.rabbitair.com/products/a3-filter-replacement-kit"
+      - name: "Genuine BioGS 2.0 kit (SPA-550A, SPA-625A)"
+        why: >-
+          Rabbit Air's own HEPA and carbon filters.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=rabbit+air+genuine+biogs+2.0+filter+kit+spa-550a+spa-625a"
+            affiliate_url: "https://www.amazon.com/s?k=rabbit+air+genuine+biogs+2.0+filter+kit+spa-550a+spa-625a&tag=hkmagic-20"
+          - label: "Rabbit Air"
+            url: "https://www.rabbitair.com/products/biogs2-filter-kit"
+      - name: "Compatible MinusA2 sets"
+        why: >-
+          Third-party filters. Make sure all four are in the box.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=compatible+rabbit+air+minusa2+filter+spa-700a+spa-780a"
+            affiliate_url: "https://www.amazon.com/s?k=compatible+rabbit+air+minusa2+filter+spa-700a+spa-780a&tag=hkmagic-20"
+      - name: "Compatible BioGS 2.0 sets"
+        why: >-
+          Third-party HEPA and carbon filters, often sold in packs of two.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=compatible+rabbit+air+biogs+2.0+filter+spa-550a+spa-625a"
+            affiliate_url: "https://www.amazon.com/s?k=compatible+rabbit+air+biogs+2.0+filter+spa-550a+spa-625a&tag=hkmagic-20"
