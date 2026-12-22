@@ -18,18 +18,19 @@ permalink: /privacy/
 
 ## What the Mobile App Does
 
-The Liberated Bread mobile app needs no Liberated Bread account and has no analytics or advertising SDK. Device control happens directly over Bluetooth or your local network, not through a Liberated Bread server. Device settings and credentials stay on your phone, using the platform's secure storage where available.
+The Liberated Bread mobile app needs no Liberated Bread account and has no analytics or advertising SDK. When we can, we route commands locally, over Bluetooth or your local network. We prioritize compatibility, though, so in some cases the app may use a device maker's cloud. The eufyMake E1 printer works that way for now, while we work on direct (P2P) support. Commands never go through a Liberated Bread server. Device settings and credentials stay on your phone, using the platform's secure storage where available.
 
 The app is not offline-only. It makes these connections beyond your own devices, each optional or anonymous:
 
 - An **anonymous request to liberatedbread.com** for the promotional banner configuration. Like this website, that file is served by GitHub Pages (see [Hosting](#hosting)). The banner links to our shop page, which carries affiliate links; it is not an advertising or tracking SDK.
 - A **device-profile pack download**, only if you install one, from GitHub or a URL you enter.
 - A connection to **your own Home Assistant server**, only if you configure it.
-- A **one-time sign-in to iRobot's cloud**, only if you choose that route for a robot vacuum instead of entering its local details yourself. Your vendor account credentials go to iRobot so the app can retrieve the robot's local password; the app does not send them to Liberated Bread or retain your vendor account password.
+- A **one-time sign-in to a device maker's cloud**, only if you choose that route. Some devices only accept a password or key that their maker holds. The app can sign in to iRobot, Casambi or eufyMake to fetch it, along with details such as device names, and saves them on your phone. Your sign-in details go to that company, never to Liberated Bread, and the app does not keep your password.
+- A **connection to eufyMake's cloud while a eufyMake E1 printer is open in the app**, only if you have signed in. For now the app can only control this printer through eufyMake, so your account ID and email, the printer's status and the commands you send pass through their service.
 - A **repeater search you start** on the Radio tab. The app reads your location once in the foreground and works out the US state or states in range on your phone. Only those state codes go to the directories you have enabled: myGMRS anonymously, and RepeaterBook with your own access token if you supplied one. Saving a RepeaterBook token also checks it with RepeaterBook once. Precise coordinates never leave your phone. The last position is stored only on your phone, rounded to about 1 km, until you tap **Forget location**.
 - A **device report you choose to send** to us. See [Device reports](#device-reports).
 
-The third-party services above operate under their own privacy policies. The app does not send them your device-control history.
+These third-party services have their own privacy policies, which apply when you use them. Apart from the eufyMake connection above, the app does not send them what you do with your devices.
 
 ### Device reports
 
@@ -68,8 +69,10 @@ If you subscribe to the mailing list via [pcfweb](https://www.pigscanfly.ca/), y
 
 ## Changes
 
+**2026-12-22:** added the Casambi and eufyMake sign-ins, and the connection a eufyMake E1 printer needs, and said when the app may use a device maker's cloud. The eufyMake connections come with app version 0.0.4, and Casambi with the one after it.
+
 **2026-12-21:** added device reports and saved health readings, which the app has had since its first release and this page had left out.
 
 If this policy ever changes, we'll announce it. The point of Liberated Bread remains local-first control without a required cloud account.
 
-*Last updated: 2026-12-21*
+*Last updated: 2026-12-22*
