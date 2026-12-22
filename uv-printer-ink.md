@@ -29,8 +29,10 @@ to you.
   [person who took them apart](https://charliex2.wordpress.com/2026/03/29/eufy-e1-ink-refilling/)
   warned that the printer may ignore the new ink. We haven't found a confirmed
   way around that.
-- **Cartridges carry an expiry date** as well as an ink level, so an old chip
-  may be no use even in a full cartridge.
+- **The printer keeps its own tally.** The ink level it shows is a software
+  estimate, so a refilled cartridge may still read as empty. It also tracks an
+  expiry date for each cartridge. The printer has a setting to use expired ink,
+  but old UV ink can clog the printhead.
 - **It can cost you the warranty.** eufyMake's
   [warranty policy](https://www.swingdesign.com/pages/eufymake-warranty-policy)
   excludes damage from unauthorized third-party parts and consumables. The
