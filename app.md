@@ -1,14 +1,19 @@
 ---
 layout: default
 title: The App
-description: Liberated Bread is a free, open-source app that finds and controls smart devices directly over Bluetooth and local Wi-Fi, with no account and no cloud. On Google Play for Android 7.0 and newer.
+description: Liberated Bread is a free, open-source app that finds and controls smart devices, locally over Bluetooth and Wi-Fi when it can, with no Liberated Bread account. On Google Play for Android 7.0 and newer.
 heading: The Liberated Bread App
 permalink: /app/
 ---
 
 A free, open-source app that finds the smart devices around you and controls
-them directly, over Bluetooth and your own Wi-Fi. There's no account, and your
-commands don't go through anyone's server.
+them. There's no Liberated Bread account, and your commands never go through a
+server of ours.
+
+When we can, we route commands locally, over Bluetooth and your own Wi-Fi. We
+prioritize compatibility, though, so in some cases the app may use a device
+maker's cloud. The eufyMake E1 printer, which arrives in the next release, will
+start out that way while we work on direct (P2P) support.
 
 **[Get it on Google Play]({{ site.app.play_url }})** (Android 7.0 or newer)
 

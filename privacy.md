@@ -18,7 +18,7 @@ permalink: /privacy/
 
 ## What the Mobile App Does
 
-The Liberated Bread mobile app needs no Liberated Bread account and has no analytics or advertising SDK. Device control happens directly over Bluetooth or your local network, with one exception, listed below, and never through a Liberated Bread server. Device settings and credentials stay on your phone, using the platform's secure storage where available.
+The Liberated Bread mobile app needs no Liberated Bread account and has no analytics or advertising SDK. When we can, we route commands locally, over Bluetooth or your local network. We prioritize compatibility, though, so in some cases the app may use a device maker's cloud. The eufyMake E1 printer works that way for now, while we work on direct (P2P) support. Commands never go through a Liberated Bread server. Device settings and credentials stay on your phone, using the platform's secure storage where available.
 
 The app is not offline-only. It makes these connections beyond your own devices, each optional or anonymous:
 
@@ -69,7 +69,7 @@ If you subscribe to the mailing list via [pcfweb](https://www.pigscanfly.ca/), y
 
 ## Changes
 
-**2026-12-22:** added the Casambi and eufyMake sign-ins, and the connection a eufyMake E1 printer needs. They come with the app release after 0.0.3.
+**2026-12-22:** added the Casambi and eufyMake sign-ins, and the connection a eufyMake E1 printer needs, and said when the app may use a device maker's cloud. These connections come with the app release after 0.0.3.
 
 **2026-12-21:** added device reports and saved health readings, which the app has had since its first release and this page had left out.
 
