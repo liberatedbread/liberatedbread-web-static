@@ -13,8 +13,9 @@ small cartridges, mostly 100 to 125 ml. UV ink also comes in bottles, for far
 less per millilitre. This page collects third-party alternatives for the ink,
 the cleaning supplies and the parts that wear out.
 
-**We haven't tested any of these, and refilling these printers is still an
-experiment.** Read the next section before you spend money.
+Neither maker supports third-party ink, but **both printers can be modified to
+take it**. How to do that is below. We haven't tested the products in the list
+ourselves.
 
 **Affiliate disclosure:** the Amazon links below are affiliate links. If you buy
 through them, Pigs Can Fly Labs LLC may earn a small commission at no extra cost
@@ -22,10 +23,11 @@ to you.
 
 ## Before you buy anything
 
-- **The makers don't support it.** eufyMake says third-party ink can't be used
-  in the E1. xTool
+- **You'll be modifying the cartridges.** eufyMake says third-party ink can't be
+  used in the E1, and xTool
   [says the same](https://www.xtool.com/blogs/xtool-academy/xtool-o1-ink-and-maintenance)
-  about the O1.
+  about the O1. People do it on both by refilling the original cartridges, so
+  keep your empties.
 - **It can cost you the warranty.** eufyMake's
   [warranty policy](https://www.swingdesign.com/pages/eufymake-warranty-policy)
   excludes damage from unauthorized third-party parts and consumables. xTool
@@ -36,44 +38,55 @@ to you.
   below. Ink made for a different head can clog it, and ink made for a different
   lamp may not cure.
 - **Colours will shift.** The maker's colour profiles are tuned to its own ink.
+- **An update could undo it.** Before you update the printer or its app, check
+  that other people's refills still work on the new version.
 
 Start with the smallest bottle you can get. Don't buy a set of six until one
 cartridge has worked.
 
 ### eufyMake E1
 
-- **The printer may refuse a refill.** Cartridges are chipped. People have
-  worked out how to
-  [get ink into them](https://hackaday.com/2026/03/31/refill-uv-printer-ink-cartridges-like-its-the-late-90s/),
-  but the
-  [person who took them apart](https://charliex2.wordpress.com/2026/03/29/eufy-e1-ink-refilling/)
-  warned that the printer may ignore the new ink. We haven't found a confirmed
-  way around that.
-- **The printer keeps its own tally.** The ink level it shows is a software
-  estimate, so a refilled cartridge may still read as empty. It also tracks an
-  expiry date for each cartridge. The printer has a setting to use expired ink,
-  but old UV ink can clog the printhead.
+- **Refill it through a new hole.** iMakeStuff
+  [drills the cartridge](https://www.hackster.io/news/how-to-use-third-party-ink-in-a-eufymake-e1-uv-printer-c55addf8bf38),
+  fits a threaded insert with a plug, and injects the ink with a syringe.
+- **Or through the valve.** You can also
+  [get ink in without drilling](https://hackaday.com/2026/03/31/refill-uv-printer-ink-cartridges-like-its-the-late-90s/),
+  by holding the spring-loaded valve open. The
+  [teardown behind that](https://charliex2.wordpress.com/2026/03/29/eufy-e1-ink-refilling/)
+  has the details.
+- **Pull the trapped air out afterwards**, with a fine needle and a syringe.
+  [This refill mod](https://makerworld.com/en/models/2722353-eufymake-e1-ink-cartridge-mod-refilling)
+  covers it. Skip it and the nozzles can drip.
+- **It will say it's empty, and print anyway.** The level it shows is a software
+  estimate that a refill doesn't change. Keep track of what's really in there.
+- **It tracks an expiry date for each cartridge.** The printer has a setting to
+  use expired ink, but old UV ink can clog the printhead.
 - **Printhead and lamp:** the lamp peaks at 395 nm. eufyMake doesn't say which
   printhead it uses.
   [One write-up](https://wiki.nadinmacht.de/en/uv-printing/printers/eufymake-e1/),
   citing a teardown, says it's probably a version of the Epson XP600.
 - **There's no drop-in third-party cleaning cartridge** that we could find. The
   original holds 255 ml of cleaning fluid and 125 ml of moisturizing fluid in
-  separate tanks, and collects waste ink. If you refill one, never swap or mix
-  the two fluids.
+  separate tanks, and collects waste ink. It can be refilled and emptied by
+  syringe too. Never swap or mix the two fluids.
 
 ### xTool O1 Omni
 
-- **We haven't found anyone who has refilled one.** It uses closed cartridges,
-  so treat bottled ink for it as a project, not a purchase.
+- **Refill the original cartridge.** OMNI Refill has a
+  [guide and video](https://omnirefill.com/how-to/): fill it through its port,
+  weigh it as you go, reseal it and check for leaks.
+- **Then reset the ink level**, so the printer knows there's ink in it.
+  [OMNI Refill](https://omnirefill.com/) does that from Windows or macOS, and
+  [TechRepairs4U's resetter](https://github.com/TechRepairs4U/xtool-o1-omni-ink-resetter)
+  from Windows. Both are unofficial, and we haven't checked either.
 - **Expired ink doesn't lock the printer.** A reseller's
   [FAQ](https://www.swingdesign.com/pages/xtool-o1-omni-uv-printer-frequently-asked-questions)
   says the software reminds you when ink passes its 12-month shelf life, and
   the printer carries on.
 - **Printhead and lamp:** every edition uses the Epson F1080, also sold as the
   XP600. We couldn't find the lamp's wavelength, so ask xTool before you buy ink.
-- **The fabric edition also takes a different ink.** UV ink is for its UV head
-  only.
+- **Don't swap ink types.** Fabric ink and UV ink aren't interchangeable, and
+  neither are rigid and flexible UV ink.
 
 ### Another UV printer
 
@@ -96,6 +109,6 @@ ink against your printer's lamp wavelength and printhead.
 - **Keep bottles out of sunlight.** Daylight has enough UV to set the ink.
 
 If you've refilled one of these and it printed,
-[tell us how]({{ '/contribute/' | relative_url }}). A confirmed method would be
-worth a proper guide. The [disclaimer]({{ '/disclaimer/' | relative_url }})
+[tell us how]({{ '/contribute/' | relative_url }}). We'd like to write a proper
+guide. The [disclaimer]({{ '/disclaimer/' | relative_url }})
 applies here too.
