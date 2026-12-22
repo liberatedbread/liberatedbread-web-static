@@ -11,7 +11,11 @@ Liberated Bread publishes step-by-step guides for liberating abandoned IoT devic
 
 ## Is this legal?
 
-Yes. These guides are for hardware **you own**. The techniques documented here (local network control, BLE direct communication, open firmware) are standard reverse-engineering and interoperability practices. We do not distribute proprietary code, encryption keys, or copyrighted firmware.
+**It depends, and we can't answer that for you.** We're not lawyers, and nothing here is legal advice. The laws involved are complex: copyright, rules against bypassing digital locks, terms of service, and radio and safety regulations can all apply. They vary by country, and sometimes by state or province, and they change. Something that's fine for one device in one place may not be for another device, or somewhere else.
+
+**Always check your local laws and regulations with a lawyer before you start.** That matters most for anything that involves [jailbreaking, rooting](#does-this-require-jailbreaking-or-rooting) or replacing firmware.
+
+What we can tell you is how we work. These guides are for hardware **you own**, and most of them talk to it over your own network or Bluetooth. We do not distribute proprietary code or copyrighted firmware. None of that guarantees a given guide is legal where you live. See [the disclaimer](/disclaimer/) for the rest.
 
 ## Can I use this for anything medical or safety-critical?
 
@@ -45,7 +49,9 @@ Another thing you can do is grab a Bluetooth (BTLE) capture of the companion app
 
 ## Does this require jailbreaking or rooting?
 
-**No.** Liberated Bread works entirely through standard protocols — connecting to devices over your local WiFi network or Bluetooth. No device modifications, no custom firmware, no rooting required. For WiFi devices, the only "modification" is a firewall rule on your router to block cloud access — see [Keep It Off the Internet](/firewall/) for how to write that rule on UniFi, MikroTik, OPNsense, OpenWrt and the rest.
+**Mostly no, but some devices do.** For most devices, we connect over your local WiFi network or Bluetooth and leave the device's own software alone: no custom firmware, no rooting. For WiFi devices, the only change is usually a firewall rule on your router to block cloud access — see [Keep It Off the Internet](/firewall/) for how to write that rule on UniFi, MikroTik, OPNsense, OpenWrt and the rest.
+
+Some devices are locked down enough that there's no other way in. Rescuing an old Echo Dot is a good example: you have to jailbreak it before it will run anything other than Amazon's software. Jailbreaking can brick a device or void its warranty, and it raises more legal questions than talking to a device over your own network, so read [Is this legal?](#is-this-legal) first.
 
 ## Why block a device from the internet at all?
 
