@@ -82,6 +82,15 @@
 # make that permanent — but an upstream change is exactly the event that would
 # test it. Run the checks. `--verify` runs them for you.
 #
+#
+# IT ALSO REGENERATES THE DEVICE LIST
+# -----------------------------------
+# /devices/ and /device-specs/ list the catalogue from _data/device_specs.json,
+# which script/sync-device-specs.rb builds from the specs' YAML. The script runs
+# that after the merge and commits the result on its own, so one command is all
+# it takes for a new upstream device to be listed. It is a second commit because
+# the merge commit is checked against upstream's tree and nothing else.
+#
 # See README.md, "Updating the vendored device specs".
 
 set -euo pipefail
@@ -393,16 +402,27 @@ git --no-pager log -1 --format='  %h %s'
 echo
 
 # ---------------------------------------------------------------------------
+# Regenerate the device list
+# ---------------------------------------------------------------------------
+
+LISTING="_data/device_specs.json"
+
+ruby script/sync-device-specs.rb || die "the merge is committed, but the device list could not be regenerated.
+       Fix the cause above, then run and commit: ruby script/sync-device-specs.rb"
+
+if ! git diff --quiet -- "$LISTING"; then
+  git commit --quiet -m "Regenerate the device list from the updated specs" -- "$LISTING"
+  git --no-pager log -1 --format='  %h %s'
+fi
+echo
+
+# ---------------------------------------------------------------------------
 # Verify
 # ---------------------------------------------------------------------------
 
 if [ "$VERIFY" -eq 0 ]; then
   cat <<'EOF'
-Now regenerate the /device-specs/ listing and commit it:
-
-  ruby script/sync-device-specs.rb
-
-Then verify the site still builds and links cleanly — an upstream change is
+Now verify the site still builds and links cleanly — an upstream change is
 exactly what would reintroduce the broken-link failure _config.yml guards
 against:
 

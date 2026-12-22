@@ -409,14 +409,15 @@ Add `liberatedbread.com` to pcfweb's `MAILING_LIST_ALLOWED_NEXT_HOSTS` setting s
 | CSS | Tailwind CLI build (committed) | Production: purged & minified. Dev: CDN for rapid iteration. |
 | JS | Vanilla JavaScript | Only toggles, filters, form enhancement. Every path works without JS. |
 | Templating | Jekyll Liquid + includes | Shared header/footer/safety-block via `_includes/` |
-| Device data | `_data/devices.yml` | Drives device grid and /devices/ index |
+| Device data | `_data/devices.yml` | Drives the guide cards on / and /devices/ |
+| Device list | `_data/device_specs.json` | Generated from the YAML in `device-specs/`; drives the full list on /devices/ and /device-specs/ |
 
 ### 9.2 Site Map
 
 ```
 liberatedbread.com/
 ├── /                          ← Coming soon teaser + subscribe form (Phase 0)
-├── /devices/                  ← Device index (from _data/devices.yml)
+├── /devices/                  ← Guides (_data/devices.yml) + every documented device and its support stage (_data/device_specs.json)
 │   ├── /devices/wemo-switch/  ← Markdown device page (Jekyll collection)
 │   ├── /devices/eufy-mount/   ← Markdown device page
 │   └── ...                    ← One .md per device in _devices/
@@ -456,7 +457,7 @@ All interactive elements work without JavaScript:
 | Feature | No-JS behavior |
 |---|---|
 | Mobile menu | `<noscript>` shows all nav links inline |
-| Device filter | All cards rendered in DOM; filter is progressive enhancement |
+| Device search and stage filter | Every device rendered in DOM with its stage; filter is progressive enhancement |
 | Newsletter form | Plain `<form>` POST with server redirect |
 | Theme toggle | Dark mode only at launch; no toggle needed |
 
@@ -1240,7 +1241,7 @@ No Amazon Associates account is created until the site demonstrates real traffic
 
 ## 23. Appendix B: Device Index Schema
 
-`_data/devices.yml` drives the device catalog on the static site.
+`_data/devices.yml` drives the guide cards on the static site. The full device list is generated from the protocol specs, not from this file.
 
 ```yaml
 # _data/devices.yml

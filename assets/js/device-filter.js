@@ -1,15 +1,16 @@
 /*
  * Liberated Bread — device catalogue filter.
- * DESIGN §9.4 (no-JS fallbacks) and §14.2 item 4.
+ * DESIGN §9.4 (no-JS fallbacks).
  *
  * PROGRESSIVE ENHANCEMENT CONTRACT
  * --------------------------------
- * The page is complete before this file runs. Every card in _data/devices.yml
- * is already in the DOM and visible; nothing is hidden at render time. All this
- * script does is un-inert the controls that _includes/device-filter.html parked
- * inside a <template> — which the parser does not render — and then hide the
- * cards that do not match. If the file 404s, is blocked, or throws on an old
- * browser, /devices/ is still exactly the page it was before: the full catalogue.
+ * The page is complete before this file runs. Every device is already in the
+ * DOM and visible; nothing is hidden at render time. All this script does is
+ * un-inert the controls that _includes/device-filter.html parked inside a
+ * <template> — which the parser does not render — and then hide the devices
+ * that do not match the search box and the chosen support stage. If the file
+ * 404s, is blocked, or throws on an old browser, /devices/ is still the full
+ * catalogue, with every device's stage written next to it.
  *
  * NO CLASSES ARE ADDED OR REMOVED HERE, and that is deliberate. Tailwind only
  * compiles classes it finds in the paths it scans, and it never scans .js — a
@@ -17,29 +18,30 @@
  * So visibility is driven by one attribute, `data-lb-hidden`, backed by a single
  * hand-written rule in src/input.css that cannot be tree-shaken away.
  *
- * URL HASH PERSISTENCE
- * --------------------
- * The selected filter is reflected in the URL hash: /devices/#software,
- * /devices/#hardware, /devices/#all. On page load, the hash is read and the
- * matching filter is activated. Back/forward navigation restores the
- * corresponding filter state. Changing the filter updates the hash via
- * `history.replaceState` — no new history entries are pushed, so the back
- * button leaves the /devices/ page rather than stepping through filters.
+ * URL HASH
+ * --------
+ * The chosen stage is kept in the hash: /devices/#hardware, /devices/#identify.
+ * It is read on load and on back/forward, and written with
+ * `history.replaceState`, so the back button leaves the page rather than
+ * stepping through filters. The page also has ordinary in-page links
+ * (#category-lock), so a hash that is not a stage is left alone. The search
+ * text is not kept.
  *
  * KEYBOARD ACCESSIBILITY
  * ----------------------
- * The filter controls are native radio buttons, so arrow-key roving and a
- * single tab stop come free from the platform. This script adds Enter/Space
- * support for toggling the currently focused radio, which is already the
- * default behaviour in every browser — the explicit handler guards against
- * edge cases where a key event is consumed before the platform processes it.
+ * The stages are native radio buttons, so arrow-key roving and a single tab
+ * stop come free from the platform. This script adds Enter/Space support for
+ * toggling the currently focused radio, which is already the default behaviour
+ * in every browser — the explicit handler guards against edge cases where a key
+ * event is consumed before the platform processes it.
  *
  * ARIA LIVE REGION
  * ----------------
  * A `role="status"` region announces filter changes to screen readers. It is
  * seeded with &nbsp; so VoiceOver registers it (see device-filter.html for the
  * full explanation). The summary paragraph is updated synchronously; the live
- * region only on user-initiated changes, so page-load restoration is silent.
+ * region only on user-initiated changes, so page-load restoration is silent,
+ * and only once typing pauses, so a search is not read out letter by letter.
  */
 (function () {
   "use strict";
@@ -52,19 +54,38 @@
   // them. Bailing leaves the unfiltered catalogue, which is the correct page.
   if (!tpl || !grid || !("content" in tpl)) return;
 
-  var cards = Array.prototype.slice.call(grid.querySelectorAll("[data-device-type]"));
-  if (!cards.length) return;
+  function all(root, selector) {
+    return Array.prototype.slice.call(root.querySelectorAll(selector));
+  }
+
+  // Case, accents and line breaks should not matter: "hormann" finds "Hörmann".
+  function fold(text) {
+    return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+
+  var devices = all(grid, "[data-device-stage]").map(function (el) {
+    return { el: el, stage: el.getAttribute("data-device-stage"), text: fold(el.textContent) };
+  });
+  if (!devices.length) return;
+
+  // A category with nothing left to show loses its heading and its jump link.
+  var groups = all(grid, "[data-lb-device-group]").map(function (el) {
+    var link = document.querySelector('[data-lb-group-link][href="#' + el.id + '"]');
+    return { parts: link ? [el, link] : [el], el: el };
+  });
 
   var fragment = tpl.content.cloneNode(true);
   // Query the fragment before inserting it: insertion empties the fragment,
   // though the element references taken from it stay valid.
-  var inputs = Array.prototype.slice.call(fragment.querySelectorAll(".lb-filter__input"));
+  var inputs = all(fragment, ".lb-filter__input");
+  var search = fragment.querySelector(".lb-filter__search");
   var summary = fragment.querySelector("[data-lb-filter-summary]");
   var announce = fragment.querySelector("[data-lb-filter-announce]");
   var empty = fragment.querySelector("[data-lb-filter-empty]");
-  if (!inputs.length || !summary) return;
+  if (!inputs.length || !search || !summary) return;
 
-  var total = cards.length;
+  var total = devices.length;
+  var announceTimer;
 
   // Build a lookup from value -> input element for hash-based activation.
   var inputByValue = {};
@@ -72,53 +93,59 @@
     inputByValue[inp.value] = inp;
   });
 
-  function describe(value, label, shown) {
-    if (shown === 0) return "No devices match " + label + ".";
-    if (value === "all") return "Showing all " + total + (total === 1 ? " device." : " devices.");
-    return "Showing " + shown + " of " + total + " devices: " + label.toLowerCase() + ".";
+  function setHidden(el, hidden) {
+    if (hidden) el.setAttribute("data-lb-hidden", "");
+    else el.removeAttribute("data-lb-hidden");
   }
 
-  function apply(input, isUserChange) {
-    var value = input.value;
-    var label = input.getAttribute("data-label") || value;
+  function describe(input, query, shown) {
+    var what = [];
+    if (input.value !== "all") what.push(input.getAttribute("data-label").toLowerCase());
+    if (query) what.push("\u201c" + query + "\u201d");
+    if (!what.length) return "Showing all " + total + " devices.";
+    if (!shown) return "No devices match " + what.join(", ") + ".";
+    return "Showing " + shown + " of " + total + " devices: " + what.join(", ") + ".";
+  }
+
+  function apply(isUserChange) {
+    var input = inputs.filter(function (i) { return i.checked; })[0] || inputs[0];
+    var words = fold(search.value).split(" ");
     var shown = 0;
 
-    cards.forEach(function (card) {
-      if (value === "all" || card.getAttribute("data-device-type") === value) {
-        card.removeAttribute("data-lb-hidden");
-        shown++;
-      } else {
-        card.setAttribute("data-lb-hidden", "");
-      }
+    devices.forEach(function (d) {
+      var match = (input.value === "all" || d.stage === input.value) &&
+        words.every(function (w) { return d.text.indexOf(w) !== -1; });
+      setHidden(d.el, !match);
+      if (match) shown++;
     });
 
-    var text = describe(value, label, shown);
+    groups.forEach(function (g) {
+      var none = !g.el.querySelector("[data-device-stage]:not([data-lb-hidden])");
+      g.parts.forEach(function (el) { setHidden(el, none); });
+    });
+
+    var text = describe(input, search.value.trim(), shown);
     summary.textContent = text;
 
-    if (empty) {
-      empty.textContent = text;
-      if (shown === 0) empty.removeAttribute("data-lb-hidden");
-      else empty.setAttribute("data-lb-hidden", "");
-    }
+    if (empty) setHidden(empty, shown > 0);
 
     // Only ever written for a change the user made. The region ships seeded
     // with a &nbsp; so VoiceOver registers it (see _includes/device-filter.html)
     // — that is not content, it is registration. Putting the summary in here at
     // insertion time gets announced by some screen readers as if something had
     // happened, and on page load nothing has.
-    if (announce && isUserChange) announce.textContent = text;
+    if (announce && isUserChange) {
+      clearTimeout(announceTimer);
+      announceTimer = setTimeout(function () { announce.textContent = text; }, 400);
+    }
   }
 
-  // ---- URL HASH PERSISTENCE ----
-  // Reads the hash, maps it to a filter value, and updates the URL with
-  // `replaceState` when the user changes filters. No history push — back
-  // should leave /devices/, not step through filter changes.
+  // ---- URL HASH ----
+  // The stage named by the hash, "all" for no hash, or null for a hash that
+  // belongs to something else on the page.
   function readHash() {
-    var raw = window.location.hash.replace(/^#/, "").toLowerCase();
-    // Map known hash values to filter values. Anything unrecognised
-    // (including no hash at all) falls back to "all".
-    var map = { all: "all", software: "software", hardware: "hardware" };
-    return map[raw] || "all";
+    var value = window.location.hash.replace(/^#/, "").toLowerCase() || "all";
+    return inputByValue.hasOwnProperty(value) ? value : null;
   }
 
   function writeHash(value) {
@@ -134,12 +161,9 @@
     }
   }
 
-  // Activate the input matching the given value.
   function activateFilter(value) {
-    var target = inputByValue[value];
-    if (!target) return;
-    target.checked = true;
-    apply(target, false);
+    inputByValue[value].checked = true;
+    apply(false);
   }
 
   // ---- KEYBOARD HANDLING ----
@@ -158,7 +182,7 @@
       // Only act if this radio isn't already checked (prevents double-fire).
       if (!target.checked) {
         target.checked = true;
-        apply(target, true);
+        apply(true);
         writeHash(target.value);
       }
     }
@@ -168,7 +192,7 @@
   inputs.forEach(function (input) {
     input.addEventListener("change", function () {
       if (input.checked) {
-        apply(input, true);
+        apply(true);
         writeHash(input.value);
       }
     });
@@ -176,26 +200,20 @@
     input.addEventListener("keydown", onFilterKeydown);
   });
 
+  search.addEventListener("input", function () { apply(true); });
+
   // Handle back/forward navigation (hashchange).
   window.addEventListener("hashchange", function () {
     var value = readHash();
-    activateFilter(value);
+    if (value) activateFilter(value);
   });
 
   tpl.parentNode.insertBefore(fragment, tpl);
 
   // ---- INITIAL STATE ----
-  // Restore from URL hash if present, otherwise default to "all".
-  var initialValue = readHash();
-  if (initialValue !== "all") {
-    activateFilter(initialValue);
-    writeHash(initialValue);
-  } else {
-    // Default: "all" is checked in the markup. But a back/forward
-    // navigation could have changed the checked state via the browser's
-    // own form-restoration, so read the group rather than assuming.
-    var checked = inputs.filter(function (i) { return i.checked; })[0] || inputs[0];
-    checked.checked = true;
-    apply(checked, false);
-  }
+  // A stage in the hash wins. Otherwise keep whatever the browser restored on
+  // back/forward, which `apply` reads from the controls.
+  var initial = readHash();
+  if (initial && initial !== "all") activateFilter(initial);
+  else apply(false);
 })();

@@ -1,0 +1,21 @@
+# How far along each device on /devices/ is, in the order the page explains them.
+#
+# script/sync-device-specs.rb works out which one applies from the spec's own
+# YAML (`device.testing`, `device.integration`) and from whether a guide in
+# _data/devices.yml points at the spec. This file only holds the words.
+
+- id: guide
+  label: "Guide"
+  description: "We've written step-by-step instructions. The guide says at the top whether we've run it on the real device."
+- id: hardware
+  label: "Checked on hardware"
+  description: "We've run at least one documented function on a real device. That's not the same as testing all of it."
+- id: captures
+  label: "Checked against captures"
+  description: "We've compared the key facts with recorded traffic from a real device, but haven't driven one ourselves."
+- id: untested
+  label: "Untested"
+  description: "The protocol is written down, from published documentation, other open-source projects or analysis of the vendor's app. We haven't tried it on a real device."
+- id: identify
+  label: "Identified only"
+  description: "We can tell you what it is. Our app doesn't try to control it."

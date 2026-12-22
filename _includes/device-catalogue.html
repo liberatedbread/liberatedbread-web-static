@@ -1,0 +1,67 @@
+{%- comment -%}
+  Every device we have a spec for, grouped by category and marked with how far
+  along it is. Used by /devices/.
+
+  Nothing here is maintained by hand. The devices come from
+  _data/device_specs.json, generated from the specs' own YAML by
+  script/sync-device-specs.rb, and the stage wording from
+  _data/support_stages.yml. To add or correct a device, change its spec in
+  liberatedbread-protocol-specs.
+
+  Reference specs describe a published standard (OBD-II, BTHome), not something
+  you can own, so they are left to /device-specs/.
+
+  `data-device-stage`, `data-lb-device-group` and `data-lb-group-link` are what
+  assets/js/device-filter.js works on. They are inert without it, and every row
+  is rendered and visible either way (DESIGN §9.4).
+{%- endcomment -%}
+{%- assign catalogue = site.data.device_specs | where_exp: "s", "s.stage != 'reference'" -%}
+{%- assign groups = catalogue | group_by: "category" | sort_natural: "name" -%}
+
+<dl class="lb-stages">
+  {%- for stage in site.data.support_stages %}
+  {%- assign n = catalogue | where: "stage", stage.id | size %}
+  <div>
+    <dt><span class="lb-stage" data-stage="{{ stage.id }}">{{ stage.label }}</span> <span class="lb-stages__count">{{ n }}</span></dt>
+    <dd>{{ stage.description }}</dd>
+  </div>
+  {%- endfor %}
+</dl>
+
+{% include device-filter.html devices=catalogue %}
+
+<nav class="lb-group-links" aria-label="Device categories">
+  {%- for group in groups %}
+  <a href="#category-{{ group.name | slugify }}" data-lb-group-link>{{ group.name }}</a>
+  {%- endfor %}
+</nav>
+
+<div data-lb-device-grid>
+  {%- for group in groups %}
+  <section id="category-{{ group.name | slugify }}" class="lb-device-group" data-lb-device-group>
+    <h3>{{ group.name }}</h3>
+    <ul class="lb-device-list">
+      {%- for d in group.items %}
+      {%- assign stage = site.data.support_stages | where: "id", d.stage | first %}
+      <li class="lb-device" data-device-stage="{{ d.stage }}">
+        <div class="lb-device__head">
+          <a href="{{ d.guide | default: d.path | relative_url }}">{{ d.name | escape }}</a>
+          <span class="lb-stage" data-stage="{{ d.stage }}">{{ stage.label }}</span>
+        </div>
+        <p class="lb-device__meta">{{ d.manufacturer | escape }} · {{ d.protocol }}
+          {%- unless d.vendor == "active" %} · vendor gone{% endunless -%}
+          {%- if d.stage == "guide" or d.stage == "identify" -%}
+            {%- if d.testing == "hardware" %} · spec checked on hardware{% elsif d.testing == "captures" %} · spec checked against captures{% elsif d.stage == "guide" %} · spec untested{% endif -%}
+          {%- endif -%}
+          {%- if d.guide %} · <a href="{{ d.path | relative_url }}">spec</a>{% endif -%}
+          {%- if d.security %} · {% if d.security_url %}<a href="{{ d.security_url | escape }}" target="_blank" rel="noopener">{{ d.security }}</a>{% else %}{{ d.security }}{% endif %}{% endif -%}
+        </p>
+        {%- if d.aliases %}
+        <p class="lb-device__meta">Also: {{ d.aliases | join: ", " | escape }}</p>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endfor %}
+</div>
