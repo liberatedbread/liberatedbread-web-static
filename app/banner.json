@@ -37,8 +37,8 @@
   "targets": [
     {
       "id": "uv-ink-2026",
-      "message": "Got a eufyMake E1? Third-party UV inks, refill shells and cleaning supplies.",
-      "cta": "UV supplies",
+      "message": "Got a UV printer? Third-party inks, cleaning fluid and other supplies.",
+      "cta": "UV inks",
       "url": "https://liberatedbread.com/shop/uv-printer-ink/",
       "priority": 20,
       "match": {
