@@ -16,9 +16,9 @@ reach for.
 **Affiliate disclosure:** some links on this page are affiliate links (the
 Amazon ones today), meaning Pigs Can Fly Labs LLC earns a small commission if
 you buy through them — at no extra cost to you. It helps keep the guides free. We list the kind of
-gear the guides actually use, plus supplies for printers that would rather you
-bought only the maker's, prices are whatever the store says they are, and
-a plain web search will find you the same things.
+gear the guides actually use, plus supplies for printers and air purifiers that
+would rather you bought only the maker's. Prices are whatever the store says
+they are, and a plain web search will find you the same things.
 
 {% for section in site.data.shop.sections %}
 ## {{ section.title }}
