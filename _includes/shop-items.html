@@ -1,0 +1,12 @@
+{%- comment -%}
+  One /shop/ section's items as a Markdown list. Shared by shop.md and
+  uv-printer-ink.md so the two pages cannot list different links.
+
+  include.items: the `items` of a section in _data/shop.yml
+{%- endcomment -%}
+{% for item in include.items -%}
+- **{{ item.name }}** — {{ item.why | strip }}
+  {%- for link in item.links %} [{{ link.label }}]({% if link.affiliate_url and link.affiliate_url != "" %}{{ link.affiliate_url }}{% else %}{{ link.url }}{% endif %}){% unless forloop.last %} ·{% endunless %}
+  {%- endfor %}
+  {%- if item.guide %} · [Liberation guide]({{ item.guide | relative_url }}){% endif %}
+{% endfor %}
