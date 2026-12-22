@@ -1,13 +1,14 @@
 {%- comment -%}
-  Device catalogue filter — DESIGN §9.4 ("Device filter · all cards rendered in
-  DOM; filter is progressive enhancement") and §14.2 item 4 ("Filter: All |
-  Software | Hardware (JS toggle; <noscript>: all visible)").
+  Device catalogue filter: a search box, and a choice of support stage. DESIGN
+  §9.4: every device is rendered in the DOM and the filter is progressive
+  enhancement.
 
   Usage:
-    {% include device-filter.html devices=site.data.devices.devices %}
+    {% include device-filter.html devices=catalogue %}
 
-  The caller renders the grid itself and marks it `data-lb-device-grid`; each
-  card carries `data-device-type` (see _includes/device-card.html).
+  `devices` are entries from _data/device_specs.json. The caller renders them
+  itself inside an element marked `data-lb-device-grid`, each carrying
+  `data-device-stage` (see _includes/device-catalogue.html).
 
   WHY A <template>
   ----------------
@@ -15,7 +16,7 @@
   rendered, not focusable, not in the accessibility tree. With JavaScript off
   this include therefore contributes nothing at all to the page — no dead
   buttons, no controls that promise something they cannot do — while every
-  device card is still rendered by the caller and visible. With JavaScript on,
+  device is still rendered by the caller and visible. With JavaScript on,
   assets/js/device-filter.js clones the content and inserts it before the grid.
 
   Authoring the markup here rather than constructing it in JavaScript also
@@ -26,43 +27,43 @@
 
   WHY RADIOS RATHER THAN TOGGLE BUTTONS
   -------------------------------------
-  "All / Software / Hardware" is one choice out of a set, which is precisely a
-  native radio group. That buys the correct semantics for free — a named group,
-  "radio button, Software, 2 of 3, selected", roving arrow-key focus, a single
-  tab stop for the whole control — with no keyboard handling of our own to get
-  wrong. aria-pressed toggles would model three independent booleans instead,
+  The support stage is one choice out of a set, which is precisely a native
+  radio group. That buys the correct semantics for free — a named group, "radio
+  button, Untested, 5 of 6, selected", roving arrow-key focus, a single tab stop
+  for the whole control — with no keyboard handling of our own to get wrong. aria-pressed toggles would model three independent booleans instead,
   and would need the mutual exclusion re-implemented by hand.
 
-  The option list is derived from the data, not hardcoded, so a device type
-  that does not exist can never get a filter button. `uniq` preserves
-  first-appearance order in _data/devices.yml, which currently reads
-  software then hardware — the order §14.2 asks for.
+  The options come from _data/support_stages.yml, in its order. A stage no device
+  is at gets no button.
 {%- endcomment -%}
 {%- assign devices = include.devices -%}
-{%- assign total = devices | size -%}
-{%- assign types = devices | map: 'type' | uniq -%}
 
 <template id="lb-device-filter-template">
   <div class="lb-filter">
+    <label class="lb-filter__legend" for="lb-filter-search">Search by name, maker or model</label>
+    <input class="lb-filter__search" type="search" id="lb-filter-search" autocomplete="off" spellcheck="false">
+
     <fieldset class="lb-filter__set">
-      <legend class="lb-filter__legend">Filter by liberation type</legend>
+      <legend class="lb-filter__legend">Show</legend>
 
       <div class="lb-filter__options">
         <span class="lb-filter__option">
-          <input class="lb-filter__input" type="radio" name="lb-device-type"
+          <input class="lb-filter__input" type="radio" name="lb-device-stage"
                  id="lb-filter-all" value="all" data-label="All devices" checked>
           <label class="lb-filter__label" for="lb-filter-all">All
-            <span class="lb-filter__count">{{ total }}</span></label>
+            <span class="lb-filter__count">{{ devices | size }}</span></label>
         </span>
 
-        {%- for t in types %}
-        {%- assign n = devices | where: 'type', t | size %}
+        {%- for stage in site.data.support_stages %}
+        {%- assign n = devices | where: "stage", stage.id | size %}
+        {%- if n > 0 %}
         <span class="lb-filter__option">
-          <input class="lb-filter__input" type="radio" name="lb-device-type"
-                 id="lb-filter-{{ t | slugify }}" value="{{ t }}" data-label="{{ t | capitalize }}">
-          <label class="lb-filter__label" for="lb-filter-{{ t | slugify }}">{{ t | capitalize }}
+          <input class="lb-filter__input" type="radio" name="lb-device-stage"
+                 id="lb-filter-{{ stage.id }}" value="{{ stage.id }}" data-label="{{ stage.label }}">
+          <label class="lb-filter__label" for="lb-filter-{{ stage.id }}">{{ stage.label }}
             <span class="lb-filter__count">{{ n }}</span></label>
         </span>
+        {%- endif %}
         {%- endfor %}
       </div>
     </fieldset>
@@ -94,9 +95,10 @@
   </div>
 
   {%- comment -%}
-    Only reachable if a filter matches nothing — impossible for a type that was
-    derived from the data, but the grid is also the thing a future "difficulty"
-    or "tag" filter would reuse. Hidden with the same attribute the cards use.
+    Shown when nothing matches. Hidden with the same attribute the devices use.
   {%- endcomment -%}
-  <p class="lb-filter__empty" data-lb-filter-empty data-lb-hidden></p>
+  <p class="lb-filter__empty" data-lb-filter-empty data-lb-hidden>
+    If your device isn't in the list under any stage, we haven't documented it yet.
+    <a href="#add-a-device">You can help add it.</a>
+  </p>
 </template>

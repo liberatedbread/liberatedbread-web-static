@@ -110,8 +110,8 @@
 
    DELIBERATELY UNLAYERED. Tailwind v4 emits `@layer theme, base, components,
    utilities`, and a later cascade layer beats an earlier one no matter the
-   specificity — so this rule inside `@layer components` could never hide a
-   device card, because the card carries the `flex` utility. Unlayered rules
+   specificity — so this rule inside `@layer components` could lose to any
+   display utility on the element it is meant to hide. Unlayered rules
    outrank every layer, so this one always wins.
 
    It is also why assets/js/device-filter.js toggles an attribute instead of a
@@ -122,7 +122,7 @@
    whatever the content globs are narrowed to.
 
    Nothing carries this attribute at render time: with JavaScript off no
-   element in the built HTML has it, so every card is visible.
+   element in the built HTML has it, so every device is visible.
    --------------------------------------------------------------------------- */
 [data-lb-hidden] {
   display: none;
@@ -199,6 +199,20 @@
     margin-bottom: 0.5rem;
     font-size: 0.875rem;
     color: color-mix(in srgb, var(--bread-khaki) 80%, transparent);
+  }
+
+  .lb-filter__search {
+    display: block;
+    width: 100%;
+    max-width: 28rem;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--bread-steel);
+    border-radius: 0.375rem;
+    background-color: var(--bread-base-dark);
+    color: var(--bread-khaki);
+    /* 16px or more, or iOS zooms the page when the field takes focus. */
+    font-size: 1rem;
   }
 
   .lb-filter__options {
@@ -287,6 +301,109 @@
     border: 1px dashed color-mix(in srgb, var(--bread-steel) 50%, transparent);
     border-radius: 0.5rem;
     color: var(--bread-khaki);
+  }
+
+  /* Device catalogue — _includes/device-catalogue.html. Component CSS rather
+     than utilities because there are hundreds of rows, and a utility list on
+     each would be most of the page's weight. */
+  .lb-stage {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--bread-steel);
+    border-radius: 9999px;
+    color: var(--bread-khaki);
+    font-size: 0.75rem;
+    line-height: 1.1rem;
+    white-space: nowrap;
+  }
+
+  /* The label always carries the meaning. Colour only helps you scan. */
+  .lb-stage[data-stage="guide"] {
+    border-color: var(--bread-accent);
+    background-color: var(--bread-accent);
+    color: var(--bread-base);
+  }
+
+  .lb-stage[data-stage="hardware"] {
+    border-color: var(--bread-accent);
+    color: var(--bread-accent);
+  }
+
+  .lb-stage[data-stage="captures"] {
+    border-color: var(--bread-sky);
+    color: var(--bread-sky);
+  }
+
+  .lb-stage[data-stage="identify"] {
+    border-style: dashed;
+  }
+
+  .lb-stages {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 48rem;
+    margin-block: 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  .lb-stages__count {
+    margin-left: 0.35rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+
+  .lb-stages dd {
+    margin: 0.25rem 0 0;
+    color: color-mix(in srgb, var(--bread-khaki) 80%, transparent);
+  }
+
+  .lb-group-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  /* Clears the sticky site header when a category link jumps here. */
+  .lb-device-group {
+    scroll-margin-top: 5rem;
+  }
+
+  .lb-device-group h3 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.2rem;
+    line-height: 1.75rem;
+  }
+
+  .lb-device-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lb-device {
+    padding-block: 0.6rem;
+    border-top: 1px solid color-mix(in srgb, var(--bread-steel) 25%, transparent);
+  }
+
+  .lb-device__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .lb-device__head a,
+  .lb-device__meta {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .lb-device__meta {
+    margin: 0.15rem 0 0;
+    font-size: 0.8125rem;
+    color: color-mix(in srgb, var(--bread-khaki) 70%, transparent);
   }
 
   /* Long-form guide bodies. Prose is generated from markdown, so it can't

@@ -132,9 +132,9 @@ Three rules apply to anything added next to them
 
 1. **Nothing script-shaped reaches `/`.** A script in a shared include is fine
    only if it is guarded out of the root page, as the header's is.
-2. **The page is finished before the script runs.** Every device card is
-   rendered and visible in the HTML; nothing is hidden at render time waiting
-   to be revealed. Controls that only make sense with JavaScript live inside a
+2. **The page is finished before the script runs.** Every device is rendered
+   and visible in the HTML; nothing is hidden at render time waiting to be
+   revealed. Controls that only make sense with JavaScript live inside a
    `<template>`, which the parser leaves inert, so with scripting off they are
    not on the page at all rather than sitting there dead.
 3. **Scripts do not apply Tailwind classes.** Tailwind only compiles classes it
@@ -157,24 +157,27 @@ dependencies, no build step.
 open assets/js/device-filter.test.html
 
 # Or with a specific hash to test hash-based initialisation:
-open 'assets/js/device-filter.test.html#software'
 open 'assets/js/device-filter.test.html#hardware'
-open 'assets/js/device-filter.test.html#bogus'
+open 'assets/js/device-filter.test.html#category-lock'
 ```
 
-The harness creates a mock DOM with five device cards (two software, three
-hardware), a fourth "firmware" radio whose type has no matching cards, and the
+The harness creates a mock DOM with five devices in two categories (two
+untested, three checked on hardware), a "captures" stage no device is at, and the
 same `<template>` structure the real `/devices/` page ships. It loads
-`device-filter.js`, then runs 60 assertions covering:
+`device-filter.js`, then runs 75 assertions covering:
 
-- `readHash()` — unknown / empty / known values
-- `apply()` — card visibility toggling, summary text, empty-state message
+- Stage filter — which devices show, summary text, empty state
+- Search — word order, case, accents, and combining with the stage
+- Categories — a heading and its jump link go when nothing under it matches
 - Keyboard — Enter / Space on checked and unchecked radios, scroll prevention
-- Hash persistence — `hashchange` event, back/forward navigation
+- URL hash — read on load and back/forward, written on change, and left alone
+  when it is an in-page link such as `#category-lock`
+- Screen reader announcement — silent on load, once per pause in typing
 - HTML structure — `<template>` cloning, and that the clone lands ahead of the
   original template element
-- Edge cases — 0-device message, "all" restores every card, non-card elements
-  left untouched, exact match (not substring match)
+
+The assertions under "Initial" expect no stage in the hash, so opening it with
+`#hardware` fails those five by design.
 
 Results are rendered in green/red directly on the page. No npm, no vitest, no
 Jest — any browser will do.
@@ -188,10 +191,10 @@ To run it without a browser window — the same way CI would if it ever gated on
 this:
 
 ```bash
-google-chrome --headless --disable-gpu --virtual-time-budget=3000 \
+google-chrome --headless --disable-gpu --virtual-time-budget=4000 \
   --dump-dom "file://$PWD/assets/js/device-filter.test.html" \
   | grep -o '[0-9]* passed, [0-9]* failed'
-# => 60 passed, 0 failed
+# => 75 passed, 0 failed
 ```
 
 `--dump-dom` emits the whole document on one line, so count with `grep -o`
@@ -228,7 +231,9 @@ rather than `grep -c`.
 3. Write the body starting at `##`. The `<h1>`, metadata bar, safety block,
    video embed, protocol links and disclaimer all come from the layout.
 4. Add a matching entry to [`_data/devices.yml`](_data/devices.yml) so the guide
-   appears at `/devices/`. Point `image` at a real photo in `assets/devices/`,
+   gets a card at `/devices/`. If the entry has a `protocol_spec`, run
+   `ruby script/sync-device-specs.rb` and commit the result: that marks the
+   device "Guide" in the full list below the cards. Point `image` at a real photo in `assets/devices/`,
    or omit it and the card renders a placeholder tile.
 5. Hardware guides: add STL files to
    [`liberatedbread-3d-files`](https://github.com/liberatedbread/liberatedbread-3d-files)
@@ -249,9 +254,11 @@ repo — anything edited here is overwritten by the next sync.
 
 ```bash
 script/update-subtree --dry-run   # what would change?
-script/update-subtree --verify    # apply, then build and link-check
-ruby script/sync-device-specs.rb  # regenerate the /device-specs/ listing
+script/update-subtree --verify    # apply, relist, then build and link-check
 ```
+
+That is all it takes for a new device to appear on the site. See
+[How the device list is built](#how-the-device-list-is-built).
 
 `script/update-subtree --help` lists the flags (upstream URL, branch, prefix and
 upstream directory — all overridable, by flag or `UPDATE_SUBTREE_*` env var). It
@@ -278,16 +285,38 @@ long comment above `readme_index:` in `_config.yml` explains it.
 
 `/device-specs/` itself is served by [`device-specs.md`](device-specs.md), a
 landing page at the repository **root** — deliberately not inside the subtree,
-where a pull would clobber it. It lists the specs from
-`_data/device_specs.json`, so **after every sync run
-`ruby script/sync-device-specs.rb` and commit the result**. CI fails if it is
-stale.
+where a pull would clobber it.
+
+### How the device list is built
+
+`/devices/` lists every device we have a spec for, and `/device-specs/` lists
+every spec. Both read `_data/device_specs.json`, which
+`script/sync-device-specs.rb` generates from the YAML. Nobody adds a device to
+either page by hand. `script/update-subtree` runs the generator and commits the
+result, and CI fails if it is stale.
+
+Each device gets one support stage, taken from its spec:
+
+| Stage | When |
+|---|---|
+| Guide | an entry in `_data/devices.yml` names the spec in `protocol_spec` |
+| Identified only | `device.integration: identify_only` |
+| Checked on hardware | `device.testing.status: verified` |
+| Checked against captures | `device.testing.detail: capture-verified` |
+| Untested | anything else |
+
+The first row that matches wins. The words shown to readers are in
+[`_data/support_stages.yml`](_data/support_stages.yml). To move a device to
+another stage, change its spec upstream. Reference specs (`category: reference`)
+describe a published standard rather than a device, so only `/device-specs/`
+lists them. If upstream adds a value the generator does not know, it stops
+rather than guess a stage.
 
 ## Layout of the repo
 
 ```
 _config.yml                Jekyll + pcfweb mailing-list settings
-_data/devices.yml          Device catalog (DESIGN Appendix B)
+_data/devices.yml          Devices with a guide (DESIGN Appendix B)
 _devices/*.md              Device guides (Jekyll collection -> /devices/<slug>/)
 device-specs/              VENDORED git subtree of liberatedbread-protocol-specs
                            — do not edit; see "Updating the vendored device
@@ -305,7 +334,8 @@ _includes/
   home-landing.html        Phase 1 root page  <-- live at /
   home-coming-soon.html    Phase 0 root page  <-- CI-checked, kept for rollback
   app-screenshots.html     Mobile app screenshots, used by / and /app/
-  device-filter.html       /devices/ filter, as an inert <template>
+  device-catalogue.html    The full device list on /devices/
+  device-filter.html       Its search and stage filter, as an inert <template>
   verification-status.html "Not yet verified on hardware" status block; renders
                            unless the guide explicitly claims otherwise
   ...                      head, header, footer, safety-block, device-card,
@@ -313,8 +343,10 @@ _includes/
 assets/js/
   device-filter.js         Loaded by /devices/ only. / ships no JS (PHASE0.md)
 sitemap.xml                Phase 0-aware; jekyll-sitemap defers to it
-_data/device_specs.json    GENERATED from device-specs/index.json by
+_data/device_specs.json    GENERATED from device-specs/devices/*.yaml by
                            script/sync-device-specs.rb — do not hand-edit
+_data/support_stages.yml   What each support stage on /devices/ is called and
+                           means
 _data/brand.yml            GENERATED from src/input.css — do not hand-edit
 src/input.css              Brand tokens + component styles (source of truth)
 tailwind.config.js         Maps bread-* utilities onto the tokens

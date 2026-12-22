@@ -20,8 +20,9 @@ permalink: /device-specs/
   spec files underneath it stayed live.
 
   The listing is driven by _data/device_specs.json, which
-  script/sync-device-specs.rb generates from the subtree's own index.json. CI
-  fails if that copy is stale or names a file that is not there.
+  script/sync-device-specs.rb generates from the subtree's YAML. CI fails if
+  that copy is stale. /devices/ lists the same data for owners, with how far
+  along each device is; this page is the plain index for tooling.
 {%- endcomment -%}
 
 Machine-readable protocol specifications for the devices we document — Bluetooth
@@ -31,7 +32,8 @@ each value means.
 
 These are published for anyone building against the hardware, and they are
 consumed directly by tooling rather than read as prose. They are **not**
-liberation guides — for those, see [the device catalogue]({{ '/devices/' | relative_url }}).
+liberation guides — for those, and for how far along each device is, see
+[the device catalogue]({{ '/devices/' | relative_url }}).
 
 Use them with caution, and **not at all for anything safety-critical**. Most are
 worked out from the outside and have not been run against hardware by us; a spec
@@ -51,8 +53,8 @@ See [the disclaimer]({{ '/disclaimer/#safety-and-device-control' | relative_url 
 ## Device specifications
 
 {% assign specs = site.data.device_specs -%}
-{% assign verified = specs | where: "verified", true -%}
-{% assign groups = specs | group_by: "category" | sort: "name" -%}
+{% assign verified = specs | where: "testing", "hardware" -%}
+{% assign groups = specs | group_by: "category" | sort_natural: "name" -%}
 
 {{ specs | size }} device specifications. **{{ verified | size }}** are marked
 *checked on hardware*: we have run at least one documented flow on a real
@@ -62,15 +64,15 @@ or stopped supporting it.
 
 <p>
 {%- for group in groups -%}
-<a href="#specs-{{ group.name | slugify }}">{{ group.name | replace: "_", " " | capitalize | replace: "Tv", "TV" }}</a>&nbsp;({{ group.size }}){% unless forloop.last %} · {% endunless %}
+<a href="#specs-{{ group.name | slugify }}">{{ group.name }}</a>&nbsp;({{ group.size }}){% unless forloop.last %} · {% endunless %}
 {%- endfor -%}
 </p>
 
 {% for group in groups %}
-<h3 id="specs-{{ group.name | slugify }}">{{ group.name | replace: "_", " " | capitalize | replace: "Tv", "TV" }}</h3>
+<h3 id="specs-{{ group.name | slugify }}">{{ group.name }}</h3>
 <ul>
 {%- for spec in group.items %}
-  <li><a href="{{ spec.path | relative_url }}">{{ spec.name | escape }}</a> <small>{{ spec.protocol | replace: "bluetooth_classic", "Bluetooth Classic" | replace: "ble", "Bluetooth LE" | replace: "wifi", "Wi-Fi" | replace: "lan", "LAN" | replace: "uart", "UART" | replace: "obd2", "OBD-II" | replace: "can", "CAN" | replace: "zigbee", "Zigbee" | replace: "zwave", "Z-Wave" }}{% if spec.verified %} · checked on hardware{% endif %}{% unless spec.vendor == "active" %} · vendor gone{% endunless %}</small></li>
+  <li><a href="{{ spec.path | relative_url }}">{{ spec.name | escape }}</a> <small>{{ spec.protocol }}{% if spec.testing == "hardware" %} · checked on hardware{% endif %}{% unless spec.vendor == "active" %} · vendor gone{% endunless %}</small></li>
 {%- endfor %}
 </ul>
 {% endfor %}

@@ -49,8 +49,9 @@ jobs:
           JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bundle exec jekyll build --strict_front_matter --trace
 
-      # /device-specs/ is grouped from a generated copy of the subtree's index.
-      # A subtree pull without a regenerate would list the old catalogue.
+      # /devices/ and /device-specs/ list the catalogue from a file generated
+      # from the specs' YAML and _data/devices.yml. If either changed without a
+      # regenerate, the site would list the old catalogue.
       - name: Check the device spec listing is current
         run: ruby script/sync-device-specs.rb --check
 

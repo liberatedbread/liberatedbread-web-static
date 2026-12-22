@@ -1,8 +1,11 @@
 # _data/devices.yml — Device catalog for Liberated Bread
 # Schema version: 1 (DESIGN Appendix B)
 #
-# Drives /devices/ and the device grid in _layouts/landing.html. Every entry
-# needs a matching guide at _devices/<slug>.md — the cards link to
+# These are the devices with a GUIDE: the cards at the top of /devices/ and on /.
+# The full device list on /devices/ is not kept here. It is generated from the
+# specs' YAML by script/sync-device-specs.rb, which reads one thing from this
+# file: an entry's `protocol_spec` marks that device "Guide" in the list. Re-run
+# it after adding one; CI fails if you forget. Every entry needs a matching guide at _devices/<slug>.md — the cards link to
 # /devices/<slug>/ and CI fails the build if that page does not exist.
 #
 # `image` is optional. The files currently referenced are generated brand

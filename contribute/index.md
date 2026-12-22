@@ -14,7 +14,7 @@ Liberated Bread is community-driven. Device pages are contributed by people who 
 2. **Copy the template:** [`contribute/device-template.md`](/contribute/device-template/)
 3. **Fill in all required sections** — including the safety block if your guide involves hardware
 4. **Add front-matter** with all required fields
-5. **Add the device** to [`_data/devices.yml`](https://github.com/liberatedbread/liberatedbread-web-static/blob/main/_data/devices.yml)
+5. **Add the device** to [`_data/devices.yml`](https://github.com/liberatedbread/liberatedbread-web-static/blob/main/_data/devices.yml). If it has a `protocol_spec`, run `ruby script/sync-device-specs.rb` and commit the result, so the [device list](/devices/) marks it as having a guide
 6. **If hardware-liberated:** add STL files to the [`liberatedbread-3d-files`](https://github.com/liberatedbread/liberatedbread-3d-files) repo with `SOURCE.txt`
 7. **Open a PR** against [`liberatedbread-web-static`](https://github.com/liberatedbread/liberatedbread-web-static)
 
