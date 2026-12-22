@@ -12,8 +12,8 @@ server of ours.
 
 When we can, we route commands locally, over Bluetooth and your own Wi-Fi. We
 prioritize compatibility, though, so in some cases the app may use a device
-maker's cloud. The eufyMake E1 printer, which arrives in the next release, will
-start out that way while we work on direct (P2P) support.
+maker's cloud. The eufyMake E1 printer, new in 0.0.4, works that way for now,
+while we work on direct (P2P) support.
 
 **[Get it on Google Play]({{ site.app.play_url }})** (Android 7.0 or newer)
 

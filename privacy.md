@@ -69,7 +69,7 @@ If you subscribe to the mailing list via [pcfweb](https://www.pigscanfly.ca/), y
 
 ## Changes
 
-**2026-12-22:** added the Casambi and eufyMake sign-ins, and the connection a eufyMake E1 printer needs, and said when the app may use a device maker's cloud. These connections come with the app release after 0.0.3.
+**2026-12-22:** added the Casambi and eufyMake sign-ins, and the connection a eufyMake E1 printer needs, and said when the app may use a device maker's cloud. The eufyMake connections come with app version 0.0.4, and Casambi with the one after it.
 
 **2026-12-21:** added device reports and saved health readings, which the app has had since its first release and this page had left out.
 
