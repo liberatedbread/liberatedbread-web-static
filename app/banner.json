@@ -36,6 +36,23 @@
   },
   "targets": [
     {
+      "id": "label-supplies-2026",
+      "message": "Running low on labels? Rolls and refills for your printer.",
+      "cta": "Label supplies",
+      "url": "https://liberatedbread.com/shop/label-printer-supplies/",
+      "priority": 20,
+      "match": {
+        "spec_keys": [
+          "Brother QL-1110NWB Label Printer|Brother Industries",
+          "NIIMBOT D110 / B21 Thermal Label Printer|NIIMBOT (Wuhan Jingchen Intelligent Identification Technology Co., Ltd., FCC ID 2ARXB)",
+          "Fichero / AiYin D11 Thermal Label Printer|Xiamen Print Future Technology Co., Ltd",
+          "Cat Printer Mini Thermal Printer|Unbranded / Yu Tian (YT01) / various OEMs",
+          "Cat Printer MXW01 Mini Thermal Printer|Unbranded / various OEMs"
+        ]
+      },
+      "enabled": true
+    },
+    {
       "id": "uv-ink-2026",
       "message": "Got a UV printer? Third-party inks, cleaning fluid and other supplies.",
       "cta": "UV inks",
@@ -44,6 +61,19 @@
       "match": {
         "spec_keys": [
           "eufyMake E1 / AnkerMake M5 / M5C (cloud-auth, LAN/P2P control)|Anker (eufyMake / AnkerMake)"
+        ]
+      },
+      "enabled": true
+    },
+    {
+      "id": "air-filter-2026",
+      "message": "Time for a fresh filter? Genuine Rabbit Air filter kits.",
+      "cta": "Filters",
+      "url": "https://liberatedbread.com/shop/air-filters/",
+      "priority": 20,
+      "match": {
+        "spec_keys": [
+          "Rabbit Air MinusA2 (SPA-700A/SPA-780A) / A3 (SPA-1000N) / BioGS 2.0 (SPA-550A/SPA-625A)|Rabbit Air"
         ]
       },
       "enabled": true
