@@ -1,21 +1,46 @@
 ---
 layout: default
-title: SPOTLED or LEDs2RAVE4 app won't install on your old Android?
+title: SPOTLED app won't install on Android 14 or newer?
 heading: Your LED panel still works. The app is what's broken.
 description: >-
-  Can't install SPOTLED or LED CHORD for your LEDs2RAVE4 / Lunchbox Dream Skin
-  panel on an older Android phone? Here is what the free, open-source Liberated
-  Bread app can do with each panel today, on Android 7.0 and newer.
+  Google Play won't offer SPOTLED to new users on Android 14 and newer. Here is
+  how to get your LEDs2RAVE4 / Lunchbox Dream Skin panel going again, and what
+  the free, open-source Liberated Bread app can do with it today.
 permalink: /spotled/
 redirect_from:
   - /leds2rave4/
 ---
 
-Google Play says *"Your device isn't compatible with this version"*, or the
-SPOTLED app installs and then refuses to open, and your LEDs2RAVE4 / Lunchbox
-Dream Skin backpack, LED hat, badge or banner is suddenly a very dark
-accessory. That doesn't mean the panel is dead. Its maker's app just stopped
-running on your phone.
+You have a newer Android phone, Google Play won't let you install SPOTLED, and
+your LEDs2RAVE4 / Lunchbox Dream Skin backpack, LED hat, badge or banner is
+suddenly a very dark accessory. That doesn't mean the panel is dead, or that
+your phone is the problem. The app hasn't kept up with Android.
+
+## Which Android versions can install SPOTLED?
+
+| Your phone | SPOTLED on Google Play |
+|---|---|
+| Android 14 or newer | **Not offered to new users** |
+| Android 6.0 to 13 | Should still install |
+| Older than Android 6.0 | Too old for the current version |
+
+SPOTLED was last updated in December 2023 (version 1.9.4) and is built for
+Android 13. [Google Play hides apps that far out of
+date](https://support.google.com/googleplay/android-developer/answer/11926878)
+from new users whose phones run a newer Android than the app was built for.
+We checked the listing in December 2026; an update from SPOTLED's maker would
+change this.
+
+If you need pictures and text on a SPOTLED panel today, LEDs2RAVE4
+[suggests two ways around it](https://leds2rave4.com/blogs/animated-gifs/spotled-android-fix):
+install the SPOTLED APK from their page, or use
+[Pixely Glow](https://play.google.com/store/apps/details?id=com.host4.pixelyglow)
+(Android 7.0 or newer) instead. We haven't tested either one.
+
+LED CHORD, the app for the first Dream LED Skin, isn't affected: its current
+version is built for Android 16.
+
+## The open-source option
 
 These panels are plain Bluetooth Low Energy devices. There's no account, no
 cloud server and no pairing PIN. Anything that speaks their protocol can
