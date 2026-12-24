@@ -60,6 +60,19 @@
       "priority": 20,
       "match": {
         "spec_keys": [
+          "xTool O1 Omni (DT002)|xTool / Makeblock"
+        ]
+      },
+      "enabled": true
+    },
+    {
+      "id": "e1-parts-2026",
+      "message": "Refills, filters and cleaning supplies for your eufyMake E1.",
+      "cta": "E1 parts",
+      "url": "https://liberatedbread.com/shop/eufymake-e1/",
+      "priority": 20,
+      "match": {
+        "spec_keys": [
           "eufyMake E1 / AnkerMake M5 / M5C (cloud-auth, LAN/P2P control)|Anker (eufyMake / AnkerMake)"
         ]
       },

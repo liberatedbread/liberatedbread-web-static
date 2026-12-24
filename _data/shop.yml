@@ -9,8 +9,8 @@
 #
 # Amazon links: our Associates tag is `hkmagic-20`. A SiteStripe-generated
 # link pastes in verbatim (see the Belkin WeMo entry); for links built by
-# hand, appending `&tag=hkmagic-20` to the search URL is what attributes the
-# commission.
+# hand, appending `&tag=hkmagic-20` to a search URL, or `?tag=hkmagic-20` to a
+# /dp/ product URL, is what attributes the commission.
 #
 # /shop/ discloses the affiliate relationship above the links; the footer's
 # "some links may earn us a small commission" line is carried by that page.
@@ -20,6 +20,8 @@
 # A section may carry an `id` when a page other than /shop/ renders it too, with
 # the cautions its products need. The mobile app's ads link to those pages:
 #   uv-printer     uv-printer-ink.md          /shop/uv-printer-ink/
+#   eufymake-e1    eufymake-e1.md             /shop/eufymake-e1/ (which also
+#                                             lists the uv-printer section)
 #   label-printer  label-printer-supplies.md  /shop/label-printer-supplies/
 #   air-filter     air-filters.md             /shop/air-filters/
 sections:
@@ -146,7 +148,7 @@ sections:
       printers like the eufyMake E1 and xTool O1 Omni. Neither maker supports
       other people's ink, but both printers can be modified to take it. Read
       [how, and what it risks](/shop/uv-printer-ink/) first. We haven't tested
-      these products.
+      these products. Parts made for the E1 are in the next section.
     items:
       - name: "Hard UV ink (CMYK, white and varnish)"
         why: >-
@@ -203,31 +205,124 @@ sections:
           - label: "Amazon"
             url: "https://www.amazon.com/s?k=luer+lock+syringe+14+gauge+blunt+needle"
             affiliate_url: "https://www.amazon.com/s?k=luer+lock+syringe+14+gauge+blunt+needle&tag=hkmagic-20"
-      - name: "Refillable cartridge shells for the eufyMake E1"
+
+  - id: eufymake-e1
+    title: "eufyMake E1 parts"
+    blurb: >-
+      Third-party parts made for the eufyMake E1 UV printer. Read
+      [what fits, what wears out and what to buy from the
+      maker](/shop/eufymake-e1/) first. We haven't tested these products.
+    items:
+      - name: "Refillable ink cartridge shells"
         why: >-
           Third-party shells with a fill port. Expect to move your original
-          cartridge's inner body and chip into one, so keep your empties. Some
-          kits include syringes. Buy the ink separately.
+          cartridge's insides and chip into one. Buy the ink separately.
         links:
-          - label: "Amazon"
+          - label: "Shell"
+            url: "https://www.amazon.com/dp/B0HMRDX4F6"
+            affiliate_url: "https://www.amazon.com/dp/B0HMRDX4F6?tag=hkmagic-20"
+          - label: "Housing with refill port"
+            url: "https://www.amazon.com/dp/B0H33X9TD3"
+            affiliate_url: "https://www.amazon.com/dp/B0H33X9TD3?tag=hkmagic-20"
+          - label: "More on Amazon"
             url: "https://www.amazon.com/s?k=eufymake+e1+refillable+cartridge+shell"
             affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+refillable+cartridge+shell&tag=hkmagic-20"
-      - name: "Cleaning cartridge lids for the E1"
+      - name: "Ink cartridge refill kit"
         why: >-
-          Replacement lids with a window, so you can see how full the cleaning
-          cartridge is.
+          A set of parts for converting your own cartridges, sold for the E1. No ink
+          included.
         links:
           - label: "Amazon"
+            url: "https://www.amazon.com/dp/B0HBQ4QNJH"
+            affiliate_url: "https://www.amazon.com/dp/B0HBQ4QNJH?tag=hkmagic-20"
+      - name: "Cleaning cartridge lids"
+        why: >-
+          See-through lids, so you can see how full the cleaning cartridge is.
+          Worth it only if you refill.
+        links:
+          - label: "Cap"
+            url: "https://www.amazon.com/dp/B0HG18WZ6J"
+            affiliate_url: "https://www.amazon.com/dp/B0HG18WZ6J?tag=hkmagic-20"
+          - label: "Viewing lid"
+            url: "https://www.amazon.com/dp/B0HBQNRSCC"
+            affiliate_url: "https://www.amazon.com/dp/B0HBQNRSCC?tag=hkmagic-20"
+          - label: "More on Amazon"
             url: "https://www.amazon.com/s?k=eufymake+e1+cleaning+cartridge+lid"
             affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+cleaning+cartridge+lid&tag=hkmagic-20"
-      - name: "Air filters for the E1"
+      - name: "Air filters"
         why: >-
           Third-party replacements for the filter that catches ink fumes. Sellers
           disagree on how long one lasts, so go by the printer's own reminder.
         links:
-          - label: "Amazon"
+          - label: "Two-pack"
+            url: "https://www.amazon.com/dp/B0HDZ5R8CD"
+            affiliate_url: "https://www.amazon.com/dp/B0HDZ5R8CD?tag=hkmagic-20"
+          - label: "Single"
+            url: "https://www.amazon.com/dp/B0HP6F4G7Q"
+            affiliate_url: "https://www.amazon.com/dp/B0HP6F4G7Q?tag=hkmagic-20"
+          - label: "Filter and dust cover"
+            url: "https://www.amazon.com/dp/B0HL47C4FW"
+            affiliate_url: "https://www.amazon.com/dp/B0HL47C4FW?tag=hkmagic-20"
+          - label: "More on Amazon"
             url: "https://www.amazon.com/s?k=eufymake+e1+air+filter"
             affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+air+filter&tag=hkmagic-20"
+      - name: "Vent adapters"
+        why: >-
+          These go where the filter does and take a duct, to blow fumes outdoors.
+          You'll need a duct fan and a way out, such as a window.
+        links:
+          - label: "4 in adapter"
+            url: "https://www.amazon.com/dp/B0GVYWNDMW"
+            affiliate_url: "https://www.amazon.com/dp/B0GVYWNDMW?tag=hkmagic-20"
+          - label: "Direct adapter"
+            url: "https://www.amazon.com/dp/B0GSG82M6L"
+            affiliate_url: "https://www.amazon.com/dp/B0GSG82M6L?tag=hkmagic-20"
+          - label: "More on Amazon"
+            url: "https://www.amazon.com/s?k=eufymake+e1+fume+extractor+adapter"
+            affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+fume+extractor+adapter&tag=hkmagic-20"
+      - name: "Silicone bed mats"
+        why: >-
+          For holding work still and catching stray ink.
+        links:
+          - label: "Set of mats"
+            url: "https://www.amazon.com/dp/B0HPDN17FJ"
+            affiliate_url: "https://www.amazon.com/dp/B0HPDN17FJ?tag=hkmagic-20"
+          - label: "More on Amazon"
+            url: "https://www.amazon.com/s?k=eufymake+e1+silicone+mat"
+            affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+silicone+mat&tag=hkmagic-20"
+      - name: "Alignment jigs"
+        why: >-
+          For putting the same thing in the same place every time. Check which bed
+          a jig fits, the standard or the mini.
+        links:
+          - label: "Mini bed jig"
+            url: "https://www.amazon.com/dp/B0H9S5WMXV"
+            affiliate_url: "https://www.amazon.com/dp/B0H9S5WMXV?tag=hkmagic-20"
+          - label: "More on Amazon"
+            url: "https://www.amazon.com/s?k=eufymake+e1+alignment+jig"
+            affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+alignment+jig&tag=hkmagic-20"
+      - name: "UV DTF film"
+        why: >-
+          For making transfers. eufyMake says other makers' paper A film works as well
+          as its own, but the other B roll it tried didn't fit its laminator. Look for
+          a B roll with a 1 in core, no wider than 318 mm.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=uv+dtf+film+eufymake+e1"
+            affiliate_url: "https://www.amazon.com/s?k=uv+dtf+film+eufymake+e1&tag=hkmagic-20"
+      - name: "Dust covers"
+        why: >-
+          Dust is bad for a printhead, and daylight has enough UV to set ink.
+        links:
+          - label: "Cover with handle"
+            url: "https://www.amazon.com/dp/B0G3HJS7ZV"
+            affiliate_url: "https://www.amazon.com/dp/B0G3HJS7ZV?tag=hkmagic-20"
+          - label: "Nylon cover"
+            url: "https://www.amazon.com/dp/B0GSHGLGFH"
+            affiliate_url: "https://www.amazon.com/dp/B0GSHGLGFH?tag=hkmagic-20"
+          - label: "More on Amazon"
+            url: "https://www.amazon.com/s?k=eufymake+e1+dust+cover"
+            affiliate_url: "https://www.amazon.com/s?k=eufymake+e1+dust+cover&tag=hkmagic-20"
 
   - id: label-printer
     title: "Label printer rolls and refills"
