@@ -34,7 +34,7 @@ Got a different printer? See
 | Ink pad and scraper | About 6 months | None found |
 | Foam pad | Check every 6 months | None found |
 | Adhesive mat | When it stops gripping | Silicone mats |
-| Printhead | No set time | None found |
+| Printhead | No set time | Bare Epson heads, but none that drops in |
 
 The times come from eufyMake's
 [accessories guide](https://service.eufymake.com/article-description/eufy-Make-UV-Printer-E1-Maintenance-Accessories-Guide)
@@ -48,8 +48,8 @@ The printer reminds you about the filter, ink pad and scraper.
 
 ## Ink, fluids and basics
 
-These aren't specific to the E1. Its lamp peaks at 395 nm, so check that any ink
-cures there.
+These aren't specific to the E1. Look for ink made for Epson F1080 or XP600
+heads that cures at 395 nm, where the E1's lamp peaks.
 
 {% assign uv = site.data.shop.sections | where: "id", "uv-printer" | first %}
 {% include shop-items.html items=uv.items %}
@@ -119,9 +119,33 @@ each.
 - **Ink pads, scrapers and foam pads.** We found no third-party ones. They come
   together in the
   [Print Head Station Replacement Kit](https://www.matterhackers.com/store/l/eufymake-print-head-station-replacement-kit/sk/MXN08GYP).
-- **The printhead.** Nobody we found sells another make as E1-compatible. It's
-  [probably a version of the Epson XP600](https://wiki.nadinmacht.de/en/uv-printing/printers/eufymake-e1/),
-  but eufyMake doesn't say, so don't gamble on a generic one.
+- **The printhead, unless you like a project.** See below.
+
+## The printhead is an Epson
+
+It's an **Epson F1080**, the head also sold as the XP600, on eufyMake's own
+circuit board. [Swing Design](https://www.swingdesign.com/products/eufymake-e1-genuine-replacement-uv-printhead)
+says that's eufyMake's own description, and a separate
+[teardown](https://charliex2.wordpress.com/2026/03/06/eufy/) came to the same
+family of heads.
+
+- **Shop around for the genuine one.** In December 2026 Swing Design had it for
+  $399, and [MatterHackers](https://www.matterhackers.com/store/l/eufymake-uv-print-head/sk/MYMG4198)
+  for $599.99.
+- **It's easy to swap.** Two screws hold the ink tubes down, and then the head
+  [pulls out](https://serialhobbyism.com/guide-how-to-replace-eufymake-e1-printhead).
+  Follow [eufyMake's steps](https://wiki.eufymake.com/en/Maintenance-Care/printhead-replacement-sop),
+  and calibrate again afterwards.
+- **A bare F1080 often costs less, but it won't drop in.** It comes without the
+  E1's board and housing, so you'd have to move it into your old module. We
+  found nobody who has shown that working, and don't know whether the printer
+  would accept it.
+- **If you try it, use a head that's already dead.** Match the number on your old
+  one, and watch for used and refurbished heads sold as new.
+
+Got a worn-out E1 head? [Tell us]({{ '/contribute/' | relative_url }}) what's
+printed on it, or what happened when you put another in. We'd love to write this
+one up.
 
 ## Free things to print
 

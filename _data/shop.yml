@@ -183,6 +183,15 @@ sections:
           - label: "Amazon"
             url: "https://www.amazon.com/s?k=uv+printhead+moisturizing+fluid"
             affiliate_url: "https://www.amazon.com/s?k=uv+printhead+moisturizing+fluid&tag=hkmagic-20"
+      - name: "Bare Epson F1080 (XP600) printheads"
+        why: >-
+          The head inside both the E1 and the O1 Omni, without the printer
+          maker's board or housing. A project, not a drop-in part: we found
+          nobody who has shown one working in an E1.
+        links:
+          - label: "Amazon"
+            url: "https://www.amazon.com/s?k=epson+f1080+xp600+printhead+uv"
+            affiliate_url: "https://www.amazon.com/s?k=epson+f1080+xp600+printhead+uv&tag=hkmagic-20"
       - name: "Lint-free wipes and swabs"
         why: >-
           For wiping up around the printhead without leaving fluff in it.

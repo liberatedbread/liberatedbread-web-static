@@ -49,7 +49,8 @@ cartridge has worked.
 The E1 has [its own page]({{ '/shop/eufymake-e1/' | relative_url }}), with the ways
 to refill it, how to look after the cleaning cartridge, and the filters, vent
 adapters and other parts people make for it. For ink, what matters is that its
-lamp peaks at 395 nm.
+printhead is an Epson F1080, also sold as the XP600, and its lamp peaks at
+395 nm.
 
 ### xTool O1 Omni
 
