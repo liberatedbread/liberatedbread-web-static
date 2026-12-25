@@ -90,6 +90,7 @@ device:
       on that single source until someone replays it.
 
   identification:
+    local_name_advisory: true  # the owner can rename it
     local_name_prefixes:
       - "Bose"
       - "Sleepbuds"
@@ -523,31 +524,37 @@ services:
             length: 1
             name: "record_type"
             type: "uint8"
+            role: "framing"
             notes: "0x00 on every read seen."
           - offset: 1
             length: 1
             name: "hours"
             type: "uint8"
+            role: "timestamp"
             unit: "h"
           - offset: 2
             length: 1
             name: "minutes"
             type: "uint8"
+            role: "timestamp"
             unit: "min"
           - offset: 3
             length: 1
             name: "seconds"
             type: "uint8"
+            role: "timestamp"
             unit: "s"
           - offset: 4
             length: 2
             name: "milliseconds"
             type: "uint16"
+            role: "timestamp"
             unit: "ms"
           - offset: 6
             length: 2
             name: "microseconds"
             type: "uint16"
+            role: "timestamp"
             unit: "us"
 
   - uuid: "0000fe21-0000-1000-8000-00805f9b34fb"

@@ -215,11 +215,13 @@ services:
             name: "min_log_sequence"
             type: "uint32"
             endianness: "little"
+            role: "framing"
           - offset: 4
             length: 4
             name: "max_log_sequence"
             type: "uint32"
             endianness: "little"
+            role: "framing"
           - offset: 8
             length: 13
             name: "raw_temperature_data"
@@ -236,12 +238,14 @@ services:
             name: "color_id"
             type: "uint8"
             mask: 0x1c
+            role: "identity"
             values: {"0": "yellow", "1": "grey"}
           - offset: 21
             length: 1
             name: "probe_id_zero_based"
             type: "uint8"
             mask: 0xe0
+            role: "identity"
             notes: "Displayed probe ID is this value + 1 (0..7 maps to IDs 1..8)."
           - offset: 22
             length: 1
@@ -299,6 +303,7 @@ services:
             name: "session_id"
             type: "uint32"
             endianness: "little"
+            role: "framing"
             notes: "Only present in 100-byte form. Zero is a normal unspecified value, not an error."
           - offset: 98
             length: 2
@@ -339,8 +344,7 @@ services:
                 type: "uint16"
                 endianness: "little"
                 description: "CRC-16/CCITT-FALSE over 04 08 <start LE32> <end LE32>; computed by the dedicated handler, not a schema auto role."
-            advanced: true
-            advanced_reason: "Large log ranges can produce many responses and keep a battery-powered probe busy. Bound the range to the advertised min/max sequence numbers and read incrementally."
+            notes: "Large log ranges can produce many responses and keep a battery-powered probe busy. Bound the range to the advertised min/max sequence numbers and read incrementally."
             verification: "reported"
           set_prediction:
             description: "Type 05 with two-byte packed prediction: setpoint in bits 0-9 (0.1 C), mode in bits 10-11 (0 none, 1 removal, 2 removal+resting)."
@@ -372,8 +376,7 @@ services:
                 type: "uint16"
                 endianness: "little"
                 description: "CRC-16/CCITT-FALSE over 0b 2c and all 44 alarm bytes. All 44 zero gives 0x60d2, bytes d2 60."
-            advanced: true
-            advanced_reason: "This replaces high and low alarm configuration for all eleven sensor/virtual-sensor positions. Read both arrays first and preserve unrelated records and tripped/alarming read-only bits; an error can suppress or create a cooking alarm."
+            notes: "This replaces high and low alarm configuration for all eleven sensor/virtual-sensor positions. Read both arrays first and preserve unrelated records and tripped/alarming read-only bits; an error can suppress or create a cooking alarm."
             verification: "reported"
           silence_alarms:
             description: "Type 0C, empty payload. Silences ordinary alarms but deliberately not critical overheat alarms."
