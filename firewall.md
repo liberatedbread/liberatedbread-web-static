@@ -2,7 +2,7 @@
 layout: default
 title: Block the Cloud, Keep the Device
 heading: Keep It Off the Internet
-description: How to stop a smart device phoning home — and taking a firmware update that removes local control — without breaking it on your own network. UniFi, MikroTik, OPNsense, OpenWrt, Firewalla and DNS sinkholes, with a Roomba worked example.
+description: How to stop a smart device phoning home — and taking a firmware update that removes local control — without breaking it on your own network. UniFi, MikroTik, OPNsense, OpenWrt, Firewalla, DNS sinkholes and TV ads, with a Roomba worked example.
 permalink: /firewall/
 ---
 
@@ -58,17 +58,82 @@ anything.
 
 | Lever | Strength | Cost |
 |---|---|---|
-| **Block WAN by IP or MAC** | Strong. The device simply can't route out. | Needs a fixed address. Per-device bookkeeping. |
-| **Isolate a whole VLAN** | Strongest, and scales to every IoT device at once. | Discovery stops crossing VLANs unless you fix it. Real work. |
+| **Block one device** | Strong. The device simply can't route out. | A rule for every device. |
+| **A separate network for all of them** (a VLAN) | The gold standard. One rule covers every device on it, including the ones you buy next year. | Real work, and your devices [stop showing up in scans](#a-separate-network-the-gold-standard). |
+| **A different DNS server for one device** | Weak against a device that wants out, but the right tool for [a TV's ads](#ads-on-a-tv). | Easy. Often a setting on the device itself. |
 | **DNS sinkhole** | Weak on its own. | Trivial. Good as a second layer or a first experiment. |
 
-If you have one Roomba, block by IP. If you have a house full of this stuff,
-build the VLAN — you'll do it once instead of thirty times.
+If you have one Roomba, block the Roomba. If you have a house full of this
+stuff, build the separate network — you'll do it once instead of thirty times.
 
-Whichever you pick, **give the device a fixed address first**. A DHCP
-reservation is fine and is what every recipe below assumes; the point is that a
-rule targeting `192.168.1.50` is worthless if tomorrow the device is
-`192.168.1.83`.
+If you block devices one at a time, three things decide whether the block holds:
+
+- **Match the MAC address, not the IP.** If your internet provider gives you
+  IPv6, a device can use that too. It picks its own IPv6 addresses and changes
+  them, so a rule for `192.168.1.50` never sees that traffic. The recipes below
+  match the MAC address wherever the router can.
+- **Restart the device afterwards.** Most routers apply a new rule only to new
+  connections. One that was already open carries on, and an update can arrive
+  through it.
+- **Give it a fixed address as well.** A DHCP reservation is fine. You'll need
+  the address if you ever have to add the device by hand, and any rule that can
+  only match an IP depends on it.
+
+---
+
+## A separate network: the gold standard
+
+Put your smart devices on a network of their own, usually with its own Wi-Fi
+name, and set three rules:
+
+1. **From that network to the internet:** block.
+2. **From that network to your main one:** block. A hijacked light bulb then
+   can't reach your computers.
+3. **From your main network to that one:** allow. Replies come back without a
+   rule of their own, so your phone and Home Assistant can still control
+   everything.
+
+> **The catch: your devices stop showing up in scans.** They announce themselves
+> with mDNS, SSDP or a broadcast, and none of those leave the network they were
+> sent on. The Liberated Bread app, Home Assistant and the vendor's app all stop
+> finding them at once. Nothing is broken: a device whose address you know still
+> does what you tell it.
+
+There are two ways around that.
+
+**Add devices by address.** Give each one a fixed address, then type that
+address into Home Assistant. Our app will take one too, with **Add by address**
+on the Wi-Fi scan screen, but only in versions after 0.0.4.
+
+**Have the router pass the announcements on.** An mDNS repeater covers about six
+in ten of the network devices we know how to find. The rest, Roombas and Kasa
+plugs among them, use SSDP or some kind of broadcast, and those need a broadcast
+relay.
+
+- *mDNS:* the **Multicast DNS** switch on UniFi, the `mdns-repeater` package on
+  OpenWrt, `os-mdns-repeater` on OPNsense, Avahi on pfSense, and a built-in
+  setting on MikroTik ([below](#mikrotik-routeros-7)).
+- *SSDP and broadcasts:* `os-udpbroadcastrelay` on OPNsense, and the UDP
+  Broadcast Relay package on pfSense.
+
+One exception: **Samsung's TVs refuse connections from another network**,
+whatever your router allows. Keep those on the same network as the phone or the
+Home Assistant box that controls them, and deal with them one at a time.
+
+---
+
+## Let a script do it (OpenWrt and MikroTik)
+
+On these two you don't have to write the rules by hand. Our
+[router setup script](https://liberatedbread.github.io/liberatedbread-protocol-specs/router-setup/)
+lists the devices on your network and asks about each one: block its internet
+access, block only its updates, filter its ads, or give it a DNS server you
+choose. It shows you what will change, makes the changes when you say yes, and
+can take them out again.
+
+So far it has only run on virtual routers, not real ones. Read what it prints
+before you say yes, and please
+[tell us how it went](https://github.com/liberatedbread/liberatedbread-protocol-specs/issues).
 
 ---
 
@@ -114,8 +179,8 @@ allows rather than blocks once you're in this mode.
 
 > **The gotcha that catches everyone.** Putting devices on their own VLAN
 > stops discovery dead. Turn on **Multicast DNS** for the IoT network
-> (**Settings → Networks → <the network> → Advanced**) so mDNS crosses the
-> boundary.
+> (**Settings → Networks →** *your IoT network* **→ Advanced**) so mDNS crosses
+> the boundary.
 >
 > That fixes mDNS and *only* mDNS. UniFi's reflector does not relay plain UDP
 > broadcast, so a device found by a broadcast probe — a Roomba on UDP 5678, a
@@ -127,42 +192,58 @@ allows rather than blocks once you're in this mode.
 
 ## MikroTik (RouterOS 7)
 
-An address list plus two forward rules. Add devices to the list later and
-nothing else changes — this is the nice thing about doing it MikroTik's way.
+One rule for IPv4, and the same one again for IPv6.
 
 ```
-# 1. Pin the address (adjust the server name to yours; defconf is the default)
+# 1. Pin the address the device has now
 /ip dhcp-server lease
-add address=192.168.88.50 mac-address=AC:F4:73:AA:BB:CC server=defconf \
-    comment="Roomba"
+make-static [find where mac-address=AC:F4:73:AA:BB:CC]
 
-# 2. One list, however many devices
-/ip firewall address-list
-add list=no-internet address=192.168.88.50 comment="Roomba"
-
-# 3. Drop anything from the list heading out of the WAN...
+# 2. Refuse whatever it sends anywhere but your LAN, and put that rule first
 /ip firewall filter
-add chain=forward action=drop src-address-list=no-internet \
-    out-interface-list=WAN comment="no-internet: block outbound"
+add chain=forward action=reject reject-with=icmp-admin-prohibited \
+    src-mac-address=AC:F4:73:AA:BB:CC out-interface-list=!LAN \
+    comment="no internet: Roomba"
+move [find where comment="no internet: Roomba"] [:pick [find where !dynamic] 0]
 
-# 4. ...and anything from the WAN heading to it.
-add chain=forward action=drop dst-address-list=no-internet \
-    in-interface-list=WAN comment="no-internet: block inbound"
+# 3. The same for IPv6
+/ipv6 firewall filter
+add chain=forward action=reject reject-with=icmp-admin-prohibited \
+    src-mac-address=AC:F4:73:AA:BB:CC out-interface-list=!LAN \
+    comment="no internet: Roomba"
+move [find where comment="no internet: Roomba"] [:pick [find where !dynamic] 0]
 ```
 
-Two things to check:
+If `move` answers that it can't move a rule before itself, the rule is already
+first.
 
-- **`WAN` must be a real interface list** containing your uplink. RouterOS's
+Three things to check:
+
+- **`LAN` must be a real interface list** containing your bridge. RouterOS's
   default configuration ships one; if you built the config by hand, confirm
-  with `/interface list member print`.
-- **Rule order.** The forward chain's default policy is accept, and the stock
-  `accept established,related,untracked` rule at the top only matches return
-  traffic — a new outbound connection still reaches your drop. But if you've
-  added your own `accept` rules for LAN→WAN, these two have to sit **above**
-  them. `/ip firewall filter print` and `move` as needed.
+  with `/interface list member print`. The rule refuses whatever leaves by an
+  interface outside that list, so a VPN isn't a way out either. If you control
+  the device from another network of yours, say a Home Assistant on its own
+  VLAN, add that network to the list too, or the device's answers are refused.
+- **Rule order.** The stock rules let any connection that is already open carry
+  on, and an `accept` rule of your own may let more through, so this rule goes
+  above them. Restart the device all the same: MikroTik's fasttrack lets an open
+  connection skip the firewall altogether.
+- **The chain.** Use `chain=forward`, not `chain=input`. `input` is traffic to
+  the router itself, and refusing that takes away the device's DHCP and DNS.
 
-Use `chain=forward`, not `chain=input`. `input` is traffic to the router
-itself, and dropping that takes away the device's DHCP and DNS.
+If your devices are on a VLAN, this repeats their mDNS announcements to your
+main network (RouterOS 7.16 or newer, with your own interface names). It needs
+the firewall rule too, because the stock firewall drops the announcements before
+the repeater sees them:
+
+```
+/ip dns set mdns-repeat-ifaces=bridge,vlan-iot
+/ip firewall filter
+add chain=input action=accept protocol=udp dst-port=5353 \
+    in-interface=vlan-iot comment="mDNS from the IoT network"
+move [find where comment="mDNS from the IoT network"] [:pick [find where !dynamic] 0]
+```
 
 Sinkholing a hostname as a second layer:
 
@@ -182,14 +263,22 @@ ready-made lists for more devices under
 Same shape on both. Order matters — firewall rules are evaluated top down and
 the first match wins, so the allow has to come first.
 
-1. **Services → DHCPv4 → <interface>** — add a static mapping.
-2. **Firewall → Aliases** — make a Host alias, e.g. `roomba`, holding that IP.
-   (Do this even for one device. When there are five, you edit the alias
-   instead of the rules.)
+1. **Services → DHCPv4 →** *your LAN* — add a static mapping.
+2. **Firewall → Aliases** — make an alias, e.g. `roomba`. On OPNsense, give it
+   the type **MAC addresses** and the device's MAC, which follows the device's
+   IPv6 addresses too. On pfSense, make a Host alias holding that IP. (Do this
+   even for one device. When there are five, you edit the alias instead of the
+   rules.)
 3. **Firewall → Rules → LAN**, in this order:
    - **Pass** — Source `roomba`, Destination `LAN net`. Keeps local control.
    - **Block** — Source `roomba`, Destination `any`. Everything else, including
      the internet.
+
+On OPNsense, set both rules to **IPv4+IPv6**.
+
+**pfSense and IPv6:** its ordinary rules can't match a MAC address, so the ones
+above only cover IPv4. If your network has IPv6, put the device on
+[a separate network](#a-separate-network-the-gold-standard) with no way out.
 
 If you have several internal subnets, use an RFC1918 alias as the pass
 destination instead of `LAN net`.
@@ -200,14 +289,19 @@ destination instead of `LAN net`.
 
 ```sh
 uci add firewall rule
-uci set firewall.@rule[-1].name='Block Roomba WAN'
+uci set firewall.@rule[-1].name='No internet: Roomba'
 uci set firewall.@rule[-1].src='lan'
 uci set firewall.@rule[-1].dest='wan'
-uci set firewall.@rule[-1].src_ip='192.168.1.50'
+uci set firewall.@rule[-1].src_mac='AC:F4:73:AA:BB:CC'
+uci set firewall.@rule[-1].proto='all'
 uci set firewall.@rule[-1].target='REJECT'
 uci commit firewall
-service firewall restart
+service firewall reload
 ```
+
+This covers IPv4 and IPv6. If you have a VPN in a firewall zone of its own, add
+the rule again with that zone as `dest`, or the device can leave that way. Then
+restart the device: OpenWrt lets its open connections carry on.
 
 `REJECT` rather than `DROP` on purpose: the device gets an immediate refusal
 instead of retrying a dead connection for minutes on end, which is easier on
@@ -269,21 +363,56 @@ it. To make it harder to escape:
 
 ---
 
+## Ads on a TV
+
+A TV needs the internet for streaming, so cutting it off isn't an option. What
+you can do is give the TV, and only the TV, a DNS server that doesn't answer for
+ad and tracking hosts.
+
+**Which server.** Your own Pi-hole or AdGuard Home, if you run one. If not,
+[AdGuard has a public one](https://adguard-dns.io/en/public-dns.html):
+`94.140.14.14`, with `94.140.15.15` as the second. AdGuard then sees the names
+your TV looks up.
+
+**Where to set it.** On the TV itself is easiest, and works with any router.
+Menus move between model years, but look for:
+
+- *Samsung:* **Settings → Network → Network Status → IP Settings → DNS setting →
+  Enter manually**
+- *LG:* **Settings → All Settings → Network**, pick your connection, then
+  **Advanced Wi-Fi Settings → Edit** and untick **Set automatically**
+
+If your TV has no such setting, the router can hand it a different DNS server.
+[Our script](#let-a-script-do-it-openwrt-and-mikrotik) does that on OpenWrt and
+MikroTik. On Firewalla, turn on **Ad Block** and apply it to the TV.
+
+**What to expect.** Fewer ads and less tracking in the TV's own menus. It can't
+remove YouTube's ads, or any others that come from the same servers as the
+video. It won't stop the TV's updates either. For an LG, the
+[blocklists above](#dns-sinkholing-pi-hole-adguard-home) cover those.
+
+---
+
 ## Check that it worked
 
 **Watch the drops.** Every platform above logs them: UniFi under Insights,
 MikroTik with `/log print` if you add `log=yes` to the rules, OPNsense/pfSense
 under Firewall → Log Files. Seeing the device try and fail is the confirmation.
 
-**Watch the wire — from the router, not from your laptop.** Run this *on* the
-router or AP, or on a machine fed by a mirrored/SPAN switch port:
+**Watch the wire — from the router, not from your laptop.** Run this as root
+*on* the router or AP, or on a machine fed by a mirrored/SPAN switch port:
 
 ```bash
-# Everything the device sends that isn't staying on the LAN.
-sudo tcpdump -ni eth0 host 192.168.1.50 and not net 192.168.1.0/24
+# Everything the device exchanges with the outside, over IPv4 and IPv6.
+# br-lan is OpenWrt's name for the LAN side. Use your own router's.
+tcpdump -ni br-lan 'ether host ac:f4:73:aa:bb:cc and (ip or ip6)
+  and not (src net 192.168.1.0/24 and dst net 192.168.1.0/24)
+  and not ether multicast and not net fe80::/10'
 ```
 
-Retries with no replies is a working block.
+A working block shows attempts that go nowhere: a `[S]` with no answer, or one
+met at once by a refusal (`[R.]` or `unreachable`), which comes from your own
+router. A longer exchange means the device is getting out.
 
 The location matters more than the filter. On switched Ethernet or Wi-Fi, an
 ordinary machine on the same subnet never receives traffic between the device
@@ -326,8 +455,8 @@ published, `disc-prod.iot.irobotapi.com` and `unauth2.prod.iot.irobotapi.com`
 among them, belong to the account sign-in that apps use to fetch the robot's
 password. Nothing public shows the robot itself calling them, so blocking them
 breaks that route and leaves the robot untouched. The robot's own link goes to
-an AWS IoT endpoint nobody has published. Block the robot by address, which
-needs no hostname at all. The details are in our
+an AWS IoT endpoint nobody has published. Block the robot itself, which needs
+no hostname at all. The details are in our
 [protocol spec](https://github.com/liberatedbread/liberatedbread-protocol-specs/blob/main/device-specs/devices/irobot-roomba.yaml).
 
 ### What you keep

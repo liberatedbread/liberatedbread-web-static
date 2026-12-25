@@ -156,8 +156,10 @@ consumer routers, is on [Keep It Off the Internet](/firewall/). The short
 version:
 
 1. Give the robot a **fixed IP** (a DHCP reservation is fine).
-2. Add a firewall rule blocking that IP from the WAN, **leaving LAN traffic
-   alone**.
+2. Add a firewall rule blocking the robot from the WAN, **leaving LAN traffic
+   alone**. Match its MAC address if your router can: that covers IPv6 too.
+3. Restart the robot or the router, so a connection that was already open
+   doesn't outlive the rule.
 
 What keeps working: everything in this guide. Local MQTT on 8883, discovery on
 UDP 5678, all your commands and all your sensors.
@@ -287,7 +289,7 @@ The real test: **unplug your internet**. Not the router — the WAN.
 
 Then plug the internet back in and confirm your firewall rule is actually doing
 something — your router's firewall log should show blocked connection attempts
-from the robot's IP. If it shows nothing at all, the rule may be matching the
+from the robot. If it shows nothing at all, the rule may be matching the
 wrong thing.
 
 ## Troubleshooting
