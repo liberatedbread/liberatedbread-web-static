@@ -103,6 +103,7 @@ device:
     been run against hardware here.
 
   identification:
+    local_name_advisory: true  # the owner can rename it
     local_name_prefixes: ["MOTIF II A.N.C.", "MONITOR III A.N.C."]
     manufacturer_data:
       company_id: 1626
@@ -786,6 +787,7 @@ services:
             length: 1
             name: "flags"
             type: "uint8"
+            role: "framing"
           - offset: 1
             length: 2
             name: "power_state"
