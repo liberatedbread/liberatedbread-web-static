@@ -46,29 +46,11 @@ cartridge has worked.
 
 ### eufyMake E1
 
-- **Refill it through a new hole.** iMakeStuff
-  [drills the cartridge](https://www.hackster.io/news/how-to-use-third-party-ink-in-a-eufymake-e1-uv-printer-c55addf8bf38),
-  fits a threaded insert with a plug, and injects the ink with a syringe.
-- **Or through the valve.** You can also
-  [get ink in without drilling](https://hackaday.com/2026/03/31/refill-uv-printer-ink-cartridges-like-its-the-late-90s/),
-  by holding the spring-loaded valve open. The
-  [teardown behind that](https://charliex2.wordpress.com/2026/03/29/eufy-e1-ink-refilling/)
-  has the details.
-- **Pull the trapped air out afterwards**, with a fine needle and a syringe.
-  [This refill mod](https://makerworld.com/en/models/2722353-eufymake-e1-ink-cartridge-mod-refilling)
-  covers it. Skip it and the nozzles can drip.
-- **It will say it's empty, and print anyway.** The level it shows is a software
-  estimate that a refill doesn't change. Keep track of what's really in there.
-- **It tracks an expiry date for each cartridge.** The printer has a setting to
-  use expired ink, but old UV ink can clog the printhead.
-- **Printhead and lamp:** the lamp peaks at 395 nm. eufyMake doesn't say which
-  printhead it uses.
-  [One write-up](https://wiki.nadinmacht.de/en/uv-printing/printers/eufymake-e1/),
-  citing a teardown, says it's probably a version of the Epson XP600.
-- **There's no drop-in third-party cleaning cartridge** that we could find. The
-  original holds 255 ml of cleaning fluid and 125 ml of moisturizing fluid in
-  separate tanks, and collects waste ink. It can be refilled and emptied by
-  syringe too. Never swap or mix the two fluids.
+The E1 has [its own page]({{ '/shop/eufymake-e1/' | relative_url }}), with the ways
+to refill it, how to look after the cleaning cartridge, and the filters, vent
+adapters and other parts people make for it. For ink, what matters is that its
+printhead is an Epson F1080, also sold as the XP600, and its lamp peaks at
+395 nm.
 
 ### xTool O1 Omni
 
