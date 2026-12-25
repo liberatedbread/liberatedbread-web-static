@@ -86,7 +86,7 @@ device:
       irregular-pulse flag when the record carries it. This spec and any
       client built from it are experimental and unaffiliated with Qardio;
       the manufacturer's instructions for use govern.
-    acknowledge_required: true
+    acknowledge_required: false
     advisory_url: "https://www.medm.com/assets/files/sensors/manuals/qardioarm.pdf"
 
   openness:
@@ -333,6 +333,7 @@ services:
             name: "flags_unit_kpa"
             type: "uint8"
             mask: 0x01
+            role: "framing"
             values:
               0: "mmHg"
               1: "kPa"
@@ -342,6 +343,7 @@ services:
             name: "flags_timestamp_present"
             type: "uint8"
             mask: 0x02
+            role: "framing"
             values:
               0: "absent"
               1: "present"
@@ -351,6 +353,7 @@ services:
             name: "flags_pulse_present"
             type: "uint8"
             mask: 0x04
+            role: "framing"
             values:
               0: "absent"
               1: "present"
@@ -360,6 +363,7 @@ services:
             name: "flags_user_id_present"
             type: "uint8"
             mask: 0x08
+            role: "framing"
             values:
               0: "absent"
               1: "present"
@@ -369,6 +373,7 @@ services:
             name: "flags_status_present"
             type: "uint8"
             mask: 0x10
+            role: "framing"
             values:
               0: "absent"
               1: "present"
@@ -445,8 +450,7 @@ services:
               no complete record within 180 s.
             encoding: "bytes"
             value: [0xf1, 0x01]
-            advanced: true
-            advanced_reason: "Inflates the cuff on a person. Confirm correct fitting and consent, attend until deflation, and keep cancel_measurement immediately available; never use start as a connection probe."
+            notes: "Inflates the cuff on a person. Confirm correct fitting and consent, attend until deflation, and keep cancel_measurement immediately available; never use start as a connection probe."
             verification: "reported"
           cancel_measurement:
             description: >

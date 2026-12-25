@@ -692,6 +692,30 @@
     "schema_version": "2020-12"
   },
   {
+    "name": "Amazon Cloud Cam",
+    "path": "device-specs/devices/amazon-cloud-cam.yaml",
+    "protocol": "ble",
+    "category": "camera",
+    "manufacturer": "Amazon",
+    "manufacturer_status": "shutdown",
+    "openness": "undocumented",
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "cloudcam-rescue",
+        "url": "https://github.com/dvdcastro/cloudcam-rescue",
+        "kind": "implementation",
+        "description": "The Bluetooth listing and setup client, plus an untested MQTT broker and video receiver."
+      },
+      {
+        "title": "AWS security bulletin AWS-2025-013",
+        "url": "https://aws.amazon.com/security/security-bulletins/AWS-2025-013/",
+        "description": "CVE-2025-6031 and Amazon's advice to stop using the camera."
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
     "name": "Amcrest / Dahua IP Camera / NVR",
     "path": "device-specs/devices/amcrest-dahua-camera.yaml",
     "protocol": "wifi",
@@ -3302,6 +3326,35 @@
     "schema_version": "2020-12"
   },
   {
+    "name": "Bluetooth Mesh light (any brand)",
+    "path": "device-specs/devices/bluetooth-mesh-light.yaml",
+    "protocol": "ble",
+    "category": "light",
+    "manufacturer": "Various (Bluetooth SIG standard)",
+    "manufacturer_status": "active",
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "Bluetooth Mesh Protocol specification",
+        "url": "https://www.bluetooth.com/specifications/specs/mesh-protocol/",
+        "kind": "standard",
+        "description": "Setup, keys, encryption, proxy connection and configuration messages."
+      },
+      {
+        "title": "Bluetooth Mesh Model specification",
+        "url": "https://www.bluetooth.com/specifications/specs/mesh-model-1-1/",
+        "kind": "standard",
+        "description": "The on/off, lightness, colour temperature and colour messages."
+      },
+      {
+        "title": "BlueZ mesh source",
+        "url": "https://github.com/bluez/bluez/tree/master/mesh",
+        "description": "Open mesh implementation for Linux; mesh-cfgclient can set nodes up."
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
     "name": "Bluetti Power Station (EP500 / V1 MODBUS family)",
     "path": "device-specs/devices/bluetti-power-station.yaml",
     "protocol": "ble",
@@ -3521,6 +3574,40 @@
         "url": "https://www.bosch-ebike.com/fileadmin/EBC/Service/Downloads/Bedienungsanleitungen/MY2024/BES2/Nyon2_BUI350/Bosch-eBike-Manual-BUI350_Nyon2_MY24_US_oReg_v1.pdf",
         "kind": "manual",
         "description": "Bosch's manual for the Nyon (2021), which it files under model number BUI350 — the number the app's device record carries. The Kiox is BUI330.\n"
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
+    "name": "Bosch GLM Laser Distance Meter",
+    "path": "device-specs/devices/bosch-glm-rangefinder.yaml",
+    "protocol": "ble",
+    "category": "sensor",
+    "manufacturer": "Bosch (Robert Bosch Power Tools)",
+    "manufacturer_status": "active",
+    "category_hierarchy": [
+      "measurement",
+      "distance"
+    ],
+    "openness": "undocumented",
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "Bosch-GLM50C-Rangefinder (BLE)",
+        "url": "https://github.com/ketan/Bosch-GLM50C-Rangefinder",
+        "kind": "implementation",
+        "description": "Python and ESP32 clients for the GLM 50-27 CG."
+      },
+      {
+        "title": "BOSCH-GLM-rangefinder (Bluetooth Classic)",
+        "url": "https://github.com/philipptrenz/BOSCH-GLM-rangefinder",
+        "kind": "implementation",
+        "description": "Python client for the GLM 100 C and GLM 50 C. No longer maintained."
+      },
+      {
+        "title": "ImageMeter: supported Bluetooth devices",
+        "url": "https://www.imagemeter.com/manual/bluetooth/devices/",
+        "description": "Which Bosch models are Classic, BLE, or need the newer pairing."
       }
     ],
     "schema_version": "2020-12"
@@ -3794,6 +3881,7 @@
     "category": "printer",
     "manufacturer": "Brother Industries, Ltd.",
     "manufacturer_status": "active",
+    "protocol_handler": "brother_pt_raster",
     "openness": "documented_api",
     "testing_status": "untested",
     "helpful_urls": [
@@ -4074,6 +4162,7 @@
         "notes": "Still contains the full Classic path in the reviewed release; used for authorized provisioning and ownership operations."
       }
     ],
+    "protocol_handler": "casambi_classic",
     "openness": "undocumented",
     "testing_status": "untested",
     "helpful_urls": [
@@ -4153,6 +4242,7 @@
         "notes": "Used for authorized first-time cloud provisioning and fixture ownership operations; steady-state BLE control can use a complete warm cache."
       }
     ],
+    "protocol_handler": "casambi_evolution",
     "openness": "undocumented",
     "testing_status": "untested",
     "helpful_urls": [
@@ -5224,7 +5314,7 @@
         "title": "EcoFlow downloads: app, user manuals and support documents",
         "url": "https://us.ecoflow.com/pages/download",
         "kind": "manual",
-        "description": "Vendor index of user manuals for every RIVER, DELTA and DELTA Pro model. Pick the exact model; the panel buttons used to recover from the advanced commands are described there."
+        "description": "Vendor index of user manuals for every RIVER, DELTA and DELTA Pro model. Pick the exact model; the panel buttons used to turn a unit back on are described there."
       },
       {
         "title": "rabits/ha-ef-ble",
@@ -6182,6 +6272,7 @@
     "category": "wearable",
     "manufacturer": "Even Realities",
     "manufacturer_status": "active",
+    "protocol_handler": "even_g1_bmp",
     "openness": "documented_api",
     "testing_status": "untested",
     "helpful_urls": [
@@ -7435,9 +7526,15 @@
     "protocol": "ble",
     "category": "wearable",
     "manufacturer": "GYDE (Gerbing Heated Clothing)",
-    "manufacturer_status": "active",
+    "manufacturer_status": "unsupported",
     "testing_status": "untested",
     "helpful_urls": [
+      {
+        "title": "Gyde: Thermogauge Bluetooth controller operation (PDF)",
+        "url": "https://web.archive.org/web/20190915164123/https://www.gerbing.com/Content/Images/uploaded/Gyde_How_it_works_PG3_bluetooth.pdf",
+        "kind": "manual",
+        "description": "Archived vendor page for the 7 V Thermogauge: how it plugs between garment and battery, and pairing in the app."
+      },
       {
         "title": "Home Assistant: snooz integration manifest",
         "url": "https://github.com/home-assistant/core/blob/dev/homeassistant/components/snooz/manifest.json",
@@ -9664,6 +9761,7 @@
       "display",
       "led_matrix"
     ],
+    "protocol_handler": "ipixel_windowed",
     "openness": "undocumented",
     "testing_status": "untested",
     "helpful_urls": [
@@ -11034,6 +11132,71 @@
         "url": "https://www.bluetooth.com/specifications/assigned-numbers/",
         "kind": "standard",
         "description": "Company identifiers (0x0397 is LEGO System A/S) and member service UUIDs (0xFEF6 is Wicentric)."
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
+    "name": "Leica DISTO D1 / D110 Laser Distance Meter",
+    "path": "device-specs/devices/leica-disto-d1.yaml",
+    "protocol": "ble",
+    "category": "sensor",
+    "manufacturer": "Leica Geosystems",
+    "manufacturer_status": "active",
+    "category_hierarchy": [
+      "measurement",
+      "distance"
+    ],
+    "openness": "undocumented",
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "leica-disto-transfer",
+        "url": "https://github.com/FablabPPR/leica-disto-transfer",
+        "kind": "implementation",
+        "description": "Python client for the D1 and D110: characteristics, unit codes, commands and timing."
+      },
+      {
+        "title": "ImageMeter: supported Bluetooth devices",
+        "url": "https://www.imagemeter.com/manual/bluetooth/devices/",
+        "description": "Which Leica models are Classic, BLE or encrypted."
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
+    "name": "Lenz Heated Wear Lithium Packs (rcB 1200 / 1400 / 1800 / 2000)",
+    "path": "device-specs/devices/lenz-heat-battery.yaml",
+    "protocol": "ble",
+    "category": "wearable",
+    "manufacturer": "Lenz Products GmbH",
+    "manufacturer_status": "active",
+    "aliases": [
+      "Lenz lithium pack rcB 1200",
+      "Lenz lithium pack insole rcB 1200",
+      "Lenz lithium pack rcB 1400",
+      "Lenz lithium pack rcB 1800",
+      "Lenz lithium pack rcB 2000",
+      "Lenz Heat Sock"
+    ],
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "Lenz lithium pack insole rcB 1200 instructions (PDF)",
+        "url": "https://cdn.shopify.com/s/files/1/0254/0388/3572/files/lithium_pack_insole_rcB_1200_Manual_online_A02.pdf",
+        "kind": "manual",
+        "description": "Vendor manual for the insole rcB 1200 pack, multilingual: button use, light meanings and the 10-second pairing hold. Other packs may differ."
+      },
+      {
+        "title": "Lenz heat app help centre",
+        "url": "https://lenzproducts.com/en/apps/help-center",
+        "kind": "vendor_support",
+        "description": "Vendor FAQ: nine app levels against three on the pack, up to 12 packs, and which packs have no Bluetooth."
+      },
+      {
+        "title": "Lenz heat app on Google Play",
+        "url": "https://play.google.com/store/apps/details?id=com.lenzproducts.heatapp2020",
+        "description": "The app this protocol was read from."
       }
     ],
     "schema_version": "2020-12"
@@ -13179,7 +13342,7 @@
     "helpful_urls": [
       {
         "title": "open_oura protocol and sync implementation (pinned)",
-        "url": "https://github.com/Th0rgal/open_oura/tree/e57c43ce5fe0cf9a646afa790bda3731be767507",
+        "url": "https://github.com/Th0rgal/open_oura/tree/ef5d6c3ac1b22e320a096dcfe4480fc10907ef6f",
         "kind": "implementation",
         "description": "Public owner-key BLE client; source of framing, authentication, history sync, reset and DFU-entry evidence used here."
       },
@@ -13462,6 +13625,28 @@
     "schema_version": "2020-12"
   },
   {
+    "name": "Peloton Bike (PL-01) Sensor Cable",
+    "path": "device-specs/devices/peloton-bike-pl01.yaml",
+    "protocol": "uart",
+    "category": "fitness",
+    "manufacturer": "Peloton",
+    "manufacturer_status": "active",
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "PeloMon part I: decoding Peloton",
+        "url": "https://ihaque.org/posts/2020/10/15/pelomon-part-i-decoding-peloton/",
+        "description": "The original work: recordings, message format and resistance table."
+      },
+      {
+        "title": "PeloMon part III: hardware",
+        "url": "https://ihaque.org/posts/2020/12/28/pelomon-part-iii-hardware/",
+        "description": "The level conversion used to connect a microcontroller."
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
     "name": "Petronics Mousr",
     "path": "device-specs/devices/petronics-mousr.yaml",
     "protocol": "ble",
@@ -13526,6 +13711,41 @@
         "url": "https://manualsnet.com/philips/ac0850-20-ac0850",
         "kind": "manual",
         "description": "Manual for the AC0850/20 compact purifier: first-time Wi-Fi setup with the Air+ app, the 3-second hold that re-enters pairing mode, and the 5-second mode-button hold that resets the filter counter.\n"
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
+    "name": "Philips Hue Light (Bluetooth)",
+    "path": "device-specs/devices/philips-hue-bluetooth.yaml",
+    "protocol": "ble",
+    "category": "light",
+    "manufacturer": "Signify (Philips Hue)",
+    "manufacturer_status": "active",
+    "category_hierarchy": [
+      "light",
+      "bulb"
+    ],
+    "openness": "undocumented",
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "HueBLE: Python client for Hue Bluetooth lights",
+        "url": "https://github.com/flip-dots/HueBLE",
+        "kind": "implementation",
+        "description": "Characteristics, value ranges, combined-state entries, effects and the Linux pairing workaround."
+      },
+      {
+        "title": "hue-ble-ctl",
+        "url": "https://github.com/Mic92/hue-ble-ctl",
+        "kind": "implementation",
+        "description": "Publishes a full GATT listing of an LWA001, with values."
+      },
+      {
+        "title": "philble",
+        "url": "https://github.com/npaun/philble",
+        "kind": "implementation",
+        "description": "An earlier client: advertised names and the 454 mired limit on some models."
       }
     ],
     "schema_version": "2020-12"
@@ -14331,6 +14551,23 @@
     "schema_version": "2020-12"
   },
   {
+    "name": "Radtel RT-950 Pro (programming cable)",
+    "path": "device-specs/devices/radtel-rt-950-pro.yaml",
+    "protocol": "uart",
+    "category": "other",
+    "manufacturer": "Radtel",
+    "manufacturer_status": "active",
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "CHIRP pull request 1778: RT-950 Pro",
+        "url": "https://github.com/kk7ds/chirp/pull/1778",
+        "description": "Support for reading and writing this radio in CHIRP. Not merged as of December 2026."
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
     "name": "ratgdo Garage-Door Controller (ESPHome)",
     "path": "device-specs/devices/ratgdo.yaml",
     "protocol": "wifi",
@@ -14392,7 +14629,7 @@
         "title": "Official Remootio WebSocket API v3 specification (pinned)",
         "url": "https://github.com/remootio/remootio-api-documentation/blob/d5f3cdd1f51711571065f363081db4295ec76f58/websocket_api_v3_specification.md",
         "kind": "protocol_writeup",
-        "description": "Vendor documentation for API versioning, mDNS, encrypted frames, sessions, QUERY and advanced actions."
+        "description": "Vendor documentation for API versioning, mDNS, encrypted frames, sessions, QUERY and actions."
       },
       {
         "title": "ivgg-me/aioremootio (pinned Python LAN client)",
@@ -15036,6 +15273,29 @@
         "url": "https://www.manualslib.com/manual/3741920/Sengled-W11-N11.html",
         "kind": "manual",
         "description": "Aggregator copy of the manual for the W11-N11 A19 Wi-Fi bulb (2700 K and 5000 K editions), 18 pages: Sengled Home app setup and the 2.4 GHz-only requirement. Pages 10-18 of the bundle are a different product (a light strip). ManualsLib answers non-browser clients with 403, so link checkers report it as blocked, not dead. No vendor-hosted PDF could be verified from here; Sengled's Zendesk support site did not complete a TLS handshake when checked.\n"
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
+    "name": "Sensel Morph (USB)",
+    "path": "device-specs/devices/sensel-morph.yaml",
+    "protocol": "uart",
+    "category": "other",
+    "manufacturer": "Sensel",
+    "manufacturer_status": "unsupported",
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "sensel/sensel-api",
+        "url": "https://github.com/sensel/sensel-api",
+        "description": "The maker's open library: register list, framing and examples."
+      },
+      {
+        "title": "sensel/morph-docs",
+        "url": "https://github.com/sensel/morph-docs",
+        "kind": "manual",
+        "description": "The maker's product and API documentation."
       }
     ],
     "schema_version": "2020-12"
@@ -16098,6 +16358,7 @@
       "display",
       "led_matrix"
     ],
+    "protocol_handler": "spotled",
     "testing_status": "verified",
     "testing_detail": "minimally-verified",
     "helpful_urls": [
@@ -17449,6 +17710,23 @@
     "schema_version": "2020-12"
   },
   {
+    "name": "WaterRower S4 / S5 Monitor (USB)",
+    "path": "device-specs/devices/waterrower-s4-s5.yaml",
+    "protocol": "uart",
+    "category": "fitness",
+    "manufacturer": "WaterRower",
+    "manufacturer_status": "active",
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "WaterRower: water rowing machines",
+        "url": "https://www.waterrower.com/",
+        "description": "The maker. It gives the USB protocol document to developers."
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
     "name": "WaterRower ComModule / SmartRow",
     "path": "device-specs/devices/waterrower-smartrow.yaml",
     "protocol": "ble",
@@ -18110,6 +18388,7 @@
       "light",
       "led"
     ],
+    "protocol_handler": "wyze_mesh_lan",
     "openness": "undocumented",
     "testing_status": "untested",
     "helpful_urls": [
@@ -18437,6 +18716,61 @@
         "url": "https://images.carid.com/xkglow/products/pdf/xk-chrome-kit-2-installation-instructions.pdf",
         "kind": "manual",
         "description": "Vendor installation instructions, retailer-hosted, covering the controller this spec's BLE protocol drives.\n"
+      }
+    ],
+    "schema_version": "2020-12"
+  },
+  {
+    "name": "xTool O1 Omni (DT002)",
+    "path": "device-specs/devices/xtool-o1-omni.yaml",
+    "protocol": "wifi",
+    "category": "printer",
+    "manufacturer": "xTool / Makeblock",
+    "manufacturer_status": "active",
+    "aliases": [
+      "xTool O1",
+      "O1 Omni Printer",
+      "Omni Printer O1",
+      "DT002"
+    ],
+    "companion_apps": [
+      {
+        "name": "xTool Studio",
+        "role": "primary",
+        "platform": "cross_platform",
+        "url": "https://www.xtool.com/pages/software",
+        "notes": "Windows/macOS 1.12.8 with DT002 module 0.8.6. App parameter defaults are reported, not firmware acceptance tests."
+      },
+      {
+        "name": "xTool Studio mobile",
+        "role": "alternative",
+        "platform": "android",
+        "package": "com.makeblock.xcs",
+        "url": "https://play.google.com/store/apps/details?id=com.makeblock.xcs",
+        "notes": "Android 2.2.1 (469). O1 resources are downloaded on demand; full mobile parameter parity is unverified."
+      }
+    ],
+    "protocol_handler": "xtool_ws_v2",
+    "openness": "undocumented",
+    "testing_status": "untested",
+    "helpful_urls": [
+      {
+        "title": "ha-xtool WS-V2 and O1 implementation (pinned)",
+        "url": "https://github.com/thecodingdad/ha-xtool/tree/b9ed34eeb9eb7b562e5eaab8c8570527eaa4304c",
+        "kind": "implementation",
+        "description": "Public local client with encrypted discovery, pairing, O1 telemetry, pushes and bounded light/purifier control."
+      },
+      {
+        "title": "xTool WS-V2 and O1 DT002 protocol record (pinned)",
+        "url": "https://github.com/thecodingdad/ha-xtool/blob/b9ed34eeb9eb7b562e5eaab8c8570527eaa4304c/docs/PROTOCOL.md",
+        "kind": "protocol_writeup",
+        "description": "Detailed discovery, frame, pairing, read/push/write and firmware-specific evidence used by this spec."
+      },
+      {
+        "title": "xTool O1 Omni user manual",
+        "url": "https://support.xtool.com/article/3084",
+        "kind": "manual",
+        "description": "Official O1 Omni hardware, setup, maintenance and model-specific print-mode guidance; app-only parameter limits are identified separately in this spec."
       }
     ],
     "schema_version": "2020-12"

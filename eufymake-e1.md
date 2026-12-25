@@ -114,6 +114,32 @@ eufyMake's
 has all of that but the goggles. Buying the pieces separately gets you more of
 each.
 
+### One owner's homemade kit
+
+An E1 owner on Reddit skips the maker's kit and uses these instead. It's one
+person's list, and we haven't tried it, so take it as possible rather than
+recommended:
+
+- Super Lube 51004, a synthetic oil with PTFE, for the oil
+- CALCA UV/UV DTF cleaning solution, 32 oz
+- CALCA 5.9 in foam swabs
+- Kimwipes, for the cloths
+- 4 mil nitrile gloves
+- 60 ml Luer-lock syringes and 14-gauge, 4 in blunt needles, which the maker's
+  kit doesn't have
+- 3D-printed scrapers
+
+If you copy it:
+
+- **Get the UV cleaner.** CALCA also sells one for water-based DTF ink, in the
+  same size. We couldn't find either CALCA or eufyMake saying the UV one is safe
+  for the E1.
+- **The oil isn't a known match.** eufyMake's is sold as anti-rust oil, and we
+  don't know how the two compare. Use it only where eufyMake's steps call for
+  oil, and keep it off the nozzles and the encoder strip.
+- **Go easy with printed scrapers.** eufyMake's are silicone. Hard plastic can
+  scratch, so keep it away from the nozzles.
+
 ## Buy these from eufyMake
 
 - **Ink pads, scrapers and foam pads.** We found no third-party ones. They come
