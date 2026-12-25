@@ -80,6 +80,11 @@ jobs:
       - name: Check internal links
         run: ruby script/check-links.rb _site
 
+      # Every installed app reads app/banner.json, and ignores a broken one
+      # without telling anyone.
+      - name: Check the mobile app's ads
+        run: ruby script/check-app-banner.rb _site
+
       # `phase0` in _config.yml gates the root page, sitemap coverage and
       # devices-feed autodiscovery together. This asserts the built site agrees
       # with the flag, so a half-flipped launch fails here instead of putting

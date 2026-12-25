@@ -61,6 +61,12 @@ jobs:
       - name: Check internal links
         run: ruby script/check-links.rb _site
 
+      # The mobile app downloads app/banner.json at launch and silently ignores
+      # what it can't use, so a typo or a renamed device spec would just make an
+      # ad disappear.
+      - name: Check the mobile app's ads
+        run: ruby script/check-app-banner.rb _site
+
       # _layouts/device.html compares `hardware_verified` against the boolean
       # `true`, because in Liquid every string is truthy and a quoted "false"
       # would otherwise read as a verification claim. That comparison makes a
