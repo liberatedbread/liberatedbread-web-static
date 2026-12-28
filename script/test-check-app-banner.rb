@@ -77,8 +77,8 @@ fits = base_config.tap { |c| c["banner"]["message"] = "\u{1F35E}" * 100 }
 expect "200 UTF-16 units fit", JSON.generate(fits), status: 0
 
 renamed = base_config.tap { |c| c["targets"][0]["match"]["spec_keys"] = ["Old Name|Old Maker"] }
-expect "an unknown spec key says to keep the old key", JSON.generate(renamed),
-       status: 1, output: "keep the old spec key next to the new one"
+expect "an unknown spec key says to switch to the new key", JSON.generate(renamed),
+       status: 1, output: "switch to the new spec key"
 
 if @failures.zero?
   puts "All check-app-banner tests passed."

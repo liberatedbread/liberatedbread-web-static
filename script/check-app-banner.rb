@@ -113,8 +113,8 @@ def check_match(match, catalogue, where)
 
     (values - catalogue[axis]).each do |value|
       fail! "#{where}: #{axis} entry #{value.inspect} matches no spec in device-specs/. " \
-            "Was the device renamed upstream? If so, keep the old spec key next to the new one " \
-            "until apps carrying the new specs are out: older apps still match the old key."
+            "Was the device renamed upstream? If so, switch to the new spec key, and add its " \
+            "category if older apps (which still know only the old key) should keep showing the ad."
     end
   end
   return unless MATCH_KEYS.all? { |axis| match.fetch(axis, []) == [] }
