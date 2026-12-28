@@ -17,7 +17,7 @@ When a company shuts down its cloud servers, "smart" devices often become paperw
 - **Safety-first documentation** — mandatory de-energize steps for any hardware work
 - **Protocol reference** — links to machine-readable specs in [liberatedbread-protocol-specs](https://github.com/liberatedbread/liberatedbread-protocol-specs)
 
-We also make a free, open-source [Android app](/app/) that talks to devices directly over Bluetooth and your own Wi-Fi, and a [Home Assistant integration](/ha-plugins/).
+We also make a free, open-source [Android app](/app/) that controls devices locally over Bluetooth and your own Wi-Fi when it can, with no Liberated Bread account (a few devices need their maker's cloud; see the [privacy policy](/privacy/)), and a [Home Assistant integration](/ha-plugins/).
 
 ## The Name
 
