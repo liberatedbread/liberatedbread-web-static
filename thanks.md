@@ -1,7 +1,7 @@
 ---
 layout: base
 title: Thanks for Subscribing
-description: You're on the Liberated Bread newsletter list. We'll let you know when we launch.
+description: You're on the Liberated Bread newsletter list. We'll email you new guides and project updates.
 permalink: /thanks/
 sitemap: false
 ---
@@ -13,8 +13,8 @@ sitemap: false
     <h1 class="font-serif text-3xl md:text-4xl mb-4">You're on the list! 🍞</h1>
 
     <p class="text-lg text-bread-khaki mb-4">
-      Thanks for subscribing. We'll let you know when Liberated Bread launches — new
-      device guides, project updates, and freshly freed hardware.
+      Thanks for subscribing. We'll email you new device guides, project updates,
+      and freshly freed hardware.
     </p>
 
     <p class="text-bread-khaki/70 mb-8">
