@@ -134,6 +134,10 @@ If you copy it:
 - **Get the UV cleaner.** CALCA also sells one for water-based DTF ink, in the
   same size. We couldn't find either CALCA or eufyMake saying the UV one is safe
   for the E1.
+- **Read the cleaner's safety data sheet first.** Many UV ink cleaners are
+  flammable. Keep flames and heat away, close the bottle after each use, put
+  used wipes and swabs in a sealed bag, and let everything dry before you
+  switch the printer on or cure a print.
 - **The oil isn't a known match.** eufyMake's is sold as anti-rust oil, and we
   don't know how the two compare. Use it only where eufyMake's steps call for
   oil, and keep it off the nozzles and the encoder strip.
