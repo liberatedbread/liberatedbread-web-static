@@ -67,6 +67,11 @@ jobs:
       - name: Check the mobile app's ads
         run: ruby script/check-app-banner.rb _site
 
+      # The checker mirrors the app's parser; these fixtures pin the rules
+      # that are easy to drift from it (integer version, UTF-16 lengths).
+      - name: Self-test the ads checker
+        run: ruby script/test-check-app-banner.rb
+
       # _layouts/device.html compares `hardware_verified` against the boolean
       # `true`, because in Liquid every string is truthy and a quoted "false"
       # would otherwise read as a verification claim. That comparison makes a
