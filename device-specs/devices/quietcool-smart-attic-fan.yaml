@@ -355,7 +355,7 @@ services:
                 type: "string"
                 description: "LOW/HIGH on reported two-speed fans; MEDIUM only after exact live FanType THREE, for timer and humidity speed alike."
           start_timer:
-            description: "Advanced two-step start: send SetTime, then require V1 Result=Success on the sole in-flight SetTime (any present Api must also match) or V2 A=7,F=TRUE before SetMode Timer. Failure, malformed, wrong-operation and timeout outcomes emit no Timer activation."
+            description: "Two-step start: send SetTime, then require V1 Result=Success on the sole in-flight SetTime (any present Api must also match) or V2 A=7,F=TRUE before SetMode Timer. Failure, malformed, wrong-operation and timeout outcomes emit no Timer activation."
             notes: "Starts a mains-powered fan at the selected speed and duration. Confirm the installation, current FanType and values, and keep ordinary Idle stop available for recovery."
             verification: "reported"
             parameters:
@@ -769,7 +769,7 @@ evidence:
     firmware images and hashes, including 4.5. OTA transfer and installation
     remain outside this bounded profile; no executable update surface is added.
   offline_verification: >
-    scripts/test_quietcool_smart_attic_fan_spec.py independently transcribes
+    tests/test_quietcool_smart_attic_fan_spec.py independently transcribes
     the published matcher, stream decoder, login/state normalizers, humidity
     rules and command sequences using only the Python standard library for
     protocol operations. PyYAML only reads the spec and pytest only runs it.
