@@ -129,10 +129,12 @@ On these two you don't have to write the rules by hand. Our
 lists the devices on your network and asks about each one: block its internet
 access, block only its updates, filter its ads, or give it a DNS server you
 choose. It shows you what will change, makes the changes when you say yes, and
-can take them out again.
+can take them out again. It can also ask your iRobot account which Roombas you
+have, because some can't do without iRobot's cloud.
 
-So far it has only run on virtual routers, not real ones. Read what it prints
-before you say yes, and please
+So far it has only run on virtual routers, not real ones, and nobody has tried
+the iRobot sign-in with a real account yet. Read what it prints before you say
+yes, and please
 [tell us how it went](https://github.com/liberatedbread/liberatedbread-protocol-specs/issues).
 
 ---
@@ -430,10 +432,11 @@ be updated out from under you.
 
 ## Worked example: an iRobot Roomba
 
-Wi-Fi Roombas run an MQTT broker on the robot itself, which keeps working with
-no internet at all. The 2025 model line ships without that broker — which is a
-fairly direct demonstration of why you'd want to freeze the firmware on the one
-you have.
+Wi-Fi Roombas from 2024 or earlier run an MQTT broker on the robot itself, which
+keeps working with no internet at all. The 2025 line has none you can rely on —
+which is a fairly direct demonstration of why you'd want to freeze the firmware
+on an older one. [Check which one you
+have](/devices/roomba/#check-which-robot-you-have-first) before you block it.
 
 > **Do this in the right order.** Get the robot's password *first*, block it
 > *second*. One of the two ways to get that password goes through iRobot's
@@ -451,7 +454,7 @@ you have.
 | UDP 123 (NTP) | Time servers | See below. |
 
 **Don't use a DNS blocklist for this one.** The iRobot hostnames you'll find
-published, `disc-prod.iot.irobotapi.com` and `unauth2.prod.iot.irobotapi.com`
+published, `disc-prod.iot.irobotapi.com` and `unauth3.prod.iot.irobotapi.com`
 among them, belong to the account sign-in that apps use to fetch the robot's
 password. Nothing public shows the robot itself calling them, so blocking them
 breaks that route and leaves the robot untouched. The robot's own link goes to

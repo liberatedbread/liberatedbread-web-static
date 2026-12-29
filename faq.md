@@ -55,7 +55,7 @@ Some devices are locked down enough that there's no other way in. Rescuing an ol
 
 ## Why block a device from the internet at all?
 
-Because an over-the-air firmware update is the most likely way local control disappears. It has already happened: TP-Link closed port 9999 on newer Kasa hardware, and iRobot's 2025 Roombas ship with no local MQTT broker at all. A device that can't reach the vendor keeps the protocol it shipped with. [Keep It Off the Internet](/firewall/) walks through doing that without breaking discovery or local control.
+Because an over-the-air firmware update is the most likely way local control disappears. It has already happened: TP-Link closed port 9999 on newer Kasa hardware, and iRobot's 2025 Roombas ship without local control you can rely on. A device that can't reach the vendor keeps the protocol it shipped with. [Keep It Off the Internet](/firewall/) walks through doing that without breaking discovery or local control.
 
 ## Will my device lose features without the cloud?
 
