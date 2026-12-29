@@ -17,7 +17,7 @@ device:
       by this project, and no Casambi account or owner network was accessed.
       Wire facts are reported from static app analysis and pinned public clients.
       All cryptographic and state vectors below are fresh synthetic examples,
-      independently transcribed in scripts/test_casambi_evolution_spec.py.
+      independently transcribed in tests/test_casambi_evolution_spec.py.
   protocol: "ble"
   transport: "ble-gatt"
   category: "light"
@@ -569,7 +569,7 @@ protocol_details:
         units: "network.units[]: deviceID (what a command addresses), uuid, address, name, type (the fixture id for GET /fixture/<id>), firmware"
         groups: "network.grid.cells[] where type is 2: groupID, name, and cells[] where type is 1, whose `unit` is a deviceID"
         scenes: "network.scenes[]: sceneID, name"
-      login_failure: "Both clients treat any status but 200 from POST /network/<id>/session as a refused login. Which one a wrong password gets is not recorded."
+      login_failure: "Both clients treat any status but 200 from POST /network/<id>/session as a refused login. A third client, lian/esp32-casambi, labels 401 and 403 as a wrong password; no recorded reply confirms which one is sent."
     current_public_base: "https://api.casambi.com"
     app_generation_base: "https://api.casambi.com/api/"
     route_difference: "The pinned public client uses the no-/api flow below. The reviewed Android generation separately constructs the same calls beneath /api/; do not combine an /api/ base with these already-rooted paths or describe its full sync as GET."
@@ -638,7 +638,7 @@ protocol_details:
       - "After the final block send 05 APPLY without response. Never send apply for an incomplete or unverified container."
     recovery: "Interrupted-update result and update-mode advertising are unknown; do not infer Nordic DFU defaults"
   test_vectors:
-    provenance: "Fresh synthetic inputs generated for this spec: private scalars 1 and 2, sequential nonces/keys and invented unit/target ids. No real network secret, topology, address or capture. scripts/test_casambi_evolution_spec.py independently rebuilds every value."
+    provenance: "Fresh synthetic inputs generated for this spec: private scalars 1 and 2, sequential nonces/keys and invented unit/target ids. No real network secret, topology, address or capture. tests/test_casambi_evolution_spec.py independently rebuilds every value."
     node_info:
       hex: "012b9e00051234000102030405060708090a0b0c0d0e0f"
       expected: {raw_version: 43, protocol: 11, mtu: 158, unit_id: 5, flags: 4660, nonce_hex: "000102030405060708090a0b0c0d0e0f"}

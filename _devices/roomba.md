@@ -33,12 +33,20 @@ reading the rest.
 
 | Model | Local control |
 |---|---|
-| 690, 890, 960, 980, e5/e6, i3–i8, j7/j9, s9, Braava jet m6 | **Yes** — this guide applies |
-| Roomba 105, 205, Combo 405 (2025 line) | **No** — local broker removed; connecting to 8883 is refused outright |
+| Wi-Fi models of the 600, 800 and 900 series, e5/e6, i1–i8, j5–j9, s9, Combo j7/j9/10 Max, Combo and Vac Essential, Braava jet m6 | **Yes** — this guide applies |
+| 104, 105, 205, 405, 505, 705 and the rest of the 2025 line | **No** — nothing you can rely on |
 
-If you have one of the 2025 models, there is nothing on the robot to talk to.
-The rest of this page will not help, and it is better to know that now than
-after an evening of handshakes that cannot succeed. What you can still do is
+**Go by the model number, not the name.** Two robots are sold as "Roomba 675".
+The older one's number starts with `R675`, and this guide applies. The 2025
+Combo's starts with `V1`, and it doesn't. [This
+list](https://liberatedbread.github.io/liberatedbread-protocol-specs/devices/irobot-roomba-v4/#is-yours-one-of-these)
+has the numbers of the 2025 line, and how to find yours.
+
+If you have one of the 2025 models, the rest of this page will not help, and it
+is better to know that now than after an evening of handshakes that cannot
+succeed. Owners of a 104 and a 105 found nothing on the robot to talk to. A 705
+Vac does have a local port, but it takes a modified TLS library to get in, and
+the port closes again at a reboot. What you can still do is
 [keep it off the internet]({{ '/firewall/' | relative_url }}) — the firewall
 guide works on any device — but you will lose the vendor app along with the
 cloud, because on those models the app IS the cloud.
@@ -54,8 +62,8 @@ So on those robots there's nothing to fix. What there is, is something to
 protect.
 
 iRobot filed Chapter 11 in December 2025 and was bought by Picea Robotics in
-January 2026. More to the point: the **2025 model line ships with the local
-broker removed.** That is the direction of travel, and the delivery mechanism
+January 2026. More to the point: the **2025 model line ships without local
+control you can rely on.** That is the direction of travel, and the delivery mechanism
 for applying it to a robot that still has one is a firmware update.
 
 That is what makes this worth doing now rather than eventually. An older robot
@@ -156,8 +164,10 @@ consumer routers, is on [Keep It Off the Internet](/firewall/). The short
 version:
 
 1. Give the robot a **fixed IP** (a DHCP reservation is fine).
-2. Add a firewall rule blocking that IP from the WAN, **leaving LAN traffic
-   alone**.
+2. Add a firewall rule blocking the robot from the WAN, **leaving LAN traffic
+   alone**. Match its MAC address if your router can: that covers IPv6 too.
+3. Restart the robot or the router, so a connection that was already open
+   doesn't outlive the rule.
 
 What keeps working: everything in this guide. Local MQTT on 8883, discovery on
 UDP 5678, all your commands and all your sensors.
@@ -287,7 +297,7 @@ The real test: **unplug your internet**. Not the router — the WAN.
 
 Then plug the internet back in and confirm your firewall rule is actually doing
 something — your router's firewall log should show blocked connection attempts
-from the robot's IP. If it shows nothing at all, the rule may be matching the
+from the robot. If it shows nothing at all, the rule may be matching the
 wrong thing.
 
 ## Troubleshooting
