@@ -20,8 +20,9 @@ phase0: false
 
 title: Liberated Bread
 description: >-
-  Reclaim your household hardware. Step-by-step guides for liberating abandoned
-  IoT devices from dead cloud services.
+  Liberate your hardware. A free, open-source app that finds and
+  controls the smart devices around you, plus guides for freeing hardware from
+  dead cloud services.
 url: https://liberatedbread.com
 
 # MUST stay empty. The site is served from the apex via CNAME, not from

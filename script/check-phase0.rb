@@ -52,7 +52,7 @@ check(failures, !index.include?("<script"),
 
 if phase0
   puts "\nexpecting the Phase 0 teaser, and nothing advertised to machines:"
-  check failures, index.include?("Reclaim your household hardware. Coming soon."),
+  check failures, index.include?("Liberate your hardware. Coming soon."),
         "/ is the coming-soon teaser"
   check failures, !index.include?("<nav"),
         "/ has no navigation bar"
@@ -69,7 +69,7 @@ if phase0
         "sitemap.xml lists only / (got #{locs.size}: #{locs.join(', ')})"
 else
   puts "\nexpecting the launched site, fully advertised:"
-  check failures, index.include?("Reclaim Your Household Hardware"),
+  check failures, index.include?("Liberate Your Hardware"),
         "/ is the full landing page"
   check failures, index.include?("/feed/devices.xml"),
         "/ advertises the devices feed"

@@ -6,18 +6,20 @@ heading: About Liberated Bread
 permalink: /about/
 ---
 
-Liberated Bread is a project by **Pigs Can Fly Labs LLC** — a small business that likes to do cool shit with hardware. We publish step-by-step guides for liberating abandoned IoT devices from dead cloud services.
+Liberated Bread is a project by **Pigs Can Fly Labs LLC** — a small business that likes to do cool shit with hardware. We make a free, open-source app that finds and controls smart devices, and publish guides for freeing hardware from dead cloud services.
 
 ## What We Do
 
-When a company shuts down its cloud servers, "smart" devices often become paperweights. Liberated Bread publishes guides that walk you through keeping those devices working — offline, local, and free. Every guide includes:
+When a company shuts down its cloud servers, "smart" devices often become paperweights. We'd rather yours kept working.
+
+Start with the [Android app](/app/), which finds the devices around you and controls them over Bluetooth and your own Wi-Fi whenever it can. There's a [Home Assistant integration](/ha-plugins/) too.
+
+If you're trying to liberate a specific device, we also publish [step-by-step guides](/devices/). Every guide includes:
 
 - **What you're liberating from** — the dead cloud service or proprietary lock-in
 - **Step-by-step instructions** — router config, Home Assistant setup, 3D-printed hardware mods
 - **Safety-first documentation** — mandatory de-energize steps for any hardware work
 - **Protocol reference** — links to machine-readable specs in [liberatedbread-protocol-specs](https://github.com/liberatedbread/liberatedbread-protocol-specs)
-
-We also make a free, open-source [Android app](/app/) that talks to devices directly over Bluetooth and your own Wi-Fi, and a [Home Assistant integration](/ha-plugins/).
 
 ## The Name
 

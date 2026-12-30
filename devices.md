@@ -17,6 +17,11 @@ permalink: /devices/
     nobody here has tried it on the real thing yet.
   </p>
 
+  <p class="text-bread-khaki/80 max-w-2xl mt-4">
+    Not sure what you have? <a href="{{ '/app/' | relative_url }}">Get the app</a> and
+    scan: it tells you what each device nearby probably is.
+  </p>
+
   <h2 class="font-serif text-2xl mt-10 mb-2">Step-by-step guides</h2>
 
   <p class="text-bread-khaki/80 max-w-2xl">
