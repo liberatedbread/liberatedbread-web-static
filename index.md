@@ -5,6 +5,6 @@
 layout: home
 
 title: Liberated Bread
-description: Reclaim your household hardware. A free, open-source app that finds and controls the smart devices around you, plus guides for freeing hardware from dead cloud services.
+description: Liberate your hardware. A free, open-source app that finds and controls the smart devices around you, plus guides for freeing hardware from dead cloud services.
 permalink: /
 ---
