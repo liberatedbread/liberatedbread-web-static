@@ -29,7 +29,7 @@ None of that leaves the house, and none of it should be touched.
 
 Three things have to keep working:
 
-| | Why |
+| Keep working | Why |
 |---|---|
 | **Unicast traffic on your LAN** | The actual control channel. HTTP, MQTT, whatever the device speaks. |
 | **Multicast and broadcast on the device's subnet** | mDNS (5353), SSDP (1900) and vendor discovery probes are how anything finds the device in the first place. |

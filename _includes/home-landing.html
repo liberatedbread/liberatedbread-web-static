@@ -14,7 +14,7 @@
 <main id="content" class="flex-1">
 
   <!-- HERO: install the app -->
-  <section class="px-4 py-12 md:py-20 max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+  <section class="lb-page py-12 md:py-20 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
     <div class="text-center md:text-left">
       <h1 class="font-serif text-4xl md:text-5xl text-bread-accent mb-4">Liberate Your Hardware.</h1>
       <p class="text-lg md:text-xl text-bread-khaki mb-8">
@@ -29,7 +29,7 @@
   </section>
 
   <!-- HOW IT WORKS -->
-  <section class="px-4 py-12 max-w-5xl mx-auto">
+  <section class="lb-page py-12">
     <h2 class="font-serif text-2xl text-bread-accent text-center mb-8">How It Works</h2>
     <ol class="grid grid-cols-1 md:grid-cols-3 gap-6 list-none p-0 text-center" role="list">
       <li>
@@ -53,7 +53,7 @@
        devices the app can only identify. -->
   {%- assign catalogue = site.data.device_specs | where_exp: "s", "s.stage != 'reference'" -%}
   {%- assign checked = catalogue | where: "stage", "hardware" %}
-  <section class="px-4 py-12 max-w-5xl mx-auto text-center">
+  <section class="lb-page py-12 text-center">
     <h2 class="font-serif text-2xl text-bread-accent mb-8">Got a specific device in mind?</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
       <div class="bg-bread-base-dark border border-bread-steel/30 rounded-lg p-6">
@@ -65,7 +65,7 @@
         <p class="text-bread-khaki/80 m-0">That might be a firewall rule, a password to fetch or a part to 3D print. We're writing step-by-step guides, starting with {% for device in site.data.devices.devices %}<a href="{{ '/devices/' | append: device.slug | append: '/' | relative_url }}">{{ device.name }}</a>{% if forloop.last %}{% elsif forloop.rindex == 2 %} and {% else %}, {% endif %}{% endfor %}.</p>
       </div>
     </div>
-    <p class="mt-8 mb-3"><a href="{{ '/devices/#all-devices' | relative_url }}" class="inline-block px-6 py-3 rounded border border-bread-accent text-bread-accent hover:text-bread-accent-bright font-semibold no-underline transition-colors">See all {{ catalogue | size }} devices</a></p>
+    <p class="mt-8 mb-3"><a href="{{ '/devices/#all-devices' | relative_url }}" class="lb-button lb-button--outline">See all {{ catalogue | size }} devices</a></p>
     <p class="text-sm text-bread-khaki/70">Most haven't been tried on the real thing yet, and some the app can only identify. The list says which.</p>
   </section>
 

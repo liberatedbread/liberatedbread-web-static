@@ -30,7 +30,7 @@
 
 {% include device-filter.html devices=catalogue %}
 
-<nav class="lb-group-links" aria-label="Device categories">
+<nav class="lb-links" aria-label="Device categories">
   {%- for group in groups %}
   <a href="#category-{{ group.name | slugify }}" data-lb-group-link>{{ group.name }}</a>
   {%- endfor %}
