@@ -1,7 +1,8 @@
 # _data/devices.yml — Device catalog for Liberated Bread
 # Schema version: 1 (DESIGN Appendix B)
 #
-# These are the devices with a GUIDE: the cards at the top of /devices/ and on /.
+# These are the devices with a GUIDE: the cards at the top of /devices/
+# and the guide links on /.
 # The full device list on /devices/ is not kept here. It is generated from the
 # specs' YAML by script/sync-device-specs.rb, which reads one thing from this
 # file: an entry's `protocol_spec` marks that device "Guide" in the list. Re-run

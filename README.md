@@ -1,8 +1,9 @@
 # liberatedbread-web-static
 
 The static site behind **[liberatedbread.com](https://liberatedbread.com)** — a
-[Pigs Can Fly Labs LLC](https://pigscanfly.ca) project publishing step-by-step
-guides for liberating abandoned IoT devices from dead cloud services.
+[Pigs Can Fly Labs LLC](https://pigscanfly.ca) project. Its main job is
+to get people to install the mobile app; it also publishes step-by-step guides
+for liberating specific devices from dead cloud services.
 
 Jekyll, built and deployed to GitHub Pages by
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on push to `main`.

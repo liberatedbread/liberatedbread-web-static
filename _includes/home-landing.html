@@ -1,98 +1,64 @@
 {%- comment -%}
-  The landing page (DESIGN §14.2). Rendered by _layouts/home.html while
-  `phase0: false` in _config.yml. See PHASE0.md.
+  The landing page. Rendered by _layouts/home.html while `phase0: false` in
+  _config.yml. See PHASE0.md.
 
-  The grid below is driven by _data/devices.yml rather than the hardcoded four
-  cards in §14.2, so it can never link to a guide nobody wrote.
+  It has one job: get people to install the app. Device guides come second, for
+  someone who arrived with a particular device in mind. The guide links are
+  driven by _data/devices.yml, so they can never point at a guide nobody wrote.
 {%- endcomment -%}
 
 {% include header.html %}
 
 <main id="content" class="flex-1">
 
-  <!-- HERO -->
-  <section class="px-4 py-20 md:py-28 text-center">
-    <h1 class="font-serif text-4xl md:text-6xl text-bread-accent mb-4">Reclaim Your Household Hardware.</h1>
-    <p class="text-lg md:text-xl text-bread-khaki max-w-2xl mx-auto mb-8">
-      When corporate servers go dark, your devices shouldn't. We keep your smart home running — offline, local, and free.
-    </p>
-
-    <div class="bg-bread-base-dark border border-bread-steel/50 rounded-lg p-4 max-w-lg mx-auto mb-8 text-left font-mono text-sm">
-      <p class="text-bread-accent-bright m-0">$ ping api.belkin.com</p>
-      <p class="text-bread-khaki/60 m-0 mb-3"><span aria-hidden="true">&rarr;</span> timeout</p>
-      <p class="text-bread-sky m-0">$ wemo switch living_room_lamp</p>
-      <p class="text-bread-sky m-0"><span aria-hidden="true">&rarr;</span> ON (2ms, local)</p>
+  <!-- HERO: install the app -->
+  <section class="px-4 py-12 md:py-20 max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+    <div class="text-center md:text-left">
+      <h1 class="font-serif text-4xl md:text-5xl text-bread-accent mb-4">Reclaim Your Household Hardware.</h1>
+      <p class="text-lg md:text-xl text-bread-khaki mb-8">
+        Liberated Bread is a free, open-source app that finds the smart devices around you and controls them. It works over Bluetooth and your own Wi-Fi whenever it can, and there's no account to make.
+      </p>
+      <p class="mb-4">{% include play-button.html %}</p>
+      <p class="text-sm text-bread-khaki/70 mb-4">For Android 7.0 or newer. The iPhone version isn't in the App Store yet.</p>
+      <p><a href="{{ '/app/' | relative_url }}">See what the app can do <span aria-hidden="true">&rarr;</span></a></p>
     </div>
-
-    <a href="#plan" class="inline-block px-8 py-3 rounded bg-bread-accent hover:bg-bread-accent-bright text-bread-base font-semibold text-lg no-underline transition-colors">
-      Start Liberating <span aria-hidden="true">&rarr;</span>
-    </a>
+    <img src="{{ '/assets/app/controls.webp' | relative_url }}" alt="The app controlling a smart bulb, with a power switch, brightness slider and colours" width="720" height="1280" decoding="async" class="w-full max-w-60 md:max-w-xs mx-auto h-auto rounded-lg border border-bread-steel/30">
   </section>
 
-  <!-- 3-STEP PLAN -->
-  <section id="plan" class="px-4 py-16 max-w-5xl mx-auto">
-    <h2 class="font-serif text-2xl text-bread-accent text-center mb-10">How It Works</h2>
-    <ol class="grid grid-cols-1 md:grid-cols-3 gap-6 list-none p-0" role="list">
-      <li class="bg-bread-base-dark border border-bread-steel/30 rounded-lg p-6 text-center">
-        <p class="text-3xl mb-3" aria-hidden="true">🍞</p>
-        <h3 class="font-serif text-lg text-bread-accent mb-2">1. Pick Your Device</h3>
-        <p class="text-sm text-bread-khaki/80 m-0">Browse our growing catalog of liberated devices — from smart plugs to robot vacuums.</p>
+  <!-- HOW IT WORKS -->
+  <section class="px-4 py-12 max-w-5xl mx-auto">
+    <h2 class="font-serif text-2xl text-bread-accent text-center mb-8">How It Works</h2>
+    <ol class="grid grid-cols-1 md:grid-cols-3 gap-6 list-none p-0 text-center" role="list">
+      <li>
+        <h3 class="font-serif text-lg text-bread-accent mb-2">1. Install the app</h3>
+        <p class="text-bread-khaki/80 m-0">It's free, with no trackers or analytics.</p>
       </li>
-      <li class="bg-bread-base-dark border border-bread-steel/30 rounded-lg p-6 text-center">
-        <p class="text-3xl mb-3" aria-hidden="true">🛠️</p>
-        <h3 class="font-serif text-lg text-bread-accent mb-2">2. Follow the Guide</h3>
-        <p class="text-sm text-bread-khaki/80 m-0">Step-by-step instructions, safety warnings, and troubleshooting. Each guide says whether it has been verified on hardware.</p>
+      <li>
+        <h3 class="font-serif text-lg text-bread-accent mb-2">2. Scan</h3>
+        <p class="text-bread-khaki/80 m-0">See what's nearby and what each device probably is.</p>
       </li>
-      <li class="bg-bread-base-dark border border-bread-steel/30 rounded-lg p-6 text-center">
-        <p class="text-3xl mb-3" aria-hidden="true">🎉</p>
-        <h3 class="font-serif text-lg text-bread-accent mb-2">3. Enjoy Freedom</h3>
-        <p class="text-sm text-bread-khaki/80 m-0">Your devices work locally on your network. No cloud. No accounts. No one pulling the plug.</p>
+      <li>
+        <h3 class="font-serif text-lg text-bread-accent mb-2">3. Take control</h3>
+        <p class="text-bread-khaki/80 m-0">Flip switches and read sensors. How much works depends on the device.</p>
       </li>
     </ol>
   </section>
 
-  <!-- DEVICE GRID — driven by _data/devices.yml, not hardcoded, so it can
-       never drift from the catalog or link to a guide that does not exist. -->
-  <section class="px-4 py-16 max-w-5xl mx-auto">
-    <h2 class="font-serif text-2xl text-bread-accent mb-8">Device Guides</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {% for device in site.data.devices.devices %}
-        {% include device-card.html device=device %}
-      {% endfor %}
-    </div>
-    <p class="text-center mt-6">
-      <a href="{{ '/devices/' | relative_url }}">View all devices <span aria-hidden="true">&rarr;</span></a>
+  <!-- DEVICE GUIDES: secondary -->
+  <section class="px-4 py-12 max-w-2xl mx-auto text-center">
+    <h2 class="font-serif text-2xl text-bread-accent mb-3">Trying to free a specific device?</h2>
+    <p class="text-bread-khaki/80 mb-4">
+      <a href="{{ '/devices/' | relative_url }}">Look it up</a> to see how far we've got with it, or follow a step-by-step guide:
     </p>
-  </section>
-
-  <!-- APP -->
-  <section class="px-4 py-16 max-w-5xl mx-auto text-center">
-    <h2 class="font-serif text-2xl text-bread-accent mb-3">Get the App</h2>
-    <p class="text-bread-khaki/80 max-w-2xl mx-auto mb-8">
-      Find and control smart devices directly, over Bluetooth and your own Wi-Fi. Free, open source, and no account.
-    </p>
-    {% include app-screenshots.html shots="devices,controls,home-assistant" %}
-    <p class="mt-8">
-      <a href="{{ site.app.play_url }}" target="_blank" rel="noopener" class="inline-block px-6 py-3 rounded bg-bread-accent hover:bg-bread-accent-bright text-bread-base font-semibold no-underline transition-colors">Get it on Google Play</a>
-    </p>
-    <p class="mt-4">
-      <a href="{{ '/app/' | relative_url }}">What the app can do <span aria-hidden="true">&rarr;</span></a>
-    </p>
-  </section>
-
-  <!-- PROTOCOL SPECS -->
-  <section class="px-4 py-16 max-w-2xl mx-auto text-center">
-    <h2 class="font-serif text-2xl text-bread-accent mb-3">{{ site.data.device_specs | size }} Open Protocol Specs</h2>
-    <p class="text-bread-khaki/80">
-      How these devices actually talk, written down in machine-readable form for anyone to build on.
-    </p>
-    <p class="mt-4">
-      <a href="{{ '/device-specs/' | relative_url }}">Browse the specs <span aria-hidden="true">&rarr;</span></a>
-    </p>
+    <ul class="list-none p-0 space-y-2" role="list">
+      {%- for device in site.data.devices.devices %}
+      <li><a href="{{ '/devices/' | append: device.slug | append: '/' | relative_url }}">{{ device.name }}</a></li>
+      {%- endfor %}
+    </ul>
   </section>
 
   <!-- NEWSLETTER -->
-  <section class="px-4 py-16 max-w-lg mx-auto text-center">
+  <section class="px-4 py-12 max-w-lg mx-auto text-center">
     <h2 class="font-serif text-2xl text-bread-accent mb-3">Stay Updated</h2>
     <p class="text-bread-khaki/80">Get notified when we free new devices.</p>
     {% include subscribe-form.html id="landing" label="Your email address:" %}

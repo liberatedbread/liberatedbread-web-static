@@ -918,6 +918,11 @@ DO NOT:
 
 ### 14.2 Prompt B: Full Landing Page (Deferred — Phase 1+)
 
+> **Superseded by v3.3.** The landing page now leads with installing the mobile
+> app, and device guides are secondary. The prompt below is kept for its colour,
+> type and accessibility rules; for sections and nav, see
+> `_includes/home-landing.html` and `_includes/header.html`.
+
 ```
 Act as an expert frontend engineer specializing in clean, ultra-responsive,
 semantic HTML with Tailwind CSS. Build the complete landing page for
@@ -1438,6 +1443,7 @@ The official site links to the pack specification and validation tools but does 
 | **v3.0-final** | 2026-07-25 | **[THIS DOCUMENT]** Convergence draft. Applied all 6 resolved disagreements: mandatory safety blocks, rewritten legal disclaimer, configurable device pack system, pcfweb PRIMARY/secondary deployment, @csrf_exempt + honeypot, Cloudflare DNS-only for Pages, Jekyll SSG with markdown+front-matter, video content strategy, opengreeniot-protocol-docs integration. |
 | v3.1 | 2026-07-27 | §6.1 amended to match reality: the repo's Pages source is "GitHub Actions", so deployment is `.github/workflows/pages.yml` with a pre-deploy Phase 0/link/CNAME gate — not Pages' own Jekyll build. §4 repo table and §5 diagram updated to match. |
 | v3.2 | 2026-07-28 | Open Questions section resolved — 8 of 9 formerly-open items carry [DECISION], the 9th is [REMOVED]. Added `/faq/`, `/privacy/`, `/security/` and a custom 404; footer and nav updated to match. Device front matter's protocol reference keys renamed `opengreeniot_spec`/`opengreeniot_docs` → `protocol_spec`/`protocol_docs`, with the old names still honoured. |
+| v3.3 | 2026-12-30 | The primary call to action is now installing the mobile app. Landing page cut to hero, how it works, device guides and newsletter. Header nav cut to Devices, Home Assistant, FAQ, About and Get the App; Contribute and Firewall are in the footer. |
 
 ---
 

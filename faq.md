@@ -7,7 +7,11 @@ permalink: /faq/
 
 ## What is Liberated Bread?
 
-Liberated Bread publishes step-by-step guides for liberating abandoned IoT devices from dead cloud services. When a company shuts down its cloud, "smart" devices become paperweights. We show you how to keep them working — offline, local, and free.
+Liberated Bread is a free, open-source [app](/app/) that finds the smart devices around you and controls them, locally whenever it can. When a company shuts down its cloud, "smart" devices become paperweights, and we want yours to keep working. For some devices we also publish [step-by-step guides](/devices/).
+
+## Is there an app?
+
+Yes. The free, open-source [Liberated Bread app](/app/) is [on Google Play]({{ site.app.play_url }}) for Android 7.0 and newer. The iPhone version isn't in the App Store yet.
 
 ## Is this legal?
 
@@ -23,13 +27,9 @@ What we can tell you is how we work. These guides are for hardware **you own**, 
 
 Reading your glucose meter's history to see which breakfast spikes you? Go for it — dealer's choice, with the usual caution that a number may be off. Using that same number to decide an insulin dose? Absolutely not: use the meter's own display and whatever your care team told you. The same goes for blood-pressure cuffs and oximeters (a personal log, not a clinical reading), gas alarms (the buzzer is the safety device, not a notification), motorised doors and gates, and anything on wheels. See [the disclaimer](/disclaimer/#safety-and-device-control).
 
-## Is there an app?
-
-Yes. The free, open-source [Liberated Bread app](/app/) is [on Google Play]({{ site.app.play_url }}) for Android 7.0 and newer. The iPhone version isn't in the App Store yet.
-
 ## Do I need to be technical?
 
-Our guides range from difficulty level 1 (🍞 — basic router config and copy-paste YAML) to level 3 (🍞🍞🍞 — command-line tools, custom firmware, hardware mods). Start with a level-1 guide like the WeMo switch liberation and work up.
+Not to use the app: install it and scan for what's nearby. Our device guides range from difficulty level 1 (🍞 — basic router config and copy-paste YAML) to level 3 (🍞🍞🍞 — command-line tools, custom firmware, hardware mods). Start with a level-1 guide like the WeMo switch liberation and work up.
 
 ## What devices are supported?
 
