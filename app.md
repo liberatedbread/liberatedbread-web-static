@@ -24,8 +24,8 @@ also builds for Linux desktops from
 
 When we can, we route commands locally, over Bluetooth and your own Wi-Fi. We
 prioritize compatibility, though, so in some cases the app may use a device
-maker's cloud. The eufyMake E1 printer, new in 0.0.4, works that way for now,
-while we work on direct (P2P) support.
+maker's cloud. With the eufyMake E1 printer, for example, we try to use
+local control but may use eufyMake's cloud.
 
 ## What it does
 

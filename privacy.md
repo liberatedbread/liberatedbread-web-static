@@ -18,7 +18,7 @@ permalink: /privacy/
 
 ## What the Mobile App Does
 
-The Liberated Bread mobile app needs no Liberated Bread account and has no analytics or advertising SDK. When we can, we route commands locally, over Bluetooth or your local network. We prioritize compatibility, though, so in some cases the app may use a device maker's cloud. The eufyMake E1 printer works that way for now, while we work on direct (P2P) support. Commands never go through a Liberated Bread server. Device settings and credentials stay on your phone, using the platform's secure storage where available.
+The Liberated Bread mobile app needs no Liberated Bread account and has no analytics or advertising SDK. When we can, we route commands locally, over Bluetooth or your local network. We prioritize compatibility, though, so in some cases the app may use a device maker's cloud. With the eufyMake E1 printer, for example, we try to use local control but may use eufyMake's cloud. Commands never go through a Liberated Bread server. Device settings and credentials stay on your phone, using the platform's secure storage where available.
 
 The app is not offline-only. It makes these connections beyond your own devices, each optional or anonymous:
 
@@ -26,7 +26,7 @@ The app is not offline-only. It makes these connections beyond your own devices,
 - A **device-profile pack download**, only if you install one, from GitHub or a URL you enter.
 - A connection to **your own Home Assistant server**, only if you configure it.
 - A **one-time sign-in to a device maker's cloud**, only if you choose that route. Some devices only accept a password or key that their maker holds. The app can sign in to iRobot, Casambi or eufyMake to fetch it, along with details such as device names, and saves them on your phone. Your sign-in details go to that company, never to Liberated Bread, and the app does not keep your password.
-- A **connection to eufyMake's cloud while a eufyMake E1 printer is open in the app**, only if you have signed in. For now the app can only control this printer through eufyMake, so your account ID and email, the printer's status and the commands you send pass through their service.
+- A **connection to eufyMake's cloud while a eufyMake E1 printer is open in the app**, only if you have signed in. We try to control this printer locally, but the app may use eufyMake's cloud, for example when you're away from home or your app version can't control it locally yet. When it does, your account ID and email, the printer's status and the commands you send pass through their service.
 - A **repeater search you start** on the Radio tab. The app reads your location once in the foreground and works out the US state or states in range on your phone. Only those state codes go to the directories you have enabled: myGMRS anonymously, and RepeaterBook with your own access token if you supplied one. Saving a RepeaterBook token also checks it with RepeaterBook once. Precise coordinates never leave your phone. The last position is stored only on your phone, rounded to about 1 km, until you tap **Forget location**.
 - A **device report you choose to send** to us. See [Device reports](#device-reports).
 
@@ -34,7 +34,10 @@ These third-party services have their own privacy policies, which apply when you
 
 ### Device reports
 
-When a device or radio does something its profile doesn't describe, the app shows a banner offering to report it, so we can fix the profile. **Nothing is sent unless you tap.** **What's sent?** shows you the exact contents first. **Send report** sends it to our server, `svc-reports.liberatedbread.com`, and also opens your mail app with the same report addressed to `svc-reports@liberatedbread.com`. **Email only** skips the server.
+When a device or radio does something its profile doesn't describe, the app shows a banner offering to report it, so we can fix the profile. **Nothing is sent unless you tap.** **What's sent?** shows you the exact contents first. A report can reach us through our server or by email:
+
+- **Send report** sends it to our server, `svc-reports.liberatedbread.com`. Depending on your app version, your mail app may also open with the same report, or the app may offer email if our server can't be reached.
+- **Email only** skips the server and opens your mail app with the report addressed to `svc-reports@liberatedbread.com`. You press send there.
 
 A report contains:
 
@@ -78,7 +81,7 @@ If you subscribe to the mailing list via [pcfweb](https://www.pigscanfly.ca/), y
 
 ## Changes
 
-**2026-12-30:** added how the app uses the camera and microphone. Following music with the microphone comes with the app version after 0.0.4.
+**2026-12-30:** added how the app uses the camera and microphone, said that device reports can go through our server or by email, and that the app tries to control a eufyMake E1 locally but may use eufyMake's cloud. Following music with the microphone and local control of the E1 come with the app version after 0.0.4.
 
 **2026-12-22:** added the Casambi and eufyMake sign-ins, and the connection a eufyMake E1 printer needs, and said when the app may use a device maker's cloud. The eufyMake connections come with app version 0.0.4, and Casambi with the one after it.
 
