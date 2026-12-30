@@ -18,17 +18,24 @@
 {%- assign catalogue = site.data.device_specs | where_exp: "s", "s.stage != 'reference'" -%}
 {%- assign groups = catalogue | group_by: "category" | sort_natural: "name" -%}
 
-<dl class="lb-stages">
-  {%- for stage in site.data.support_stages %}
-  {%- assign n = catalogue | where: "stage", stage.id | size %}
-  <div>
-    <dt><span class="lb-stage" data-stage="{{ stage.id }}">{{ stage.label }}</span> <span class="lb-stages__count">{{ n }}</span></dt>
-    <dd>{{ stage.description }}</dd>
-  </div>
-  {%- endfor %}
-</dl>
-
 {% include device-filter.html devices=catalogue %}
+
+{%- comment -%}
+  Below the search and closed, so the explanations don't stand between someone
+  and their device. <details> needs no script.
+{%- endcomment %}
+<details class="lb-stages-help">
+  <summary>What do these stages mean?</summary>
+  <dl class="lb-stages">
+    {%- for stage in site.data.support_stages %}
+    {%- assign n = catalogue | where: "stage", stage.id | size %}
+    <div>
+      <dt><span class="lb-stage" data-stage="{{ stage.id }}">{{ stage.label }}</span> <span class="lb-stages__count">{{ n }}</span></dt>
+      <dd>{{ stage.description }}</dd>
+    </div>
+    {%- endfor %}
+  </dl>
+</details>
 
 <nav class="lb-links" aria-label="Device categories">
   {%- for group in groups %}
