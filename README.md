@@ -43,6 +43,7 @@ bundle exec jekyll build --strict_front_matter
 ruby script/check-links.rb  _site    # no broken internal links
 ruby script/check-phase0.rb _site    # built site matches the phase0 flag
 ruby script/check-app-banner.rb _site  # the mobile app can use app/banner.json
+ruby script/test-check-app-banner.rb   # self-test for the banner checker
 ```
 
 CI runs exactly these, plus a check that the committed `assets/tailwind.css` and
@@ -355,6 +356,8 @@ tailwind.config.js         Maps bread-* utilities onto the tokens
 assets/tailwind.css        Built, minified, committed — served in production
 script/check-links.rb      Offline internal-link checker used by CI
 script/check-app-banner.rb Checks app/banner.json, the ads the mobile app downloads
+script/test-check-app-banner.rb
+                           Fixture self-test for check-app-banner.rb
 script/check-phase0.rb     Asserts the built site matches the phase0 flag,
                            and that / ships no JS in EITHER phase
 script/check-device-frontmatter.rb

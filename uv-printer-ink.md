@@ -60,7 +60,9 @@ printhead is an Epson F1080, also sold as the XP600, and its lamp peaks at
 - **Then reset the ink level**, so the printer knows there's ink in it.
   [OMNI Refill](https://omnirefill.com/) does that from Windows or macOS, and
   [TechRepairs4U's resetter](https://github.com/TechRepairs4U/xtool-o1-omni-ink-resetter)
-  from Windows. Both are unofficial, and we haven't checked either.
+  from Windows. Both are unofficial, and we haven't checked either. A
+  resetter writes to the cartridge chip and can ruin it, and unvetted
+  software can carry malware, so use them at your own risk.
 - **Expired ink doesn't lock the printer.** A reseller's
   [FAQ](https://www.swingdesign.com/pages/xtool-o1-omni-uv-printer-frequently-asked-questions)
   says the software reminds you when ink passes its 12-month shelf life, and

@@ -36,6 +36,9 @@ If you need pictures and text on a SPOTLED panel today, LEDs2RAVE4
 install the SPOTLED APK from their page, or use
 [Pixely Glow](https://play.google.com/store/apps/details?id=com.host4.pixelyglow)
 (Android 7.0 or newer) instead. We haven't tested either one.
+If you sideload the APK, only install one from the maker's or seller's own
+site, such as that LEDs2RAVE4 page, never from an APK mirror, which can hand
+you a tampered copy.
 
 LED CHORD, the app for the first Dream LED Skin, isn't affected: its current
 version is built for Android 16.

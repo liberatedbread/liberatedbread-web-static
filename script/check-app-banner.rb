@@ -81,6 +81,12 @@ def check_url(value, where)
   fail! "#{where}: #{value} is not a page on this site"
 end
 
+# Dart's String.length, which the app truncates by, counts UTF-16 code units,
+# so a character outside the Basic Multilingual Plane (most emoji) counts twice.
+def utf16_length(value)
+  value.encode("UTF-16LE").bytesize / 2
+end
+
 def check_banner(banner, known, where)
   check_keys(banner, known, where)
   MAX_CHARS.each do |key, max|
@@ -89,8 +95,9 @@ def check_banner(banner, known, where)
     value = banner[key]
     if !value.is_a?(String) || value.strip.empty?
       fail! "#{where}: #{key} must be non-empty text"
-    elsif value.strip.length > max
-      fail! "#{where}: #{key} is #{value.strip.length} characters, and the app cuts it at #{max}"
+    elsif (length = utf16_length(value.strip)) > max
+      fail! "#{where}: #{key} is #{length} characters (UTF-16 units, as the app counts them), " \
+            "and the app cuts it at #{max}"
     end
   end
   check_url(banner["url"], where)
@@ -106,7 +113,8 @@ def check_match(match, catalogue, where)
 
     (values - catalogue[axis]).each do |value|
       fail! "#{where}: #{axis} entry #{value.inspect} matches no spec in device-specs/. " \
-            "Was the device renamed upstream?"
+            "Was the device renamed upstream? If so, switch to the new spec key, and add its " \
+            "category if older apps (which still know only the old key) should keep showing the ad."
     end
   end
   return unless MATCH_KEYS.all? { |axis| match.fetch(axis, []) == [] }
@@ -116,8 +124,11 @@ end
 
 size = File.size(PATH)
 fail! "file is #{size} bytes, and the app rejects anything over #{MAX_BYTES}" if size > MAX_BYTES
-unless config["version"] == VERSION
-  fail! "version must be #{VERSION}, got #{config['version'].inspect}: released apps show no ads for any other"
+# The app takes the version only as a JSON integer: 1.0 decodes as a double,
+# and the whole file is ignored.
+unless config["version"].is_a?(Integer) && config["version"] == VERSION
+  fail! "version must be #{VERSION}, written as a whole number, got #{config['version'].inspect}: " \
+        "released apps show no ads for any other"
 end
 check_keys(config, ROOT_KEYS, "top level")
 
