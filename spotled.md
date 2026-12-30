@@ -18,24 +18,25 @@ your phone is the problem. The app hasn't kept up with Android.
 
 ## Which Android versions can install SPOTLED?
 
-| Your phone | SPOTLED on Google Play |
-|---|---|
-| Android 14 or newer | **Not offered to new users** |
-| Android 6.0 to 13 | Should still install |
-| Older than Android 6.0 | Too old for the current version |
+**Older phones can still get SPOTLED from Google Play. Newer ones can't, and
+need another way in.**
 
-SPOTLED was last updated in December 2023 (version 1.9.4) and is built for
-Android 13. [Google Play hides apps that far out of
+| Your phone | How to get SPOTLED |
+|---|---|
+| Android 6.0 to 13 | Install it from Google Play as usual |
+| Android 14 or newer | Google Play doesn't offer it to new users. Install the APK from LEDs2RAVE4 |
+
+[LEDs2RAVE4's post](https://leds2rave4.com/blogs/animated-gifs/spotled-android-fix)
+has the APK and the steps to install it. It also suggests
+[Pixely Glow](https://play.google.com/store/apps/details?id=com.host4.pixelyglow)
+(Android 7.0 or newer) as an alternative. We haven't tested either one.
+
+Why the split: SPOTLED was last updated in December 2023 (version 1.9.4) and is
+built for Android 13. [Google Play hides apps that far out of
 date](https://support.google.com/googleplay/android-developer/answer/11926878)
 from new users whose phones run a newer Android than the app was built for.
 We checked the listing in December 2026; an update from SPOTLED's maker would
 change this.
-
-If you need pictures and text on a SPOTLED panel today, LEDs2RAVE4
-[suggests two ways around it](https://leds2rave4.com/blogs/animated-gifs/spotled-android-fix):
-install the SPOTLED APK from their page, or use
-[Pixely Glow](https://play.google.com/store/apps/details?id=com.host4.pixelyglow)
-(Android 7.0 or newer) instead. We haven't tested either one.
 
 LED CHORD, the app for the first Dream LED Skin, isn't affected: its current
 version is built for Android 16.
