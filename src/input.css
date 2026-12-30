@@ -188,6 +188,8 @@
      unconditionally, independent of Tailwind's content scanning. */
   .lb-filter {
     margin-block: 1.5rem;
+    /* Clears the sticky site header when /devices/#hardware scrolls here. */
+    scroll-margin-top: 5rem;
   }
 
   .lb-filter__set {

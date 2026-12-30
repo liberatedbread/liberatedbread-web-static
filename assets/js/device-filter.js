@@ -23,7 +23,9 @@
  * The chosen stage is kept in the hash: /devices/#hardware, /devices/#identify.
  * It is read on load and on back/forward, and written with
  * `history.replaceState`, so the back button leaves the page rather than
- * stepping through filters. The page also has ordinary in-page links
+ * stepping through filters. Arriving with a stage in the hash also scrolls to
+ * the filter: no element has that id, so the browser would stay at the top of
+ * the page, a long way above the list. The page also has ordinary in-page links
  * (#category-lock), so a hash that is not a stage is left alone. The search
  * text is not kept.
  *
@@ -75,6 +77,7 @@
   });
 
   var fragment = tpl.content.cloneNode(true);
+  var filter = fragment.querySelector(".lb-filter");
   // Query the fragment before inserting it: insertion empties the fragment,
   // though the element references taken from it stay valid.
   var inputs = all(fragment, ".lb-filter__input");
@@ -166,6 +169,17 @@
     apply(false);
   }
 
+  function showFilter() {
+    if (filter) filter.scrollIntoView();
+  }
+
+  // Reloading or coming back to the page keeps the reader's own scroll position.
+  function isNewVisit() {
+    var nav = window.performance && performance.getEntriesByType &&
+      performance.getEntriesByType("navigation")[0];
+    return !nav || nav.type === "navigate";
+  }
+
   // ---- KEYBOARD HANDLING ----
   // Radio groups already handle arrow keys and tab natively. We add explicit
   // Enter/Space handlers to toggle the focused radio, which is the default
@@ -205,7 +219,9 @@
   // Handle back/forward navigation (hashchange).
   window.addEventListener("hashchange", function () {
     var value = readHash();
-    if (value) activateFilter(value);
+    if (!value) return;
+    activateFilter(value);
+    if (value !== "all") showFilter();
   });
 
   tpl.parentNode.insertBefore(fragment, tpl);
@@ -214,6 +230,10 @@
   // A stage in the hash wins. Otherwise keep whatever the browser restored on
   // back/forward, which `apply` reads from the controls.
   var initial = readHash();
-  if (initial && initial !== "all") activateFilter(initial);
-  else apply(false);
+  if (initial && initial !== "all") {
+    activateFilter(initial);
+    if (isNewVisit()) showFilter();
+  } else {
+    apply(false);
+  }
 })();

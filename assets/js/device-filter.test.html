@@ -439,9 +439,17 @@
       var untestedRadio = document.querySelector('.lb-filter__input[value="untested"]');
       var hardwareRadio = document.querySelector('.lb-filter__input[value="hardware"]');
 
+      // A stage has no element of its own to jump to, so the script scrolls.
+      var scrolledTo = [];
+      var realScroll = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function () { scrolledTo.push(this); };
+
       // #untested
       window.location.hash = "#untested";
       window.dispatchEvent(new Event("hashchange"));
+
+      assert(scrolledTo[0] === document.querySelector(".lb-filter"),
+        "hashchange→#untested: scrolls to the filter");
 
       assert(untestedRadio.checked, "hashchange→#untested: untested radio checked");
       assertEqual(visibleCards().length, 2, "hashchange→#untested: 2 cards visible");
@@ -455,8 +463,13 @@
 
       // A hash that is not a stage is an ordinary in-page link (#category-lock)
       // and must not reset the filter the reader has chosen.
+      scrolledTo = [];
       window.location.hash = "#category-light";
       window.dispatchEvent(new Event("hashchange"));
+
+      assertEqual(scrolledTo.length, 0,
+        "hashchange→#category-light: scrolling is left to the browser");
+      Element.prototype.scrollIntoView = realScroll;
 
       assert(hardwareRadio.checked, "hashchange→#category-light: filter unchanged");
       assertEqual(visibleCards().length, 3,

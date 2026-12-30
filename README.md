@@ -167,7 +167,7 @@ open 'assets/js/device-filter.test.html#category-lock'
 The harness creates a mock DOM with five devices in two categories (two
 untested, three checked on hardware), a "captures" stage no device is at, and the
 same `<template>` structure the real `/devices/` page ships. It loads
-`device-filter.js`, then runs 75 assertions covering:
+`device-filter.js`, then runs 77 assertions covering:
 
 - Stage filter — which devices show, summary text, empty state
 - Search — word order, case, accents, and combining with the stage
@@ -197,7 +197,7 @@ this:
 google-chrome --headless --disable-gpu --virtual-time-budget=4000 \
   --dump-dom "file://$PWD/assets/js/device-filter.test.html" \
   | grep -o '[0-9]* passed, [0-9]* failed'
-# => 75 passed, 0 failed
+# => 77 passed, 0 failed
 ```
 
 `--dump-dom` emits the whole document on one line, so count with `grep -o`
