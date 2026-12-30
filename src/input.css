@@ -447,6 +447,23 @@
     border-style: dashed;
   }
 
+  .lb-stages-help {
+    margin-block: 1rem;
+  }
+
+  .lb-stages-help summary {
+    width: fit-content;
+    padding-block: 0.375rem;
+    color: var(--bread-accent);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    cursor: pointer;
+  }
+
+  .lb-stages-help summary:hover {
+    color: var(--bread-accent-bright);
+  }
+
   .lb-stages {
     display: grid;
     gap: 0.75rem;
