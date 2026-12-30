@@ -6,7 +6,7 @@
   assets/promo/screenshots/framed/ in liberatedbread-mobile.
 {%- endcomment -%}
 {%- assign shots = include.shots | split: "," -%}
-<ul class="grid grid-cols-1 sm:grid-cols-3 gap-6 list-none p-0 max-w-3xl mx-auto" role="list">
+<ul class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-6 list-none p-0 max-w-3xl" role="list">
 {%- for shot in shots -%}
   {%- case shot -%}
     {%- when "devices" -%}{%- assign alt = "Find what's around you: the app's scan screen listing nearby Bluetooth devices" -%}

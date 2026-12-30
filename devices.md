@@ -7,24 +7,24 @@ permalink: /devices/
 
 {% include header.html %}
 
-<main id="content" class="flex-1 w-full max-w-5xl mx-auto px-4 py-10">
+<main id="content" class="flex-1 lb-page py-10">
 
   <h1 class="font-serif text-3xl md:text-4xl mb-4">Devices</h1>
 
-  <p class="text-bread-khaki/80 max-w-2xl">
+  <p class="text-bread-khaki/80 lb-measure">
     Every device we've documented, and how far we've got with each one. A few have
     step-by-step guides. For most of the rest the protocol is written down but
     nobody here has tried it on the real thing yet.
   </p>
 
-  <p class="text-bread-khaki/80 max-w-2xl mt-4">
+  <p class="text-bread-khaki/80 lb-measure mt-4">
     Not sure what you have? <a href="{{ '/app/' | relative_url }}">Get the app</a> and
     scan: it tells you what each device nearby probably is.
   </p>
 
   <h2 class="font-serif text-2xl mt-10 mb-2">Step-by-step guides</h2>
 
-  <p class="text-bread-khaki/80 max-w-2xl">
+  <p class="text-bread-khaki/80 lb-measure">
     Each guide names the exact hardware and firmware it's for, and says at the top
     whether it has been verified on hardware yet. Plenty haven't, which is normal
     for a new guide.
@@ -36,9 +36,9 @@ permalink: /devices/
     {% endfor %}
   </div>
 
-  <h2 id="all-devices" class="scroll-mt-20 font-serif text-2xl mt-10 mb-2">All devices</h2>
+  <h2 id="all-devices" class="font-serif text-2xl mt-10 mb-2">All devices</h2>
 
-  <p class="text-bread-khaki/80 max-w-2xl">
+  <p class="text-bread-khaki/80 lb-measure">
     This list comes straight from our
     <a href="{{ '/device-specs/' | relative_url }}">protocol specs</a>, so being on it
     means the device is documented, not that it works yet. Each one is marked with
@@ -50,7 +50,7 @@ permalink: /devices/
   {% include device-catalogue.html %}
 
   <div class="lb-prose">
-    <h2 id="add-a-device" class="scroll-mt-20">Want to add a device?</h2>
+    <h2 id="add-a-device">Want to add a device?</h2>
 
     <p>
       Read the <a href="{{ '/contribute/' | relative_url }}">contribution guide</a> for

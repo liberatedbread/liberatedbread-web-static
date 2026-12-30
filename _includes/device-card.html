@@ -4,24 +4,19 @@
   Usage: {% include device-card.html device=device %}
   `device` is one entry from _data/devices.yml (Appendix B schema).
 
-  The image is optional and guarded: a device entry with no `image` key renders
-  a bread-palette placeholder tile instead of a broken <img>. That keeps a
-  half-finished contribution from shipping a 404.
+  The image is optional. A device with no `image` key gets a card with no picture,
+  rather than a large empty box where one would go.
 {%- endcomment -%}
 {%- assign d = include.device -%}
 
 <a href="{{ '/devices/' | append: d.slug | append: '/' | relative_url }}"
    class="group flex flex-col bg-bread-base-dark border border-bread-steel/30 rounded-lg overflow-hidden hover:border-bread-accent/60 transition-colors no-underline">
 
-  <div class="aspect-[16/9] bg-bread-base border-b border-bread-steel/20 overflow-hidden">
-    {% if d.image %}
-      <img src="{{ d.image | relative_url }}" alt="{{ d.name }}"
-           width="640" height="360" loading="lazy" decoding="async"
-           class="w-full h-full object-cover">
-    {% else %}
-      <div class="w-full h-full flex items-center justify-center text-bread-khaki/60 text-xs" aria-hidden="true">No photo yet</div>
-    {% endif %}
-  </div>
+  {% if d.image %}
+  <img src="{{ d.image | relative_url }}" alt="{{ d.name }}"
+       width="640" height="360" loading="lazy" decoding="async"
+       class="w-full aspect-[16/9] object-cover border-b border-bread-steel/20">
+  {% endif %}
 
   <div class="p-4 flex flex-col flex-1">
     <div class="flex items-start justify-between gap-3 mb-2">

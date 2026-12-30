@@ -516,7 +516,7 @@ CI verifies `assets/tailwind.css` is up-to-date against `src/input.css`.
 
 ```html
 <!-- _includes/safety-block.html -->
-<div class="safety-block" role="alert">
+<div class="safety-block" role="note">
   <h2>⚠️ Safety First</h2>
   <ol>
     <li><strong>DE-ENERGIZE:</strong> Unplug the device from mains power

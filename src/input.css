@@ -106,6 +106,10 @@
   --bread-font-serif: Georgia, "Times New Roman", serif;
   --bread-font-sans:  system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --bread-font-mono:  "Fira Code", "Cascadia Code", "SF Mono", ui-monospace, monospace;
+
+  /* layout: the width of the page, and of a line of text you read */
+  --lb-page-width: 64rem;
+  --lb-measure:    42rem;
 }
 
 /* ---------------------------------------------------------------------------
@@ -134,6 +138,14 @@
 @layer base {
   html {
     background-color: var(--bread-base);
+    /* Native controls and scrollbars follow the dark palette. */
+    color-scheme: dark;
+    accent-color: var(--bread-accent);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Keeps the sticky site header off whatever a link, the keyboard or
+       scrollIntoView() moves to, so nothing needs a scroll margin of its own. */
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -149,11 +161,14 @@
       transparent 1px
     );
     background-size: 20px 20px;
+    /* A long model number or entity name wraps rather than widening the page. */
+    overflow-wrap: break-word;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--bread-font-serif);
     color: var(--bread-accent);
+    text-wrap: balance;
   }
 
   pre, code, kbd, samp {
@@ -180,6 +195,92 @@
 }
 
 @layer components {
+  /* The page column. The header, every page body and the footer share it, so
+     their edges line up. */
+  .lb-page {
+    width: 100%;
+    max-width: var(--lb-page-width);
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  /* A comfortable line of text. Tables and code can use the full page. */
+  .lb-measure,
+  .lb-prose > :is(p, ul, ol, dl, blockquote):not([class]),
+  .lb-prose > .task-list {
+    max-width: var(--lb-measure);
+  }
+
+  /* Buttons, and links that look like one. */
+  .lb-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    padding: 0.5rem 1.5rem;
+    border: 1px solid var(--bread-accent);
+    border-radius: 0.375rem;
+    background-color: var(--bread-accent);
+    color: var(--bread-base);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .lb-button:hover {
+    border-color: var(--bread-accent-bright);
+    background-color: var(--bread-accent-bright);
+    color: var(--bread-base);
+  }
+
+  .lb-button--outline {
+    background-color: transparent;
+    color: var(--bread-accent);
+  }
+
+  .lb-button--outline:hover {
+    background-color: transparent;
+    color: var(--bread-accent-bright);
+  }
+
+  .lb-button--small {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+  }
+
+  .lb-button--large {
+    padding: 0.75rem 2rem;
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+
+  /* A row of short links: site nav, footer, device categories. The padding
+     makes each one a big enough target to tap (WCAG 2.5.8 asks for 24px). */
+  .lb-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .lb-links a {
+    display: inline-block;
+    padding-block: 0.375rem;
+  }
+
+  /* Where you are now. The thicker line means it isn't colour alone. */
+  .lb-links a[aria-current] {
+    color: var(--bread-khaki);
+    text-decoration-color: var(--bread-accent);
+    text-decoration-thickness: 3px;
+  }
+
   /* Device catalogue filter — controls (DESIGN §9.4, §14.2 item 4).
 
      These exist as component CSS rather than utilities in the template for one
@@ -188,8 +289,6 @@
      unconditionally, independent of Tailwind's content scanning. */
   .lb-filter {
     margin-block: 1.5rem;
-    /* Clears the sticky site header when /devices/#hardware scrolls here. */
-    scroll-margin-top: 5rem;
   }
 
   .lb-filter__set {
@@ -294,6 +393,11 @@
     opacity: 0.7;
   }
 
+  /* At 70% this is too faint on the amber of the chosen filter. */
+  .lb-filter__input:checked + .lb-filter__label .lb-filter__count {
+    opacity: 1;
+  }
+
   .lb-filter__summary {
     margin: 0.75rem 0 0;
     font-size: 0.875rem;
@@ -360,18 +464,6 @@
   .lb-stages dd {
     margin: 0.25rem 0 0;
     color: color-mix(in srgb, var(--bread-khaki) 80%, transparent);
-  }
-
-  .lb-group-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 1rem;
-    font-size: 0.875rem;
-  }
-
-  /* Clears the sticky site header when a category link jumps here. */
-  .lb-device-group {
-    scroll-margin-top: 5rem;
   }
 
   .lb-device-group h3 {
@@ -460,11 +552,25 @@
     color: color-mix(in srgb, var(--bread-khaki) 85%, transparent);
   }
 
-  .lb-prose table {
-    width: 100%;
-    border-collapse: collapse;
-    display: block;
+  /* The box replaces the bullet and hangs where it would have been. */
+  .lb-prose .task-list-item {
+    list-style: none;
+  }
+
+  .lb-prose .task-list-item-checkbox {
+    width: 1rem;
+    height: 1rem;
+    margin: 0 0.5rem 0 -1.5rem;
+    vertical-align: -0.125em;
+  }
+
+  /* Wrapped around each table by _includes/prose.html. */
+  .lb-prose .lb-table {
     overflow-x: auto;
+  }
+
+  .lb-prose table {
+    border-collapse: collapse;
   }
 
   .lb-prose th,
@@ -493,11 +599,6 @@
 
     .lb-site-header[data-nav-enhanced="true"][data-menu-open="true"] .lb-main-nav {
       display: block;
-    }
-
-    .lb-main-nav-list a {
-      display: inline-flex;
-      padding-block: 0.375rem;
     }
   }
 

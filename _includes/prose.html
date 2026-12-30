@@ -1,0 +1,18 @@
+{%- comment -%}
+  A page's markdown, inside .lb-prose. Both content layouts use this, so what
+  kramdown leaves out is fixed here once instead of page by page:
+
+  - Code blocks and tables scroll sideways when they don't fit. `tabindex="0"`
+    lets someone without a mouse scroll them too (WCAG 2.1.1).
+  - Tables scroll inside a wrapper. `overflow` does nothing on a real table, and
+    `display: block` on it makes some browsers stop reading it out as one.
+  - Task list boxes ("- [ ]") are decoration nobody can tick, and have no label.
+    They're hidden from screen readers, which read the item's text as usual.
+{%- endcomment -%}
+<div class="lb-prose">
+  {{ include.html
+    | replace: '<pre class="highlight">', '<pre class="highlight" tabindex="0">'
+    | replace: '<table>', '<div class="lb-table" role="group" aria-label="Table" tabindex="0"><table>'
+    | replace: '</table>', '</table></div>'
+    | replace: 'class="task-list-item-checkbox"', 'class="task-list-item-checkbox" aria-hidden="true"' }}
+</div>
