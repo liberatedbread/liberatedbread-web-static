@@ -57,19 +57,9 @@ Then restart Home Assistant.
 
 ## Device Coverage
 
-{%- comment -%}
-  Counted from the files actually in the device-specs/ subtree, the same way
-  device-specs.md counts them — never hardcoded. A hardcoded number here said
-  58 while the subtree held 51 and upstream held 69, so all three disagreed.
-  A subtree pull now moves this number with no edit to this file.
-{%- endcomment -%}
-{%- assign spec_count = site.static_files
-   | where_exp: "f", "f.path contains '/device-specs/devices/'"
-   | size -%}
-
 The integration ships its own bundled copy of the protocol specs. It is an
 earlier and smaller set than the
-[{{ spec_count }} specs published here]({{ '/device-specs/' | relative_url }}),
+[{{ site.data.device_specs | size }} specs published here]({{ '/device-specs/' | relative_url }}),
 so a device in that list is not necessarily one the integration knows yet. It
 covers:
 

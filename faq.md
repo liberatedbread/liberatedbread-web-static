@@ -33,11 +33,7 @@ Not to use the app: install it and scan for what's nearby. Our device guides ran
 
 ## What devices are supported?
 
-{%- assign spec_count = site.static_files
-   | where_exp: "f", "f.path contains '/device-specs/devices/'"
-   | size -%}
-
-See the [device catalogue](/devices/) for currently-documented devices. We also publish **[{{ spec_count }} protocol specs]({{ '/device-specs/' | relative_url }})** covering sensors, lights, climate devices, locks, vehicles, printers, and more. The [app](/app/) and the [Home Assistant integration](/ha-plugins/) are built on them. A spec means the protocol is written down, not that every device in it can be controlled yet.
+See the [device catalogue](/devices/) for currently-documented devices. We also publish **[{{ site.data.device_specs | size }} protocol specs]({{ '/device-specs/' | relative_url }})** covering sensors, lights, climate devices, locks, vehicles, printers, and more. The [app](/app/) and the [Home Assistant integration](/ha-plugins/) are built on them. A spec means the protocol is written down, not that every device in it can be controlled yet.
 
 ## My device isn't listed. Can you add it?
 
