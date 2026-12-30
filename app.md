@@ -16,6 +16,8 @@ For Android 7.0 or newer. The iPhone version isn't in the App Store yet. The app
 also builds for Linux desktops from
 [source](https://github.com/liberatedbread/liberatedbread-mobile).
 
+{% include beta-links.html %}
+
 {% include app-screenshots.html shots="devices,controls,device-details,spec-packs,home-assistant,raw-gatt" %}
 
 *Screenshots show the app's demo mode.*
