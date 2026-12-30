@@ -57,9 +57,11 @@ Because an over-the-air firmware update is the most likely way local control dis
 
 Sometimes. Cloud-dependent features (voice assistants, remote-from-anywhere access, manufacturer analytics) won't work. But the core functionality — turning switches on/off, reading sensors, changing colors — works locally and usually faster without the cloud round-trip.
 
+You can get remote access back without the vendor's cloud. [Tailscale](https://tailscale.com/) on a computer that stays on at home can help: set it up as a [subnet router](https://tailscale.com/docs/features/subnet-routers) and your phone can reach the Wi-Fi devices on your home network from anywhere. Make it an [exit node](https://tailscale.com/docs/features/exit-nodes) too if you want the rest of your phone's internet traffic to go through home. An exit node alone won't reach your devices. Bluetooth devices still need you nearby, and automatic discovery usually won't work from away.
+
 ## How do I access my devices away from home?
 
-Use Home Assistant's [remote access](https://www.home-assistant.io/docs/configuration/remote/) (Nabu Casa, VPN, or reverse proxy). Liberated Bread devices are regular Home Assistant entities, so they work with whatever remote access solution you already use.
+Use Home Assistant's [remote access](https://www.home-assistant.io/docs/configuration/remote/) (Nabu Casa, a VPN such as [Tailscale](#will-my-device-lose-features-without-the-cloud), or a reverse proxy). Liberated Bread devices are regular Home Assistant entities, so they work with whatever remote access solution you already use.
 
 ## Can I help?
 
