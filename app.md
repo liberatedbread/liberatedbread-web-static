@@ -16,6 +16,8 @@ For Android 7.0 or newer. The iPhone version isn't in the App Store yet. The app
 also builds for Linux desktops from
 [source](https://github.com/liberatedbread/liberatedbread-mobile).
 
+{% include beta-links.html %}
+
 {% include app-screenshots.html shots="devices,controls,device-details,spec-packs,home-assistant,raw-gatt" %}
 
 *Screenshots show the app's demo mode.*
@@ -24,8 +26,8 @@ also builds for Linux desktops from
 
 When we can, we route commands locally, over Bluetooth and your own Wi-Fi. We
 prioritize compatibility, though, so in some cases the app may use a device
-maker's cloud. The eufyMake E1 printer, new in 0.0.4, works that way for now,
-while we work on direct (P2P) support.
+maker's cloud. With the eufyMake E1 printer, for example, we try to use
+local control but may use eufyMake's cloud.
 
 ## What it does
 

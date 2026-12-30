@@ -1,0 +1,11 @@
+{%- comment -%}
+  Beta sign-up links, from `app.android_beta_url` and `app.ios_beta_url` in
+  _config.yml. Each shows only while its link is set; with neither set this
+  renders nothing at all.
+  Usage: {% raw %}{% include beta-links.html class="text-sm" %}{% endraw %} (class is optional)
+{%- endcomment -%}
+{%- assign android_beta = site.app.android_beta_url | default: "" | strip -%}
+{%- assign ios_beta = site.app.ios_beta_url | default: "" | strip -%}
+{%- if android_beta != "" or ios_beta != "" -%}
+<p{% if include.class %} class="{{ include.class }}"{% endif %}>Want new features early? Join the beta: {% if android_beta != "" %}<a href="{{ android_beta | escape }}" target="_blank" rel="noopener">Android beta</a>{% endif %}{% if android_beta != "" and ios_beta != "" %} or {% endif %}{% if ios_beta != "" %}<a href="{{ ios_beta | escape }}" target="_blank" rel="noopener">iPhone beta</a>{% endif %}. Expect some rough edges.</p>
+{%- endif -%}

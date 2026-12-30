@@ -54,6 +54,12 @@ mailing_list:
 # The mobile app's store listing. The App Store has no listing yet.
 app:
   play_url: https://play.google.com/store/apps/details?id=ca.pigscanfly.liberatedbread
+  # Beta sign-up links. Leave one empty ("") and it isn't shown; fill it in and
+  # it appears on / and /app/ (_includes/beta-links.html).
+  #   Android: the Play testing opt-in link
+  #   iOS:     the public TestFlight link
+  android_beta_url: ""
+  ios_beta_url: ""
 
 # Device guides (DESIGN §6.1)
 collections:
