@@ -47,6 +47,15 @@ A report contains:
 
 It does not contain Bluetooth or IP addresses, hostnames, or any name you gave the device in the app. Our server does not store your IP address. If you send the email, we receive your email address, as with any email.
 
+### Camera and microphone
+
+The app uses your phone's camera and microphone only when you ask it to, and never in the background.
+
+- **Camera:** opens when you tap **Take a photo**, to print the picture or show it on an LED panel. You can choose an existing photo or file instead. The app uses only the pictures you take or choose.
+- **Microphone:** listens while **Follow music with this phone** is switched on, so your lights can follow the music. It stops when you switch it off, leave that screen or leave the app. The sound is turned into brightness and colour on your phone as it arrives. It is never recorded, and only the resulting light settings go to your lights.
+
+Your photos and sound are never sent to us and never part of a device report. If you say no when your phone asks for access, the rest of the app keeps working.
+
 ### Health readings
 
 Blood-pressure readings and pulse-oximeter sessions are saved on your phone so you can see them next time. They are never sent to us and never part of a device report. If your phone's own backups are on, they include these readings. **Clear saved** on the device's screen deletes them from the app.
@@ -69,10 +78,12 @@ If you subscribe to the mailing list via [pcfweb](https://www.pigscanfly.ca/), y
 
 ## Changes
 
+**2026-12-30:** added how the app uses the camera and microphone. Following music with the microphone comes with the app version after 0.0.4.
+
 **2026-12-22:** added the Casambi and eufyMake sign-ins, and the connection a eufyMake E1 printer needs, and said when the app may use a device maker's cloud. The eufyMake connections come with app version 0.0.4, and Casambi with the one after it.
 
 **2026-12-21:** added device reports and saved health readings, which the app has had since its first release and this page had left out.
 
 If this policy ever changes, we'll announce it. The point of Liberated Bread remains local-first control without a required cloud account.
 
-*Last updated: 2026-12-22*
+*Last updated: 2026-12-30*
