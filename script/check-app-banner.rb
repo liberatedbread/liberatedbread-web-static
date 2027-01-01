@@ -37,6 +37,19 @@ BANNER_KEYS = %w[id message cta url enabled].freeze
 TARGET_KEYS = (BANNER_KEYS + %w[priority match]).freeze
 MATCH_KEYS  = %w[spec_keys categories].freeze
 
+# Spec keys renamed upstream, old => new. An installed app knows a device by
+# the name in the specs it shipped with, so an ad lists both until the old
+# releases are gone. The old key passes only beside the new one.
+RENAMED = {
+  "NIIMBOT D110 / B21 Thermal Label Printer|NIIMBOT (Wuhan Jingchen Intelligent Identification " \
+  "Technology Co., Ltd., FCC ID 2ARXB)" =>
+    "NIIMBOT D110 / B21 Thermal Label Printer|NIIMBOT (Wuhan Jingchen Intelligent Identification " \
+    "Technology Co., Ltd., FCC grantee code 2ARXB)",
+  "Rabbit Air MinusA2 (SPA-700A/SPA-780A) / A3 (SPA-1000N) / BioGS 2.0 (SPA-550A/SPA-625A)|Rabbit Air" =>
+    "Rabbit Air MinusA2 (SPA-700A/SPA-780A/SPA-780N) / A3 (SPA-1000N) / " \
+    "BioGS 2.0 (SPA-550A/SPA-625A)|Rabbit Air"
+}.freeze
+
 abort "error: #{PATH} does not exist — run `bundle exec jekyll build` first" unless File.file?(PATH)
 
 begin
@@ -105,8 +118,10 @@ def check_match(match, catalogue, where)
     next fail!("#{where}: #{axis} must be a list") unless values.is_a?(Array)
 
     (values - catalogue[axis]).each do |value|
+      next if axis == "spec_keys" && values.include?(RENAMED[value])
+
       fail! "#{where}: #{axis} entry #{value.inspect} matches no spec in device-specs/. " \
-            "Was the device renamed upstream?"
+            "If the device was renamed upstream, list its new key too and add the pair to RENAMED."
     end
   end
   return unless MATCH_KEYS.all? { |axis| match.fetch(axis, []) == [] }
