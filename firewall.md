@@ -436,7 +436,8 @@ Wi-Fi Roombas from 2024 or earlier run an MQTT broker on the robot itself, which
 keeps working with no internet at all. The 2025 line has none you can rely on —
 which is a fairly direct demonstration of why you'd want to freeze the firmware
 on an older one. [Check which one you
-have](/devices/roomba/#check-which-robot-you-have-first) before you block it.
+have](/devices/roomba/#check-which-robot-you-have-first) before you block it:
+some of the new ones can't be controlled without iRobot's cloud.
 
 > **Do this in the right order.** Get the robot's password *first*, block it
 > *second*. One of the two ways to get that password goes through iRobot's

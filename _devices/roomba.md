@@ -31,10 +31,12 @@ local API and this works on them. The 2025 line does not, and no amount of
 following these steps will change that — so it is worth thirty seconds before
 reading the rest.
 
-| Model | Local control |
+| Model | Control without iRobot's cloud |
 |---|---|
 | Wi-Fi models of the 600, 800 and 900 series, e5/e6, i1–i8, j5–j9, s9, Combo j7/j9/10 Max, Combo and Vac Essential, Braava jet m6 | **Yes** — this guide applies |
-| 104, 105, 205, 405, 505, 705 and the rest of the 2025 line | **No** — nothing you can rely on |
+| Mini, 505 to 508, 705, and probably the 504 | **Yes, over Matter** — not with this guide |
+| 104, 105, 205, 405 | **No** — nobody has found a way |
+| The rest of the 2025 line | **Unknown** — nobody has reported a way |
 
 **Go by the model number, not the name.** Two robots are sold as "Roomba 675".
 The older one's number starts with `R675`, and this guide applies. The 2025
@@ -44,12 +46,22 @@ has the numbers of the 2025 line, and how to find yours.
 
 If you have one of the 2025 models, the rest of this page will not help, and it
 is better to know that now than after an evening of handshakes that cannot
-succeed. Owners of a 104 and a 105 found nothing on the robot to talk to. A 705
-Vac does have a local port, but it takes a modified TLS library to get in, and
-the port closes again at a reboot. What you can still do is
-[keep it off the internet]({{ '/firewall/' | relative_url }}) — the firewall
-guide works on any device — but you will lose the vendor app along with the
-cloud, because on those models the app IS the cloud.
+succeed. What you can do instead depends on the model:
+
+- **It has Matter.** Matter works over your own network. [Set the robot up in
+  Home Assistant](https://liberatedbread.github.io/liberatedbread-protocol-specs/devices/irobot-roomba-v4/#control-it-over-matter),
+  or in another Matter controller. You can start it, send it home and have it
+  clean a room. Maps and schedules stay in iRobot's app. The Liberated Bread app
+  doesn't speak Matter, but it can control the robot through Home Assistant.
+  Nobody has reported whether Matter still works with the internet blocked, so
+  test that before you rely on it.
+- **It is a 104, 105, 205 or 405.** Owners of a 104, a 105 and a 405 found the
+  older robots' local port closed. You can still [keep it off the
+  internet]({{ '/firewall/' | relative_url }}), but then iRobot's app can't reach it
+  either.
+- **It is another one.** Assume that it needs iRobot's cloud. If you find a way
+  without it, please [tell
+  us](https://github.com/liberatedbread/liberatedbread-protocol-specs/issues).
 
 ## What You're Liberating From
 
@@ -62,9 +74,10 @@ So on those robots there's nothing to fix. What there is, is something to
 protect.
 
 iRobot filed Chapter 11 in December 2025 and was bought by Picea Robotics in
-January 2026. More to the point: the **2025 model line ships without local
-control you can rely on.** That is the direction of travel, and the delivery mechanism
-for applying it to a robot that still has one is a firmware update.
+January 2026. More to the point: the **2025 models ship without that API.** Some
+have Matter instead, and some can't be controlled without iRobot's cloud, as far
+as anyone has found. That is the direction of travel, and the delivery mechanism
+for applying it to a robot that still has the API is a firmware update.
 
 That is what makes this worth doing now rather than eventually. An older robot
 has something the new ones don't, and it keeps it only until it is updated.
